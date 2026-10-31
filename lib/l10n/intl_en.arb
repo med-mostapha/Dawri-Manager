@@ -174,5 +174,10 @@
   "pleaseTryAgain": "Please try again.",
   "enterChampionshipName": "Please enter a championship name.",
   "oneLeg": "One leg",
-  "homeAndAwayEnglish": "Home and away"
+  "homeAndAwayEnglish": "Home and away",
+  "tournamentIdMissing": "Tournament ID is missing.",
+  "atLeastTwoTeamsRequired": "At least two teams are required.",
+  "failedGenerateSchedule": "Failed to generate the schedule.",
+  "playerHasGoals": "This player has recorded goals and cannot be deleted.",
+  "cannotDeletePlayer": "Cannot delete player"
 }

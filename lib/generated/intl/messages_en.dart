@@ -55,7 +55,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "addTwoTeamsToGenerateSchedule": MessageLookupByLibrary.simpleMessage(
       "Add at least two teams to generate the schedule.",
     ),
+    "atLeastTwoTeamsRequired": MessageLookupByLibrary.simpleMessage(
+      "At least two teams are required.",
+    ),
     "cancel": MessageLookupByLibrary.simpleMessage("Cancel"),
+    "cannotDeletePlayer": MessageLookupByLibrary.simpleMessage(
+      "Cannot delete player",
+    ),
     "cannotModifyTeamsAfterSchedule": MessageLookupByLibrary.simpleMessage(
       "You cannot add, edit, or delete teams after generating the schedule.",
     ),
@@ -106,6 +112,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "editTeam": MessageLookupByLibrary.simpleMessage("Edit Team"),
     "enterChampionshipName": MessageLookupByLibrary.simpleMessage(
       "Please enter a championship name.",
+    ),
+    "failedGenerateSchedule": MessageLookupByLibrary.simpleMessage(
+      "Failed to generate the schedule.",
     ),
     "failedToLoadPlayers": MessageLookupByLibrary.simpleMessage(
       "Failed to load players.",
@@ -176,6 +185,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "playerAge": m6,
     "playerAgeOptional": MessageLookupByLibrary.simpleMessage("Age (optional)"),
     "playerAgeText": MessageLookupByLibrary.simpleMessage("Age"),
+    "playerHasGoals": MessageLookupByLibrary.simpleMessage(
+      "This player has recorded goals and cannot be deleted.",
+    ),
     "playerName": MessageLookupByLibrary.simpleMessage("Player name"),
     "playerNameRequired": MessageLookupByLibrary.simpleMessage(
       "Player name is required.",
@@ -230,6 +242,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "teams": MessageLookupByLibrary.simpleMessage("Teams"),
     "teamsCount": m9,
     "topScorers": MessageLookupByLibrary.simpleMessage("Top Scorers"),
+    "tournamentIdMissing": MessageLookupByLibrary.simpleMessage(
+      "Tournament ID is missing.",
+    ),
     "unexpectedError": MessageLookupByLibrary.simpleMessage(
       "An unexpected error occurred.",
     ),

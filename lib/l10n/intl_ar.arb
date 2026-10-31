@@ -174,5 +174,10 @@
   "pleaseTryAgain": "يرجى المحاولة مرة أخرى.",
   "enterChampionshipName": "يرجى إدخال اسم البطولة.",
   "oneLeg": "مباراة واحدة بين كل فريقين",
-  "homeAndAwayEnglish": "ذهاب وإياب"
+  "homeAndAwayEnglish": "ذهاب وإياب",
+  "tournamentIdMissing": "معرّف البطولة غير موجود.",
+  "atLeastTwoTeamsRequired": "يجب إضافة فريقين على الأقل.",
+  "failedGenerateSchedule": "فشل إنشاء جدول المباريات.",
+  "playerHasGoals": "هذا اللاعب لديه أهداف مسجلة، ولا يمكن حذفه.",
+  "cannotDeletePlayer": "لا يمكن حذف اللاعب"
 }

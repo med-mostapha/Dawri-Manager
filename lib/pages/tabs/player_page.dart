@@ -35,7 +35,29 @@ class _PlayerPageState extends State<PlayerPage> {
       title: '${S.of(context).deletePlayer} ${player.name}?',
       message: S.of(context).confirmDeletePlayer,
       onConfirm: () async {
-        await context.read<PlayerViewModel>().deletePlayer(player);
+        final viewModel = context.read<PlayerViewModel>();
+        final success = await viewModel.deletePlayer(player);
+
+        if (!mounted || success) return;
+
+        final message = viewModel.error == 'playerHasGoals'
+            ? S.of(context).playerHasGoals
+            : viewModel.error ?? S.of(context).unexpectedError;
+
+        showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(S.of(context).cannotDeletePlayer),
+            content: Text(message),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(S.of(context).ok),
+              ),
+            ],
+          ),
+        );
+        viewModel.clearError();
       },
     );
   }
@@ -51,7 +73,18 @@ class _PlayerPageState extends State<PlayerPage> {
       body: switch ((viewModel.isLoading, viewModel.error, viewModel.players)) {
         (true, _, _) => const Center(child: CircularProgressIndicator()),
         (_, final String error, _) => Center(
-          child: Text(error, style: const TextStyle(color: Colors.redAccent)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(error, style: const TextStyle(color: Colors.redAccent)),
+              const SizedBox(height: 12),
+              ElevatedButton.icon(
+                onPressed: () => viewModel.loadPlayers(widget.team.id!),
+                icon: const Icon(Icons.refresh),
+                label: Text(S.of(context).refresh),
+              ),
+            ],
+          ),
         ),
         (_, _, final players) when players.isEmpty => BuildPlaceholder(
           icon: Icons.person_outline,

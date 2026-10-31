@@ -16,6 +16,11 @@ class PlayerViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get error => _error;
 
+  void clearError() {
+    _error = null;
+    notifyListeners();
+  }
+
   Future<void> _refreshPlayers(int teamId) async {
     _players = await _databaseHelper.getPlayersByTeamId(teamId);
   }
@@ -82,7 +87,12 @@ class PlayerViewModel extends ChangeNotifier {
 
       return true;
     } catch (e) {
-      _error = "Can't delete player.";
+      if (e.toString().contains('FOREIGN KEY constraint failed')) {
+        _error = 'playerHasGoals';
+      } else {
+        _error = "Can't delete player.";
+      }
+
       return false;
     } finally {
       notifyListeners();

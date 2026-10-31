@@ -55,7 +55,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "addTwoTeamsToGenerateSchedule": MessageLookupByLibrary.simpleMessage(
       "أضف فريقين على الأقل لإنشاء جدول المباريات.",
     ),
+    "atLeastTwoTeamsRequired": MessageLookupByLibrary.simpleMessage(
+      "يجب إضافة فريقين على الأقل.",
+    ),
     "cancel": MessageLookupByLibrary.simpleMessage("إلغاء"),
+    "cannotDeletePlayer": MessageLookupByLibrary.simpleMessage(
+      "لا يمكن حذف اللاعب",
+    ),
     "cannotModifyTeamsAfterSchedule": MessageLookupByLibrary.simpleMessage(
       "لا يمكنك إضافة الفرق أو تعديلها أو حذفها بعد إنشاء جدول المباريات.",
     ),
@@ -98,6 +104,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "editTeam": MessageLookupByLibrary.simpleMessage("تعديل فريق"),
     "enterChampionshipName": MessageLookupByLibrary.simpleMessage(
       "يرجى إدخال اسم البطولة.",
+    ),
+    "failedGenerateSchedule": MessageLookupByLibrary.simpleMessage(
+      "فشل إنشاء جدول المباريات.",
     ),
     "failedToLoadPlayers": MessageLookupByLibrary.simpleMessage(
       "فشل تحميل اللاعبين.",
@@ -182,6 +191,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "العمر (اختياري)",
     ),
     "playerAgeText": MessageLookupByLibrary.simpleMessage("العمر"),
+    "playerHasGoals": MessageLookupByLibrary.simpleMessage(
+      "هذا اللاعب لديه أهداف مسجلة، ولا يمكن حذفه.",
+    ),
     "playerName": MessageLookupByLibrary.simpleMessage("اسم اللاعب"),
     "playerNameRequired": MessageLookupByLibrary.simpleMessage(
       "اسم اللاعب مطلوب.",
@@ -240,6 +252,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "teams": MessageLookupByLibrary.simpleMessage("الفرق"),
     "teamsCount": m9,
     "topScorers": MessageLookupByLibrary.simpleMessage("الهدافون"),
+    "tournamentIdMissing": MessageLookupByLibrary.simpleMessage(
+      "معرّف البطولة غير موجود.",
+    ),
     "unexpectedError": MessageLookupByLibrary.simpleMessage(
       "حدث خطأ غير متوقع.",
     ),

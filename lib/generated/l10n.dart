@@ -1033,6 +1033,56 @@ class S {
       args: [],
     );
   }
+
+  /// `Tournament ID is missing.`
+  String get tournamentIdMissing {
+    return Intl.message(
+      'Tournament ID is missing.',
+      name: 'tournamentIdMissing',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `At least two teams are required.`
+  String get atLeastTwoTeamsRequired {
+    return Intl.message(
+      'At least two teams are required.',
+      name: 'atLeastTwoTeamsRequired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Failed to generate the schedule.`
+  String get failedGenerateSchedule {
+    return Intl.message(
+      'Failed to generate the schedule.',
+      name: 'failedGenerateSchedule',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This player has recorded goals and cannot be deleted.`
+  String get playerHasGoals {
+    return Intl.message(
+      'This player has recorded goals and cannot be deleted.',
+      name: 'playerHasGoals',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cannot delete player`
+  String get cannotDeletePlayer {
+    return Intl.message(
+      'Cannot delete player',
+      name: 'cannotDeletePlayer',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

@@ -103,11 +103,14 @@ class _MatchesTabState extends State<MatchesPage> {
     if (success) {
       await _loadData();
     } else {
-      final error = context.read<TournamentViewModel>().error;
+      final viewModel = context.read<TournamentViewModel>();
+      final error = viewModel.error;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(error ?? 'Failed to generate schedule.')),
       );
+
+      viewModel.clearError();
     }
 
     if (mounted) {

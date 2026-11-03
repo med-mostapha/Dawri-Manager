@@ -1,6 +1,8 @@
 import 'package:tournament_organizer/models/match.dart';
 import 'package:tournament_organizer/models/tournament.dart';
 
+import 'dart:math';
+
 class ScheduleGenerator {
   static List<Match> generate({
     required int tournamentId,
@@ -9,6 +11,12 @@ class ScheduleGenerator {
   }) {
     if (teamIds.length < 2) {
       throw ArgumentError('At least two teams are required.');
+    }
+
+    if (matchType == MatchType.knockout) {
+      throw ArgumentError(
+        'Use generateKnockoutDraw() for knockout tournaments.',
+      );
     }
 
     if (teamIds.toSet().length != teamIds.length) {
@@ -69,5 +77,40 @@ class ScheduleGenerator {
     }).toList();
 
     return [...firstLeg, ...secondLeg];
+  }
+
+  static List<Match> generateKnockoutDraw({
+    required int tournamentId,
+    required List<int> teamIds,
+  }) {
+    if (teamIds.length < 2) {
+      throw ArgumentError('At least two teams are required.');
+    }
+
+    if ((teamIds.length & (teamIds.length - 1)) != 0) {
+      throw ArgumentError('Team count must be a power of two.');
+    }
+
+    if (teamIds.toSet().length != teamIds.length) {
+      throw ArgumentError('Team IDs must be unique.');
+    }
+
+    final shuffledTeams = List<int>.from(teamIds);
+    shuffledTeams.shuffle(Random());
+
+    final matches = <Match>[];
+
+    for (int i = 0; i < shuffledTeams.length; i += 2) {
+      matches.add(
+        Match(
+          tournamentId: tournamentId,
+          homeTeamId: shuffledTeams[i],
+          awayTeamId: shuffledTeams[i + 1],
+          roundNumber: 1,
+        ),
+      );
+    }
+
+    return matches;
   }
 }

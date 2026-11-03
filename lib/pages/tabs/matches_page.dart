@@ -20,6 +20,7 @@ class MatchesPage extends StatefulWidget {
 
 class _MatchesTabState extends State<MatchesPage> {
   final DatabaseHelper _databaseHelper = DatabaseHelper.instance;
+  List<Match>? _knockoutPreview;
 
   List<Match> _matches = [];
   Map<int, String> _teamNames = {};
@@ -118,9 +119,70 @@ class _MatchesTabState extends State<MatchesPage> {
     }
   }
 
+  Future<void> _generateKnockoutDraw() async {
+    if (_isGenerating) return;
+
+    setState(() => _isGenerating = true);
+
+    final viewModel = context.read<TournamentViewModel>();
+
+    final matches = await viewModel.generateKnockoutDraw(widget.tournament);
+
+    if (!mounted) return;
+
+    if (matches != null) {
+      setState(() => _knockoutPreview = matches);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(viewModel.error ?? 'Failed to generate draw.')),
+      );
+      viewModel.clearError();
+    }
+
+    setState(() => _isGenerating = false);
+  }
+
+  Future<void> _reshuffleKnockoutDraw() async {
+    await _generateKnockoutDraw();
+  }
+
+  Future<void> _confirmKnockoutDraw() async {
+    final preview = _knockoutPreview;
+
+    if (preview == null || _isGenerating) return;
+
+    setState(() => _isGenerating = true);
+
+    final viewModel = context.read<TournamentViewModel>();
+
+    final success = await viewModel.confirmKnockoutDraw(
+      widget.tournament,
+      preview,
+    );
+
+    if (!mounted) return;
+
+    if (success) {
+      setState(() => _knockoutPreview = null);
+      await _loadData();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(viewModel.error ?? 'Failed to confirm draw.')),
+      );
+      viewModel.clearError();
+    }
+
+    if (mounted) {
+      setState(() => _isGenerating = false);
+    }
+  }
+
   Future<void> _openMatchDetails(Match match) async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => MatchDetailsPage(match: match)),
+      MaterialPageRoute(
+        builder: (context) =>
+            MatchDetailsPage(match: match, tournament: widget.tournament),
+      ),
     );
 
     if (!mounted) return;
@@ -148,6 +210,12 @@ class _MatchesTabState extends State<MatchesPage> {
       return _buildErrorState();
     }
 
+    final isKnockout = widget.tournament.matchType == MatchType.knockout;
+
+    if (isKnockout && _matches.isEmpty && _knockoutPreview != null) {
+      return _buildKnockoutPreview();
+    }
+
     if (_matches.isEmpty) {
       return _buildEmptyState();
     }
@@ -158,7 +226,12 @@ class _MatchesTabState extends State<MatchesPage> {
     return RefreshIndicator(
       onRefresh: _loadData,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          MediaQuery.of(context).padding.bottom + 100,
+        ),
         children: [
           _buildMatchesHeader(),
           const SizedBox(height: 8),
@@ -168,6 +241,50 @@ class _MatchesTabState extends State<MatchesPage> {
           ],
         ],
       ),
+    );
+  }
+
+  Widget _buildKnockoutPreview() {
+    final matches = _knockoutPreview!;
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(
+          S.of(context).knockoutDrawPreview,
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 8),
+        Text(S.of(context).reviewFirstRound, textAlign: TextAlign.center),
+        const SizedBox(height: 20),
+
+        for (int i = 0; i < matches.length; i++) ...[
+          _buildMatchCard(matches[i]),
+        ],
+
+        const SizedBox(height: 20),
+
+        OutlinedButton.icon(
+          onPressed: _isGenerating ? null : _reshuffleKnockoutDraw,
+          icon: const Icon(Icons.shuffle),
+          label: Text(S.of(context).reshuffle),
+        ),
+
+        const SizedBox(height: 8),
+
+        FilledButton.icon(
+          onPressed: _isGenerating ? null : _confirmKnockoutDraw,
+          icon: const Icon(Icons.check),
+          label: Text(S.of(context).confirmDraw),
+        ),
+
+        if (_isGenerating)
+          const Padding(
+            padding: EdgeInsets.all(12),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+      ],
     );
   }
 
@@ -297,7 +414,11 @@ class _MatchesTabState extends State<MatchesPage> {
             ),
             const SizedBox(height: 20),
             FilledButton.icon(
-              onPressed: _isGenerating ? null : _generateSchedule,
+              onPressed: _isGenerating
+                  ? null
+                  : widget.tournament.matchType == MatchType.knockout
+                  ? _generateKnockoutDraw
+                  : _generateSchedule,
               icon: _isGenerating
                   ? const SizedBox(
                       width: 18,
@@ -308,6 +429,8 @@ class _MatchesTabState extends State<MatchesPage> {
               label: Text(
                 _isGenerating
                     ? S.of(context).generating
+                    : widget.tournament.matchType == MatchType.knockout
+                    ? S.of(context).generateDraw
                     : S.of(context).generateSchedule,
               ),
             ),

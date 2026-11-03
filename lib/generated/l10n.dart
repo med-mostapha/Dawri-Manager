@@ -929,6 +929,11 @@ class S {
     );
   }
 
+  /// `Knockout`
+  String get knockout {
+    return Intl.message('Knockout', name: 'knockout', desc: '', args: []);
+  }
+
   /// `Delete championship`
   String get deleteChampionship {
     return Intl.message(
@@ -1082,6 +1087,146 @@ class S {
       desc: '',
       args: [],
     );
+  }
+
+  /// `Select the winner`
+  String get selectWinnerTitle {
+    return Intl.message(
+      'Select the winner',
+      name: 'selectWinnerTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The match is tied. Select the team that qualifies for the next round.`
+  String get selectWinnerMessage {
+    return Intl.message(
+      'The match is tied. Select the team that qualifies for the next round.',
+      name: 'selectWinnerMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Generate Draw`
+  String get generateDraw {
+    return Intl.message(
+      'Generate Draw',
+      name: 'generateDraw',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Knockout Draw Preview`
+  String get knockoutDrawPreview {
+    return Intl.message(
+      'Knockout Draw Preview',
+      name: 'knockoutDrawPreview',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Review the first round matches before confirming the draw.`
+  String get reviewFirstRound {
+    return Intl.message(
+      'Review the first round matches before confirming the draw.',
+      name: 'reviewFirstRound',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reshuffle`
+  String get reshuffle {
+    return Intl.message('Reshuffle', name: 'reshuffle', desc: '', args: []);
+  }
+
+  /// `Confirm Draw`
+  String get confirmDraw {
+    return Intl.message(
+      'Confirm Draw',
+      name: 'confirmDraw',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reopening this match will delete all scheduled matches in later rounds, including their recorded goals and scores. Do you want to continue?`
+  String get reopenMatchWithLaterRoundsMessage {
+    return Intl.message(
+      'Reopening this match will delete all scheduled matches in later rounds, including their recorded goals and scores. Do you want to continue?',
+      name: 'reopenMatchWithLaterRoundsMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You cannot reopen this match because at least one match in a later round has already finished.`
+  String get cannotReopenMatchLaterRoundFinished {
+    return Intl.message(
+      'You cannot reopen this match because at least one match in a later round has already finished.',
+      name: 'cannotReopenMatchLaterRoundFinished',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Next Round`
+  String get nextRoundTitle {
+    return Intl.message(
+      'Next Round',
+      name: 'nextRoundTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The following teams have qualified. Do you want to create these matches?`
+  String get nextRoundMessage {
+    return Intl.message(
+      'The following teams have qualified. Do you want to create these matches?',
+      name: 'nextRoundMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The next round has been created successfully.`
+  String get nextRoundCreated {
+    return Intl.message(
+      'The next round has been created successfully.',
+      name: 'nextRoundCreated',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not create the next round.`
+  String get nextRoundCreationFailed {
+    return Intl.message(
+      'Could not create the next round.',
+      name: 'nextRoundCreationFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The tournament is completed!`
+  String get tournamentCompleted {
+    return Intl.message(
+      'The tournament is completed!',
+      name: 'tournamentCompleted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Confirm`
+  String get confirm {
+    return Intl.message('Confirm', name: 'confirm', desc: '', args: []);
   }
 }
 

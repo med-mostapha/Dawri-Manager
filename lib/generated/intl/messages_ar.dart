@@ -65,11 +65,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "cannotModifyTeamsAfterSchedule": MessageLookupByLibrary.simpleMessage(
       "لا يمكنك إضافة الفرق أو تعديلها أو حذفها بعد إنشاء جدول المباريات.",
     ),
+    "cannotReopenMatchLaterRoundFinished": MessageLookupByLibrary.simpleMessage(
+      "لا يمكنك إعادة فتح هذه المباراة لأن هناك مباراة واحدة على الأقل في دور لاحق قد انتهت بالفعل.",
+    ),
     "cannotSaveTournament": MessageLookupByLibrary.simpleMessage(
       "تعذّر حفظ البطولة",
     ),
     "championshipName": MessageLookupByLibrary.simpleMessage("اسم البطولة"),
     "close": MessageLookupByLibrary.simpleMessage("إغلاق"),
+    "confirm": MessageLookupByLibrary.simpleMessage("تأكيد"),
     "confirmDeleteGoal": MessageLookupByLibrary.simpleMessage(
       "هل أنت متأكد أنك تريد حذف هذا الهدف؟",
     ),
@@ -82,6 +86,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "confirmDeleteTeam": MessageLookupByLibrary.simpleMessage(
       "هل أنت متأكد أنك تريد حذف هذا الفريق؟",
     ),
+    "confirmDraw": MessageLookupByLibrary.simpleMessage("تأكيد القرعة"),
     "couldNotFindBothTeams": MessageLookupByLibrary.simpleMessage(
       "تعذر العثور على كلا الفريقين.",
     ),
@@ -121,6 +126,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "finishMatchTitle": MessageLookupByLibrary.simpleMessage("إنهاء المباراة؟"),
     "finished": MessageLookupByLibrary.simpleMessage("انتهت"),
+    "generateDraw": MessageLookupByLibrary.simpleMessage("إنشاء القرعة"),
     "generateSchedule": MessageLookupByLibrary.simpleMessage(
       "إنشاء جدول المباريات",
     ),
@@ -138,6 +144,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "invalidPlayerAge": MessageLookupByLibrary.simpleMessage(
       "يجب أن يكون العمر بين 1 و99.",
+    ),
+    "knockout": MessageLookupByLibrary.simpleMessage("الإقصاء المباشر"),
+    "knockoutDrawPreview": MessageLookupByLibrary.simpleMessage(
+      "معاينة قرعة خروج المغلوب",
     ),
     "leader": MessageLookupByLibrary.simpleMessage("المتصدر"),
     "loading": MessageLookupByLibrary.simpleMessage("جارٍ التحميل..."),
@@ -158,6 +168,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "matchesCount": m5,
     "matchesPlayed": MessageLookupByLibrary.simpleMessage("المباريات الملعوبة"),
     "minute": MessageLookupByLibrary.simpleMessage("الدقيقة"),
+    "nextRoundCreated": MessageLookupByLibrary.simpleMessage(
+      "تم إنشاء مباريات الدور التالي بنجاح.",
+    ),
+    "nextRoundCreationFailed": MessageLookupByLibrary.simpleMessage(
+      "تعذر إنشاء الدور التالي.",
+    ),
+    "nextRoundMessage": MessageLookupByLibrary.simpleMessage(
+      "تأهلت الفرق التالية. هل تريد إنشاء هذه المباريات؟",
+    ),
+    "nextRoundTitle": MessageLookupByLibrary.simpleMessage("الدور التالي"),
     "noGoalsRecordedYet": MessageLookupByLibrary.simpleMessage(
       "لم يتم تسجيل أي أهداف حتى الآن.",
     ),
@@ -227,7 +247,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "reopenMatchTitle": MessageLookupByLibrary.simpleMessage(
       "إعادة فتح المباراة؟",
     ),
+    "reopenMatchWithLaterRoundsMessage": MessageLookupByLibrary.simpleMessage(
+      "إعادة فتح هذه المباراة ستؤدي إلى حذف جميع المباريات المجدولة في الأدوار اللاحقة، بما في ذلك أهدافها ونتائجها المسجلة. هل تريد المتابعة؟",
+    ),
+    "reshuffle": MessageLookupByLibrary.simpleMessage("إعادة القرعة"),
     "retry": MessageLookupByLibrary.simpleMessage("إعادة المحاولة"),
+    "reviewFirstRound": MessageLookupByLibrary.simpleMessage(
+      "راجع مواجهات الجولة الأولى قبل تأكيد القرعة.",
+    ),
     "roundTitle": m8,
     "saveChanges": MessageLookupByLibrary.simpleMessage("حفظ التغييرات"),
     "saveGoal": MessageLookupByLibrary.simpleMessage("حفظ الهدف"),
@@ -238,6 +265,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "selectPlayer": MessageLookupByLibrary.simpleMessage("اختر لاعبًا"),
     "selectTeamFirst": MessageLookupByLibrary.simpleMessage(
       "اختر فريقًا أولًا",
+    ),
+    "selectWinnerMessage": MessageLookupByLibrary.simpleMessage(
+      "انتهت المباراة بالتعادل. اختر الفريق المتأهل إلى الجولة القادمة.",
+    ),
+    "selectWinnerTitle": MessageLookupByLibrary.simpleMessage(
+      "اختيار الفريق الفائز",
     ),
     "singleRound": MessageLookupByLibrary.simpleMessage("ذهاب فقط"),
     "standings": MessageLookupByLibrary.simpleMessage("الترتيب"),
@@ -252,6 +285,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "teams": MessageLookupByLibrary.simpleMessage("الفرق"),
     "teamsCount": m9,
     "topScorers": MessageLookupByLibrary.simpleMessage("الهدافون"),
+    "tournamentCompleted": MessageLookupByLibrary.simpleMessage(
+      "انتهت البطولة!",
+    ),
     "tournamentIdMissing": MessageLookupByLibrary.simpleMessage(
       "معرّف البطولة غير موجود.",
     ),

@@ -205,9 +205,11 @@ class _HomePageState extends State<HomePage> {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    tournament.matchType == MatchType.singleRound
-                        ? S.of(context).singleRound
-                        : S.of(context).homeAndAway,
+                    switch (tournament.matchType) {
+                      MatchType.singleRound => S.of(context).singleRound,
+                      MatchType.homeAndAway => S.of(context).homeAndAway,
+                      MatchType.knockout => S.of(context).knockout,
+                    },
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,

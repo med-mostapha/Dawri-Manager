@@ -35,4 +35,5 @@ class Tournament {
 enum MatchType {
   singleRound, // Aller simple
   homeAndAway, // Aller-retour
+  knockout,
 }

@@ -25,7 +25,7 @@ class _AddTournamentDialogState extends State<AddTournamentDialog> {
     super.initState();
 
     _nameController.text = widget.tournament?.name ?? '';
-    _matchType = widget.tournament?.matchType ?? MatchType.homeAndAway;
+    _matchType = widget.tournament?.matchType ?? MatchType.knockout;
   }
 
   @override
@@ -120,61 +120,82 @@ class _AddTournamentDialogState extends State<AddTournamentDialog> {
             ? S.of(context).addChampionship
             : S.of(context).editChampionship,
       ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TextField(
-            inputFormatters: [LengthLimitingTextInputFormatter(30)],
-            controller: _nameController,
-            autofocus: true,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              border: const OutlineInputBorder(),
-              hintText: S.of(context).championshipName,
-              errorText: _nameError,
-            ),
-            onChanged: (value) {
-              if (_nameError != null && value.trim().isNotEmpty) {
-                setState(() {
-                  _nameError = null;
-                });
-              }
-            },
-            onSubmitted: (_) => _saveTournament(),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.6,
           ),
-          const SizedBox(height: 16),
-          Text(
-            S.of(context).matchFormat,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 8),
-          RadioGroup<MatchType>(
-            groupValue: _matchType,
-            onChanged: (value) {
-              if (value != null) {
-                setState(() {
-                  _matchType = value;
-                });
-              }
-            },
+          child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                RadioListTile<MatchType>(
-                  value: MatchType.singleRound,
-                  title: Text(S.of(context).singleRound),
-                  contentPadding: EdgeInsets.zero,
+                TextField(
+                  inputFormatters: [LengthLimitingTextInputFormatter(30)],
+                  controller: _nameController,
+                  autofocus: true,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    border: const OutlineInputBorder(),
+                    hintText: S.of(context).championshipName,
+                    errorText: _nameError,
+                  ),
+                  onChanged: (value) {
+                    if (_nameError != null && value.trim().isNotEmpty) {
+                      setState(() {
+                        _nameError = null;
+                      });
+                    }
+                  },
+                  onSubmitted: (_) => _saveTournament(),
                 ),
-                RadioListTile<MatchType>(
-                  value: MatchType.homeAndAway,
-                  title: Text(S.of(context).homeAndAway),
-                  contentPadding: EdgeInsets.zero,
+                const SizedBox(height: 16),
+                Text(
+                  S.of(context).matchFormat,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 8),
+                RadioGroup<MatchType>(
+                  groupValue: _matchType,
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() {
+                        _matchType = value;
+                      });
+                    }
+                  },
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      RadioListTile<MatchType>(
+                        visualDensity: const VisualDensity(vertical: -3),
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        value: MatchType.knockout,
+                        title: Text(S.of(context).knockout),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                      RadioListTile<MatchType>(
+                        visualDensity: const VisualDensity(vertical: -3),
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        value: MatchType.singleRound,
+                        title: Text(S.of(context).singleRound),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                      RadioListTile<MatchType>(
+                        visualDensity: const VisualDensity(vertical: -3),
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        value: MatchType.homeAndAway,
+                        title: Text(S.of(context).homeAndAway),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-        ],
+        ),
       ),
       actions: [
         TextButton(

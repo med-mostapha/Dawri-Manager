@@ -65,6 +65,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "cannotModifyTeamsAfterSchedule": MessageLookupByLibrary.simpleMessage(
       "You cannot add, edit, or delete teams after generating the schedule.",
     ),
+    "cannotReopenMatchLaterRoundFinished": MessageLookupByLibrary.simpleMessage(
+      "You cannot reopen this match because at least one match in a later round has already finished.",
+    ),
     "cannotSaveTournament": MessageLookupByLibrary.simpleMessage(
       "Cannot save tournament",
     ),
@@ -72,6 +75,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Championship name",
     ),
     "close": MessageLookupByLibrary.simpleMessage("Close"),
+    "confirm": MessageLookupByLibrary.simpleMessage("Confirm"),
     "confirmDeleteGoal": MessageLookupByLibrary.simpleMessage(
       "Are you sure you want to delete this goal?",
     ),
@@ -84,6 +88,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "confirmDeleteTeam": MessageLookupByLibrary.simpleMessage(
       "Are you sure you want to delete this team?",
     ),
+    "confirmDraw": MessageLookupByLibrary.simpleMessage("Confirm Draw"),
     "couldNotFindBothTeams": MessageLookupByLibrary.simpleMessage(
       "Could not find both teams.",
     ),
@@ -131,6 +136,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "finishMatchTitle": MessageLookupByLibrary.simpleMessage("Finish Match?"),
     "finished": MessageLookupByLibrary.simpleMessage("Finished"),
+    "generateDraw": MessageLookupByLibrary.simpleMessage("Generate Draw"),
     "generateSchedule": MessageLookupByLibrary.simpleMessage(
       "Generate Schedule",
     ),
@@ -146,6 +152,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidMatchId": MessageLookupByLibrary.simpleMessage("Invalid match ID."),
     "invalidPlayerAge": MessageLookupByLibrary.simpleMessage(
       "Age must be between 1 and 99.",
+    ),
+    "knockout": MessageLookupByLibrary.simpleMessage("Knockout"),
+    "knockoutDrawPreview": MessageLookupByLibrary.simpleMessage(
+      "Knockout Draw Preview",
     ),
     "leader": MessageLookupByLibrary.simpleMessage("Leader"),
     "loading": MessageLookupByLibrary.simpleMessage("Loading..."),
@@ -164,6 +174,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "matchesCount": m5,
     "matchesPlayed": MessageLookupByLibrary.simpleMessage("Matches played"),
     "minute": MessageLookupByLibrary.simpleMessage("Minute"),
+    "nextRoundCreated": MessageLookupByLibrary.simpleMessage(
+      "The next round has been created successfully.",
+    ),
+    "nextRoundCreationFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not create the next round.",
+    ),
+    "nextRoundMessage": MessageLookupByLibrary.simpleMessage(
+      "The following teams have qualified. Do you want to create these matches?",
+    ),
+    "nextRoundTitle": MessageLookupByLibrary.simpleMessage("Next Round"),
     "noGoalsRecordedYet": MessageLookupByLibrary.simpleMessage(
       "No goals recorded yet.",
     ),
@@ -217,7 +237,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "This match will become editable again.",
     ),
     "reopenMatchTitle": MessageLookupByLibrary.simpleMessage("Reopen Match?"),
+    "reopenMatchWithLaterRoundsMessage": MessageLookupByLibrary.simpleMessage(
+      "Reopening this match will delete all scheduled matches in later rounds, including their recorded goals and scores. Do you want to continue?",
+    ),
+    "reshuffle": MessageLookupByLibrary.simpleMessage("Reshuffle"),
     "retry": MessageLookupByLibrary.simpleMessage("Retry"),
+    "reviewFirstRound": MessageLookupByLibrary.simpleMessage(
+      "Review the first round matches before confirming the draw.",
+    ),
     "roundTitle": m8,
     "saveChanges": MessageLookupByLibrary.simpleMessage("Save Changes"),
     "saveGoal": MessageLookupByLibrary.simpleMessage("Save Goal"),
@@ -228,6 +255,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "selectPlayer": MessageLookupByLibrary.simpleMessage("Select a player"),
     "selectTeamFirst": MessageLookupByLibrary.simpleMessage(
       "Select a team first",
+    ),
+    "selectWinnerMessage": MessageLookupByLibrary.simpleMessage(
+      "The match is tied. Select the team that qualifies for the next round.",
+    ),
+    "selectWinnerTitle": MessageLookupByLibrary.simpleMessage(
+      "Select the winner",
     ),
     "singleRound": MessageLookupByLibrary.simpleMessage("Single round"),
     "standings": MessageLookupByLibrary.simpleMessage("Standings"),
@@ -242,6 +275,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "teams": MessageLookupByLibrary.simpleMessage("Teams"),
     "teamsCount": m9,
     "topScorers": MessageLookupByLibrary.simpleMessage("Top Scorers"),
+    "tournamentCompleted": MessageLookupByLibrary.simpleMessage(
+      "The tournament is completed!",
+    ),
     "tournamentIdMissing": MessageLookupByLibrary.simpleMessage(
       "Tournament ID is missing.",
     ),

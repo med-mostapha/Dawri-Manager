@@ -36,7 +36,8 @@ class DatabaseHelper {
       _matchAwayTeamIdColumn = 'away_team_id',
       _matchRoundNumberColumn = 'round_number',
       _matchScheduledAtColumn = 'scheduled_at',
-      _matchStatusColumn = 'status';
+      _matchStatusColumn = 'status',
+      _matchWinnerTeamIdColumn = 'winner_team_id';
 
   final String _goalsTableName = 'goals',
       _goalIdColumn = 'id',
@@ -71,7 +72,7 @@ class DatabaseHelper {
 
     final database = await openDatabase(
       databasePath,
-      version: 1,
+      version: 2,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON;');
       },
@@ -82,7 +83,7 @@ class DatabaseHelper {
           $_tournamentNameColumn TEXT NOT NULL,
           $_tournamentCreatedAtColumn TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
           $_tournamentMatchType TEXT NOT NULL DEFAULT 'homeAndAway'
-          CHECK ($_tournamentMatchType IN ('singleRound', 'homeAndAway'))
+          CHECK ($_tournamentMatchType IN ('singleRound', 'homeAndAway', 'knockout'))
         );
       ''');
 
@@ -119,6 +120,7 @@ class DatabaseHelper {
           $_matchTournamentIdColumn INTEGER NOT NULL,
           $_matchHomeTeamIdColumn INTEGER NOT NULL,
           $_matchAwayTeamIdColumn INTEGER NOT NULL,
+          $_matchWinnerTeamIdColumn INTEGER,
           $_matchRoundNumberColumn INTEGER NOT NULL,
           $_matchScheduledAtColumn TEXT,
           $_matchStatusColumn TEXT NOT NULL DEFAULT 'scheduled',
@@ -126,6 +128,10 @@ class DatabaseHelper {
           FOREIGN KEY ($_matchTournamentIdColumn)
           REFERENCES tournaments($_tournamentIdColumn)
           ON DELETE CASCADE,
+
+          FOREIGN KEY ($_matchWinnerTeamIdColumn)
+          REFERENCES teams($_teamIdColumn)
+          ON DELETE RESTRICT,
 
           FOREIGN KEY ($_matchHomeTeamIdColumn)
           REFERENCES teams($_teamIdColumn)
@@ -141,7 +147,15 @@ class DatabaseHelper {
 
           CHECK (
             $_matchStatusColumn IN ('scheduled', 'finished')
+          ),
+
+          CHECK (
+            $_matchWinnerTeamIdColumn IS NULL OR
+            $_matchWinnerTeamIdColumn IN (
+            $_matchHomeTeamIdColumn,
+            $_matchAwayTeamIdColumn
           )
+        )
         );
       ''');
 
@@ -428,6 +442,22 @@ class DatabaseHelper {
     return result.map((row) => Match.fromMap(row)).toList();
   }
 
+  Future<List<Match>> getLaterRoundMatches(
+    int tournamentId,
+    int roundNumber,
+  ) async {
+    final db = await getDatabase();
+
+    final result = await db.query(
+      _matchesTableName,
+      where: '$_matchTournamentIdColumn = ? AND $_matchRoundNumberColumn > ?',
+      whereArgs: [tournamentId, roundNumber],
+      orderBy: '$_matchRoundNumberColumn ASC, $_matchIdColumn ASC',
+    );
+
+    return result.map((row) => Match.fromMap(row)).toList();
+  }
+
   Future<int> updateMatch(Match match) async {
     if (match.id == null) {
       throw ArgumentError('Cannot update a match without an ID.');
@@ -473,23 +503,152 @@ class DatabaseHelper {
   Future<int> reopenMatch(int matchId) async {
     final db = await getDatabase();
 
-    return await db.update(
-      _matchesTableName,
-      {'status': MatchStatus.scheduled.name},
-      where: '$_matchIdColumn = ? AND $_matchStatusColumn = ?',
-      whereArgs: [matchId, MatchStatus.finished.name],
-    );
+    return await db.transaction((txn) async {
+      // Get the tournament and round of the match.
+
+      final result = await txn.rawQuery(
+        '''
+  SELECT
+    m.$_matchTournamentIdColumn,
+    m.$_matchRoundNumberColumn,
+    m.$_matchStatusColumn,
+    t.$_tournamentMatchType
+  FROM $_matchesTableName m
+  INNER JOIN $_tournamentsTableName t
+    ON m.$_matchTournamentIdColumn = t.$_tournamentIdColumn
+  WHERE m.$_matchIdColumn = ?
+  ''',
+        [matchId],
+      );
+
+      if (result.isEmpty) {
+        throw StateError('Match not found.');
+      }
+
+      final match = result.first;
+
+      if (match[_matchStatusColumn] != MatchStatus.finished.name) {
+        throw StateError('Match is not finished.');
+      }
+
+      if (match[_tournamentMatchType] != MatchType.knockout.name) {
+        return await txn.update(
+          _matchesTableName,
+          {
+            _matchStatusColumn: MatchStatus.scheduled.name,
+            _matchWinnerTeamIdColumn: null,
+          },
+          where: '$_matchIdColumn = ? AND $_matchStatusColumn = ?',
+          whereArgs: [matchId, MatchStatus.finished.name],
+        );
+      }
+
+      final tournamentId = match[_matchTournamentIdColumn] as int;
+      final roundNumber = match[_matchRoundNumberColumn] as int;
+
+      // Get all matches from later rounds.
+      final laterMatches = await txn.query(
+        _matchesTableName,
+        columns: [_matchIdColumn, _matchStatusColumn],
+        where: '$_matchTournamentIdColumn = ? AND $_matchRoundNumberColumn > ?',
+        whereArgs: [tournamentId, roundNumber],
+      );
+
+      // Prevent reopening if any later match is finished.
+      final hasFinishedLaterMatch = laterMatches.any(
+        (match) => match[_matchStatusColumn] == MatchStatus.finished.name,
+      );
+
+      if (hasFinishedLaterMatch) {
+        throw StateError(
+          'Cannot reopen a match because a later round has finished.',
+        );
+      }
+
+      // Delete goals belonging to scheduled matches in later rounds.
+      for (final laterMatch in laterMatches) {
+        final laterMatchId = laterMatch[_matchIdColumn] as int;
+
+        await txn.delete(
+          _goalsTableName,
+          where: '$_goalMatchIdColumn = ?',
+          whereArgs: [laterMatchId],
+        );
+      }
+
+      // Delete all scheduled matches from later rounds.
+      await txn.delete(
+        _matchesTableName,
+        where: '$_matchTournamentIdColumn = ? AND $_matchRoundNumberColumn > ?',
+        whereArgs: [tournamentId, roundNumber],
+      );
+
+      // Reopen the selected match.
+      return await txn.update(
+        _matchesTableName,
+        {
+          _matchStatusColumn: MatchStatus.scheduled.name,
+          _matchWinnerTeamIdColumn: null,
+        },
+        where: '$_matchIdColumn = ? AND $_matchStatusColumn = ?',
+        whereArgs: [matchId, MatchStatus.finished.name],
+      );
+    });
   }
 
-  Future<int> finishMatch(int matchId) async {
+  Future<int> finishMatch(int matchId, {int? winnerTeamId}) async {
     final db = await getDatabase();
 
-    return await db.update(
-      _matchesTableName,
-      {'status': MatchStatus.finished.name},
-      where: '$_matchIdColumn = ? AND $_matchStatusColumn = ?',
-      whereArgs: [matchId, MatchStatus.scheduled.name],
-    );
+    return await db.transaction((txn) async {
+      final result = await txn.rawQuery(
+        '''
+      SELECT
+        m.$_matchHomeTeamIdColumn,
+        m.$_matchAwayTeamIdColumn,
+        m.$_matchStatusColumn,
+        t.$_tournamentMatchType
+      FROM $_matchesTableName m
+      INNER JOIN $_tournamentsTableName t
+        ON m.$_matchTournamentIdColumn = t.$_tournamentIdColumn
+      WHERE m.$_matchIdColumn = ?
+    ''',
+        [matchId],
+      );
+
+      if (result.isEmpty) {
+        throw StateError('Match not found.');
+      }
+
+      final match = result.first;
+
+      if (match[_matchStatusColumn] != MatchStatus.scheduled.name) {
+        throw StateError('Match is not scheduled.');
+      }
+
+      final homeTeamId = match[_matchHomeTeamIdColumn] as int;
+      final awayTeamId = match[_matchAwayTeamIdColumn] as int;
+      final matchType = match[_tournamentMatchType] as String;
+
+      if (matchType == MatchType.knockout.name && winnerTeamId == null) {
+        throw StateError('A winner must be selected for knockout matches.');
+      }
+
+      if (winnerTeamId != null &&
+          winnerTeamId != homeTeamId &&
+          winnerTeamId != awayTeamId) {
+        throw ArgumentError('Winner must be one of the participating teams.');
+      }
+
+      return await txn.update(
+        _matchesTableName,
+        {
+          _matchStatusColumn: MatchStatus.finished.name,
+          _matchWinnerTeamIdColumn: winnerTeamId,
+        },
+        where: '$_matchIdColumn = ? AND $_matchStatusColumn = ?',
+        whereArgs: [matchId, MatchStatus.scheduled.name],
+      );
+    });
   }
 
   // Goal CRUD

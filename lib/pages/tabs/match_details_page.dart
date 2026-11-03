@@ -10,11 +10,18 @@ import 'package:tournament_organizer/viewmodels/goal_view_model.dart';
 import 'package:tournament_organizer/viewmodels/player_view_model.dart';
 import 'package:tournament_organizer/widgets/build_placeholder.dart';
 import 'package:tournament_organizer/pages/tabs/add_goal_dialog.dart';
+import 'package:tournament_organizer/models/tournament.dart';
+import 'package:tournament_organizer/viewmodels/tournament_view_model.dart';
 
 class MatchDetailsPage extends StatefulWidget {
   final Match match;
+  final Tournament tournament;
 
-  const MatchDetailsPage({super.key, required this.match});
+  const MatchDetailsPage({
+    super.key,
+    required this.match,
+    required this.tournament,
+  });
 
   @override
   State<MatchDetailsPage> createState() => _MatchDetailsPageState();
@@ -43,6 +50,11 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
 
       if (widget.match.id != null) {
         context.read<GoalViewModel>().loadGoals(widget.match.id!);
+      }
+
+      if (_status == MatchStatus.finished &&
+          widget.tournament.matchType == MatchType.knockout) {
+        _checkKnockoutProgression();
       }
     });
   }
@@ -93,7 +105,42 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
 
   Future<void> _changeMatchStatus() async {
     final isFinished = _status == MatchStatus.finished;
+    final isKnockout = widget.tournament.matchType == MatchType.knockout;
     final newStatus = isFinished ? MatchStatus.scheduled : MatchStatus.finished;
+
+    final matchId = widget.match.id;
+
+    if (matchId == null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(S.of(context).invalidMatchId)));
+      return;
+    }
+
+    var hasScheduledLaterMatches = false;
+
+    if (isFinished && isKnockout) {
+      final laterMatches = await _databaseHelper.getLaterRoundMatches(
+        widget.match.tournamentId,
+        widget.match.roundNumber,
+      );
+
+      if (!mounted) return;
+
+      final hasFinishedLaterMatch = laterMatches.any(
+        (match) => match.status == MatchStatus.finished,
+      );
+
+      if (hasFinishedLaterMatch) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(S.of(context).cannotReopenMatchLaterRoundFinished),
+          ),
+        );
+        return;
+      }
+
+      hasScheduledLaterMatches = laterMatches.isNotEmpty;
+    }
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -105,7 +152,9 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
         ),
         content: Text(
           isFinished
-              ? S.of(context).reopenMatchMessage
+              ? (hasScheduledLaterMatches
+                    ? S.of(context).reopenMatchWithLaterRoundsMessage
+                    : S.of(context).reopenMatchMessage)
               : S.of(context).finishMatchMessage,
         ),
         actions: [
@@ -125,18 +174,61 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
 
     if (confirmed != true || !mounted) return;
 
-    final matchId = widget.match.id;
-
-    if (matchId == null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(S.of(context).invalidMatchId)));
-      return;
-    }
-
     try {
+      int? winnerTeamId;
+
+      if (!isFinished && isKnockout) {
+        final goals = context.read<GoalViewModel>().goals.where(
+          (goal) => goal.matchId == matchId,
+        );
+
+        final homeScore = goals
+            .where((goal) => goal.teamId == widget.match.homeTeamId)
+            .length;
+
+        final awayScore = goals
+            .where((goal) => goal.teamId == widget.match.awayTeamId)
+            .length;
+
+        if (homeScore > awayScore) {
+          winnerTeamId = widget.match.homeTeamId;
+        } else if (awayScore > homeScore) {
+          winnerTeamId = widget.match.awayTeamId;
+        } else {
+          winnerTeamId = await showDialog<int>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              title: Text(S.of(context).selectWinnerTitle),
+              content: Text(S.of(context).selectWinnerMessage),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(null),
+                  child: Text(S.of(context).cancel),
+                ),
+                FilledButton(
+                  onPressed: () =>
+                      Navigator.of(dialogContext).pop(widget.match.homeTeamId),
+                  child: Text(_homeTeam!.name),
+                ),
+                FilledButton(
+                  onPressed: () =>
+                      Navigator.of(dialogContext).pop(widget.match.awayTeamId),
+                  child: Text(_awayTeam!.name),
+                ),
+              ],
+            ),
+          );
+
+          if (winnerTeamId == null || !mounted) return;
+        }
+      }
+
       final changedRows = isFinished
           ? await _databaseHelper.reopenMatch(matchId)
-          : await _databaseHelper.finishMatch(matchId);
+          : await _databaseHelper.finishMatch(
+              matchId,
+              winnerTeamId: winnerTeamId,
+            );
 
       if (!mounted) return;
 
@@ -160,11 +252,142 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
           ),
         ),
       );
+
+      if (!isFinished && isKnockout) {
+        await _checkKnockoutProgression();
+      }
     } catch (e) {
       if (!mounted) return;
 
+      final message =
+          e is StateError && e.message.contains('later round has finished')
+          ? S.of(context).cannotReopenMatchLaterRoundFinished
+          : S.of(context).updateMatchStatusFailed;
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  Future<void> _checkKnockoutProgression() async {
+    try {
+      final currentMatches = await _databaseHelper.getMatchesByRound(
+        widget.match.tournamentId,
+        widget.match.roundNumber,
+      );
+
+      if (!mounted) return;
+
+      if (currentMatches.isEmpty ||
+          currentMatches.any((match) => match.status != MatchStatus.finished)) {
+        return;
+      }
+
+      final tournamentViewModel = context.read<TournamentViewModel>();
+
+      final nextMatches = await tournamentViewModel.generateNextKnockoutRound(
+        widget.tournament,
+        widget.match.roundNumber,
+      );
+
+      if (!mounted) return;
+
+      if (nextMatches == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(S.of(context).nextRoundCreationFailed)),
+        );
+        return;
+      }
+
+      // The tournament is completed when only one winner remains.
+      if (nextMatches.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(S.of(context).tournamentCompleted)),
+        );
+        return;
+      }
+
+      final teams = await _databaseHelper.getTeamsByTournament(
+        widget.match.tournamentId,
+      );
+
+      if (!mounted) return;
+
+      final teamsById = {for (final team in teams) team.id!: team};
+
+      final matchups = <String>[];
+
+      for (final match in nextMatches) {
+        final homeTeam = teamsById[match.homeTeamId];
+        final awayTeam = teamsById[match.awayTeamId];
+
+        if (homeTeam == null || awayTeam == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(S.of(context).nextRoundCreationFailed)),
+          );
+          return;
+        }
+
+        matchups.add('${homeTeam.name}  vs  ${awayTeam.name}');
+      }
+
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(S.of(context).nextRoundTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(S.of(context).nextRoundMessage),
+              const SizedBox(height: 12),
+              ...matchups.map(
+                (matchup) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Text(matchup),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(S.of(context).cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(S.of(context).confirm),
+            ),
+          ],
+        ),
+      );
+
+      if (confirmed != true || !mounted) return;
+
+      final success = await tournamentViewModel.confirmNextKnockoutRound(
+        widget.tournament,
+        widget.match.roundNumber,
+        nextMatches,
+      );
+
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(S.of(context).updateMatchStatusFailed)),
+        SnackBar(
+          content: Text(
+            success
+                ? S.of(context).nextRoundCreated
+                : S.of(context).nextRoundCreationFailed,
+          ),
+        ),
+      );
+    } catch (e) {
+      debugPrint('Failed to check knockout progression: $e');
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(S.of(context).nextRoundCreationFailed)),
       );
     }
   }

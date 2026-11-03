@@ -195,5 +195,6 @@
   "nextRoundCreated": "تم إنشاء مباريات الدور التالي بنجاح.",
   "nextRoundCreationFailed": "تعذر إنشاء الدور التالي.",
   "tournamentCompleted": "انتهت البطولة!",
-  "confirm": "تأكيد"
+  "confirm": "تأكيد",
+  "exportTournament": "تصدير البطولة"
 }

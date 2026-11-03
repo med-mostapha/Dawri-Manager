@@ -195,5 +195,6 @@
   "nextRoundCreated": "The next round has been created successfully.",
   "nextRoundCreationFailed": "Could not create the next round.",
   "tournamentCompleted": "The tournament is completed!",
-  "confirm": "Confirm"
+  "confirm": "Confirm",
+  "exportTournament": "Export Tournament"
 }

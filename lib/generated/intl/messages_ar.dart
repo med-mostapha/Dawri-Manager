@@ -110,6 +110,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "enterChampionshipName": MessageLookupByLibrary.simpleMessage(
       "يرجى إدخال اسم البطولة.",
     ),
+    "exportTournament": MessageLookupByLibrary.simpleMessage("تصدير البطولة"),
     "failedGenerateSchedule": MessageLookupByLibrary.simpleMessage(
       "فشل إنشاء جدول المباريات.",
     ),

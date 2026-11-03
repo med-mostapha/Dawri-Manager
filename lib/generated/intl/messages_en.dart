@@ -118,6 +118,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "enterChampionshipName": MessageLookupByLibrary.simpleMessage(
       "Please enter a championship name.",
     ),
+    "exportTournament": MessageLookupByLibrary.simpleMessage(
+      "Export Tournament",
+    ),
     "failedGenerateSchedule": MessageLookupByLibrary.simpleMessage(
       "Failed to generate the schedule.",
     ),

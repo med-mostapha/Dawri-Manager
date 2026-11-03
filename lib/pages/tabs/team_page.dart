@@ -90,7 +90,12 @@ class _TeamPageState extends State<TeamPage> {
               _buildTeamsCount(teams.length),
               Expanded(
                 child: ListView.builder(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    16,
+                    16,
+                    MediaQuery.of(context).padding.bottom + 100,
+                  ),
                   itemCount: teams.length,
                   itemBuilder: (context, index) {
                     return Card(

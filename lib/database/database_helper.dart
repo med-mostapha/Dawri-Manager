@@ -239,6 +239,21 @@ class DatabaseHelper {
     return tournament;
   }
 
+  Future<Tournament?> getTournamentById(int tournamentId) async {
+    final db = await database;
+
+    final result = await db.query(
+      _tournamentsTableName,
+      where: '$_tournamentIdColumn = ?',
+      whereArgs: [tournamentId],
+      limit: 1,
+    );
+
+    if (result.isEmpty) return null;
+
+    return Tournament.fromMap(result.first);
+  }
+
   Future<void> updateTournament(Tournament t) async {
     final db = await database;
     await db.update(

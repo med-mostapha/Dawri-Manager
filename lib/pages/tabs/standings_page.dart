@@ -111,7 +111,12 @@ class _StandingsPageState extends State<StandingsPage> {
       },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.fromLTRB(
+          12,
+          12,
+          12,
+          MediaQuery.of(context).padding.bottom + 100,
+        ),
         children: [
           _buildSummary(viewModel.standings),
           const SizedBox(height: 16),

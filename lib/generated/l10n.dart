@@ -1228,6 +1228,16 @@ class S {
   String get confirm {
     return Intl.message('Confirm', name: 'confirm', desc: '', args: []);
   }
+
+  /// `Export Tournament`
+  String get exportTournament {
+    return Intl.message(
+      'Export Tournament',
+      name: 'exportTournament',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

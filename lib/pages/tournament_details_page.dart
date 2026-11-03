@@ -6,11 +6,27 @@ import 'package:tournament_organizer/pages/tabs/team_page.dart';
 import 'package:tournament_organizer/pages/tabs/top_scorers_page.dart';
 import 'package:tournament_organizer/pages/tabs/standings_page.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
+import 'package:tournament_organizer/utils/tournament_exporter.dart';
+import 'package:share_plus/share_plus.dart';
 
 class TournamentDetailsPage extends StatelessWidget {
   final Tournament tournament;
 
   const TournamentDetailsPage({super.key, required this.tournament});
+
+  Future<void> _exportTournament(BuildContext context) async {
+    try {
+      final exporter = TournamentExporter();
+
+      final zipFile = await exporter.exportTournament(tournament.id!);
+
+      await SharePlus.instance.share(
+        ShareParams(files: [XFile(zipFile.path)], subject: tournament.name),
+      );
+    } catch (error) {
+      debugPrint('Tournament export error: $error');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +36,27 @@ class TournamentDetailsPage extends StatelessWidget {
         appBar: AppBar(
           centerTitle: true,
           title: Text(tournament.name),
+          actions: [
+            PopupMenuButton<String>(
+              onSelected: (value) {
+                if (value == 'export') {
+                  _exportTournament(context);
+                }
+              },
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: 'export',
+                  child: Row(
+                    children: [
+                      const Icon(Icons.file_download_outlined),
+                      const SizedBox(width: 8),
+                      Text(S.of(context).exportTournament),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
           bottom: TabBar(
             isScrollable: false,
             tabs: [

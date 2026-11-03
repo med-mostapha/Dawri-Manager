@@ -51,11 +51,6 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
       if (widget.match.id != null) {
         context.read<GoalViewModel>().loadGoals(widget.match.id!);
       }
-
-      if (_status == MatchStatus.finished &&
-          widget.tournament.matchType == MatchType.knockout) {
-        _checkKnockoutProgression();
-      }
     });
   }
 

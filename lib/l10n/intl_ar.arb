@@ -196,5 +196,6 @@
   "nextRoundCreationFailed": "تعذر إنشاء الدور التالي.",
   "tournamentCompleted": "انتهت البطولة!",
   "confirm": "تأكيد",
-  "exportTournament": "تصدير البطولة"
+  "exportTournament": "تصدير البطولة",
+  "bracket": "جدول المواجهات"
 }

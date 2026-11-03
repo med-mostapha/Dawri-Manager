@@ -1238,6 +1238,11 @@ class S {
       args: [],
     );
   }
+
+  /// `Bracket`
+  String get bracket {
+    return Intl.message('Bracket', name: 'bracket', desc: '', args: []);
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

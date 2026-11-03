@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:tournament_organizer/models/tournament.dart';
+import 'package:tournament_organizer/pages/tabs/bracket_page.dart';
 import 'package:tournament_organizer/pages/tabs/matches_page.dart';
 import 'package:tournament_organizer/pages/tabs/team_page.dart';
 import 'package:tournament_organizer/pages/tabs/top_scorers_page.dart';
@@ -30,6 +31,8 @@ class TournamentDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isKnockout = tournament.matchType == MatchType.knockout;
+
     return DefaultTabController(
       length: 4,
       child: Scaffold(
@@ -58,7 +61,8 @@ class TournamentDetailsPage extends StatelessWidget {
             ),
           ],
           bottom: TabBar(
-            isScrollable: false,
+            isScrollable: true,
+            tabAlignment: TabAlignment.center,
             tabs: [
               Tab(icon: Icon(Icons.groups_outlined), text: S.of(context).teams),
               Tab(
@@ -66,8 +70,14 @@ class TournamentDetailsPage extends StatelessWidget {
                 text: S.of(context).matches,
               ),
               Tab(
-                icon: Icon(Icons.emoji_events_outlined),
-                text: S.of(context).standings,
+                icon: Icon(
+                  isKnockout
+                      ? Icons.account_tree_outlined
+                      : Icons.emoji_events_outlined,
+                ),
+                text: isKnockout
+                    ? S.of(context).bracket
+                    : S.of(context).standings,
               ),
               Tab(
                 icon: Icon(Icons.sports_soccer_outlined),
@@ -77,10 +87,13 @@ class TournamentDetailsPage extends StatelessWidget {
           ),
         ),
         body: TabBarView(
+          physics: const NeverScrollableScrollPhysics(),
           children: [
             TeamPage(tournament: tournament),
             MatchesPage(tournament: tournament),
-            StandingsPage(tournament: tournament),
+            isKnockout
+                ? BracketPage(tournament: tournament)
+                : StandingsPage(tournament: tournament),
             TopScorersPage(tournament: tournament),
           ],
         ),

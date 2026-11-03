@@ -58,6 +58,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "atLeastTwoTeamsRequired": MessageLookupByLibrary.simpleMessage(
       "At least two teams are required.",
     ),
+    "bracket": MessageLookupByLibrary.simpleMessage("Bracket"),
     "cancel": MessageLookupByLibrary.simpleMessage("Cancel"),
     "cannotDeletePlayer": MessageLookupByLibrary.simpleMessage(
       "Cannot delete player",

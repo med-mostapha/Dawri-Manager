@@ -322,6 +322,8 @@ class _MatchesTabState extends State<MatchesPage> {
     final awayTeam = _teamNames[match.awayTeamId] ?? S.of(context).unknownTeam;
 
     final isFinished = match.status == MatchStatus.finished;
+    final homeWon = isFinished && match.winnerTeamId == match.homeTeamId;
+    final awayWon = isFinished && match.winnerTeamId == match.awayTeamId;
 
     final goals = match.id == null ? <Goal>[] : _goalsByMatch[match.id!] ?? [];
 
@@ -344,10 +346,17 @@ class _MatchesTabState extends State<MatchesPage> {
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  homeTeam,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      homeTeam,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    if (homeWon)
+                      Container(width: 35, height: 2, color: Colors.black),
+                  ],
                 ),
               ),
               Padding(
@@ -375,10 +384,17 @@ class _MatchesTabState extends State<MatchesPage> {
                 ),
               ),
               Expanded(
-                child: Text(
-                  awayTeam,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      awayTeam,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    if (awayWon)
+                      Container(width: 35, height: 2, color: Colors.black),
+                  ],
                 ),
               ),
               const SizedBox(width: 4),

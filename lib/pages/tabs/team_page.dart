@@ -100,13 +100,14 @@ class _TeamPageState extends State<TeamPage> {
                   itemBuilder: (context, index) {
                     return Card(
                       elevation: 1,
+                      color: Color.fromARGB(255, 247, 239, 247),
                       margin: const EdgeInsets.only(bottom: 10),
                       child: ListTile(
                         leading: const CircleAvatar(
-                          backgroundColor: Color.fromARGB(255, 178, 134, 248),
+                          backgroundColor: Color.fromARGB(255, 247, 239, 247),
                           child: Icon(
                             Icons.shield_outlined,
-                            color: Colors.white,
+                            color: Color.fromARGB(255, 181, 17, 202),
                           ),
                         ),
                         title: Text(

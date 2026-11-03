@@ -18,9 +18,9 @@ class StandingsPage extends StatefulWidget {
 class _StandingsPageState extends State<StandingsPage> {
   final Map<String, bool> _visibleColumns = {
     'played': true,
-    'won': true,
-    'drawn': true,
-    'lost': true,
+    'won': false,
+    'drawn': false,
+    'lost': false,
     'goalsFor': true,
     'goalsAgainst': true,
     'goalDifference': true,

@@ -196,5 +196,6 @@
   "nextRoundCreationFailed": "Could not create the next round.",
   "tournamentCompleted": "The tournament is completed!",
   "confirm": "Confirm",
-  "exportTournament": "Export Tournament"
+  "exportTournament": "Export Tournament",
+  "bracket": "Bracket"
 }

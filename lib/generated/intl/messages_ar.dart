@@ -58,6 +58,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "atLeastTwoTeamsRequired": MessageLookupByLibrary.simpleMessage(
       "يجب إضافة فريقين على الأقل.",
     ),
+    "bracket": MessageLookupByLibrary.simpleMessage("جدول المواجهات"),
     "cancel": MessageLookupByLibrary.simpleMessage("إلغاء"),
     "cannotDeletePlayer": MessageLookupByLibrary.simpleMessage(
       "لا يمكن حذف اللاعب",

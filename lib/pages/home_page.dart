@@ -150,7 +150,7 @@ class _HomePageState extends State<HomePage> {
           width: 48,
           height: 48,
           decoration: BoxDecoration(
-            color: Colors.amber.withValues(alpha: 0.13),
+            // color: Colors.amber.withValues(alpha: 0.13),
             borderRadius: BorderRadius.circular(12),
           ),
           child: const Icon(

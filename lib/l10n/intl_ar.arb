@@ -232,5 +232,21 @@
   "columnSettings": "إعدادات الأعمدة",
   "changeLanguage": "تغيير اللغة",
   "exportFailed": "فشل التصدير. حاول مرة أخرى.",
-  "exporting": "جارٍ التصدير…"
+  "exporting": "جارٍ التصدير…",
+  "knockoutTeamCountHint": "يحتاج خروج المغلوب إلى 2 أو 4 أو 8 أو 16… فرق (الآن {count}).",
+  "@knockoutTeamCountHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "knockoutTeamCountReady": "{count} فرق: جاهزة لقرعة خروج المغلوب.",
+  "@knockoutTeamCountReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

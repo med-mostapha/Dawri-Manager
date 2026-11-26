@@ -180,7 +180,7 @@ class TournamentViewModel extends ChangeNotifier {
 
       final teams = await _databaseHelper.getTeamsByTournament(tournament.id!);
 
-      if (teams.length < 2 || (teams.length & (teams.length - 1)) != 0) {
+      if (!ScheduleGenerator.isValidKnockoutTeamCount(teams.length)) {
         _error = AppError.teamCountNotPowerOfTwo;
         return null;
       }

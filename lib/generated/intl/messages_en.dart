@@ -32,18 +32,23 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m5(amount) => "Increase by ${amount}";
 
-  static String m6(count) => "${count} matches";
+  static String m6(count) =>
+      "Knockout needs 2, 4, 8, 16… teams (now ${count}).";
 
-  static String m7(age) => "Age: ${age}";
+  static String m7(count) => "${count} teams: ready for the knockout draw.";
 
-  static String m8(count) => "Players (${count})";
+  static String m8(count) => "${count} matches";
 
-  static String m9(number) =>
+  static String m9(age) => "Age: ${age}";
+
+  static String m10(count) => "Players (${count})";
+
+  static String m11(number) =>
       "Round ${number} is finished. The winners are ready for the next round.";
 
-  static String m10(number) => "Round ${number}";
+  static String m12(number) => "Round ${number}";
 
-  static String m11(count) => "Teams (${count})";
+  static String m13(count) => "Teams (${count})";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -215,6 +220,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "knockoutDrawPreview": MessageLookupByLibrary.simpleMessage(
       "Knockout Draw Preview",
     ),
+    "knockoutTeamCountHint": m6,
+    "knockoutTeamCountReady": m7,
     "leader": MessageLookupByLibrary.simpleMessage("Leader"),
     "loading": MessageLookupByLibrary.simpleMessage("Loading..."),
     "lost": MessageLookupByLibrary.simpleMessage("Lost"),
@@ -229,7 +236,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Match status was not changed. Please refresh.",
     ),
     "matches": MessageLookupByLibrary.simpleMessage("Matches"),
-    "matchesCount": m6,
+    "matchesCount": m8,
     "matchesPlayed": MessageLookupByLibrary.simpleMessage("Matches played"),
     "minute": MessageLookupByLibrary.simpleMessage("Minute"),
     "nextRoundCreated": MessageLookupByLibrary.simpleMessage(
@@ -260,7 +267,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pageHomeTitle": MessageLookupByLibrary.simpleMessage("Dawri Manager"),
     "played": MessageLookupByLibrary.simpleMessage("Played"),
     "player": MessageLookupByLibrary.simpleMessage("Player"),
-    "playerAge": m7,
+    "playerAge": m9,
     "playerAgeOptional": MessageLookupByLibrary.simpleMessage("Age (optional)"),
     "playerAgeText": MessageLookupByLibrary.simpleMessage("Age"),
     "playerHasGoals": MessageLookupByLibrary.simpleMessage(
@@ -271,7 +278,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Player name is required.",
     ),
     "players": MessageLookupByLibrary.simpleMessage("Players"),
-    "playersCount": m8,
+    "playersCount": m10,
     "pleaseSelectPlayer": MessageLookupByLibrary.simpleMessage(
       "Please select a player.",
     ),
@@ -303,8 +310,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "reviewFirstRound": MessageLookupByLibrary.simpleMessage(
       "Review the first round matches before confirming the draw.",
     ),
-    "roundFinishedReadyForNext": m9,
-    "roundTitle": m10,
+    "roundFinishedReadyForNext": m11,
+    "roundTitle": m12,
     "saveChanges": MessageLookupByLibrary.simpleMessage("Save Changes"),
     "saveGoal": MessageLookupByLibrary.simpleMessage("Save Goal"),
     "scheduleAlreadyGenerated": MessageLookupByLibrary.simpleMessage(
@@ -332,7 +339,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Please enter a team name.",
     ),
     "teams": MessageLookupByLibrary.simpleMessage("Teams"),
-    "teamsCount": m11,
+    "teamsCount": m13,
     "topScorers": MessageLookupByLibrary.simpleMessage("Top Scorers"),
     "tournamentCompleted": MessageLookupByLibrary.simpleMessage(
       "The tournament is completed!",

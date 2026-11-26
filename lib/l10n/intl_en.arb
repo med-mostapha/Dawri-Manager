@@ -232,5 +232,21 @@
   "columnSettings": "Column settings",
   "changeLanguage": "Change language",
   "exportFailed": "Export failed. Please try again.",
-  "exporting": "Exporting…"
+  "exporting": "Exporting…",
+  "knockoutTeamCountHint": "Knockout needs 2, 4, 8, 16… teams (now {count}).",
+  "@knockoutTeamCountHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "knockoutTeamCountReady": "{count} teams: ready for the knockout draw.",
+  "@knockoutTeamCountReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

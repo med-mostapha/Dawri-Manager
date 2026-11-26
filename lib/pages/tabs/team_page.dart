@@ -6,6 +6,7 @@ import 'package:tournament_organizer/models/app_error.dart';
 import 'package:tournament_organizer/models/team.dart';
 import 'package:tournament_organizer/models/tournament.dart';
 import 'package:tournament_organizer/pages/tabs/add_team_dialog.dart';
+import 'package:tournament_organizer/utils/schedule_generator.dart';
 import 'package:tournament_organizer/viewmodels/team_view_model.dart';
 import 'package:tournament_organizer/widgets/alert_dialog.dart';
 import 'package:tournament_organizer/widgets/build_placeholder.dart';
@@ -188,14 +189,28 @@ class _TeamPageState extends State<TeamPage> {
   }
 
   Widget _buildTeamsCount(int count) {
+    final isKnockout = widget.tournament.matchType == MatchType.knockout;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             S.of(context).teamsCount(count),
             style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
           ),
+          // Tell knockout organizers the rule before they try the draw.
+          if (isKnockout) ...[
+            const SizedBox(height: 4),
+            Text(
+              ScheduleGenerator.isValidKnockoutTeamCount(count)
+                  ? S.of(context).knockoutTeamCountReady(count)
+                  : S.of(context).knockoutTeamCountHint(count),
+              key: const ValueKey('knockoutTeamCountHint'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
         ],
       ),
     );

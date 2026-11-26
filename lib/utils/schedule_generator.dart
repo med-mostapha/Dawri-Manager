@@ -4,6 +4,10 @@ import 'package:tournament_organizer/models/tournament.dart';
 import 'dart:math';
 
 class ScheduleGenerator {
+  /// A knockout bracket needs 2, 4, 8, 16… teams (a power of two).
+  static bool isValidKnockoutTeamCount(int teamCount) =>
+      teamCount >= 2 && (teamCount & (teamCount - 1)) == 0;
+
   static List<Match> generate({
     required int tournamentId,
     required List<int> teamIds,
@@ -87,7 +91,7 @@ class ScheduleGenerator {
       throw ArgumentError('At least two teams are required.');
     }
 
-    if ((teamIds.length & (teamIds.length - 1)) != 0) {
+    if (!isValidKnockoutTeamCount(teamIds.length)) {
       throw ArgumentError('Team count must be a power of two.');
     }
 

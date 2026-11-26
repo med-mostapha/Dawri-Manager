@@ -1444,6 +1444,26 @@ class S {
   String get exporting {
     return Intl.message('Exporting…', name: 'exporting', desc: '', args: []);
   }
+
+  /// `Knockout needs 2, 4, 8, 16… teams (now {count}).`
+  String knockoutTeamCountHint(int count) {
+    return Intl.message(
+      'Knockout needs 2, 4, 8, 16… teams (now $count).',
+      name: 'knockoutTeamCountHint',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count} teams: ready for the knockout draw.`
+  String knockoutTeamCountReady(int count) {
+    return Intl.message(
+      '$count teams: ready for the knockout draw.',
+      name: 'knockoutTeamCountReady',
+      desc: '',
+      args: [count],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

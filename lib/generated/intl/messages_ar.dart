@@ -32,18 +32,23 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m5(amount) => "زيادة بمقدار ${amount}";
 
-  static String m6(count) => "عدد المباريات: ${count}";
+  static String m6(count) =>
+      "يحتاج خروج المغلوب إلى 2 أو 4 أو 8 أو 16… فرق (الآن ${count}).";
 
-  static String m7(age) => "العمر: ${age}";
+  static String m7(count) => "${count} فرق: جاهزة لقرعة خروج المغلوب.";
 
-  static String m8(count) => "عدد اللاعبين: ${count}";
+  static String m8(count) => "عدد المباريات: ${count}";
 
-  static String m9(number) =>
+  static String m9(age) => "العمر: ${age}";
+
+  static String m10(count) => "عدد اللاعبين: ${count}";
+
+  static String m11(number) =>
       "انتهت الجولة ${number}. الفرق الفائزة جاهزة للدور التالي.";
 
-  static String m10(number) => "الجولة ${number}";
+  static String m12(number) => "الجولة ${number}";
 
-  static String m11(count) => "عدد الفرق: ${count}";
+  static String m13(count) => "عدد الفرق: ${count}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -205,6 +210,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "knockoutDrawPreview": MessageLookupByLibrary.simpleMessage(
       "معاينة قرعة خروج المغلوب",
     ),
+    "knockoutTeamCountHint": m6,
+    "knockoutTeamCountReady": m7,
     "leader": MessageLookupByLibrary.simpleMessage("المتصدر"),
     "loading": MessageLookupByLibrary.simpleMessage("جارٍ التحميل..."),
     "lost": MessageLookupByLibrary.simpleMessage("خسر"),
@@ -221,7 +228,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "لم تتغير حالة المباراة. يرجى التحديث.",
     ),
     "matches": MessageLookupByLibrary.simpleMessage("المباريات"),
-    "matchesCount": m6,
+    "matchesCount": m8,
     "matchesPlayed": MessageLookupByLibrary.simpleMessage("المباريات الملعوبة"),
     "minute": MessageLookupByLibrary.simpleMessage("الدقيقة"),
     "nextRoundCreated": MessageLookupByLibrary.simpleMessage(
@@ -262,7 +269,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pageHomeTitle": MessageLookupByLibrary.simpleMessage("مدير الدوري"),
     "played": MessageLookupByLibrary.simpleMessage("لعب"),
     "player": MessageLookupByLibrary.simpleMessage("اللاعب"),
-    "playerAge": m7,
+    "playerAge": m9,
     "playerAgeOptional": MessageLookupByLibrary.simpleMessage(
       "العمر (اختياري)",
     ),
@@ -275,7 +282,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "اسم اللاعب مطلوب.",
     ),
     "players": MessageLookupByLibrary.simpleMessage("اللاعبون"),
-    "playersCount": m8,
+    "playersCount": m10,
     "pleaseSelectPlayer": MessageLookupByLibrary.simpleMessage(
       "يرجى اختيار لاعب.",
     ),
@@ -311,8 +318,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "reviewFirstRound": MessageLookupByLibrary.simpleMessage(
       "راجع مواجهات الجولة الأولى قبل تأكيد القرعة.",
     ),
-    "roundFinishedReadyForNext": m9,
-    "roundTitle": m10,
+    "roundFinishedReadyForNext": m11,
+    "roundTitle": m12,
     "saveChanges": MessageLookupByLibrary.simpleMessage("حفظ التغييرات"),
     "saveGoal": MessageLookupByLibrary.simpleMessage("حفظ الهدف"),
     "scheduleAlreadyGenerated": MessageLookupByLibrary.simpleMessage(
@@ -340,7 +347,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "يرجى إدخال اسم الفريق.",
     ),
     "teams": MessageLookupByLibrary.simpleMessage("الفرق"),
-    "teamsCount": m11,
+    "teamsCount": m13,
     "topScorers": MessageLookupByLibrary.simpleMessage("الهدافون"),
     "tournamentCompleted": MessageLookupByLibrary.simpleMessage(
       "انتهت البطولة!",

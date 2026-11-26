@@ -230,5 +230,7 @@
   "errorPlayerNotInTeam": "The selected player does not play for this team.",
   "vs": "VS",
   "columnSettings": "Column settings",
-  "changeLanguage": "Change language"
+  "changeLanguage": "Change language",
+  "exportFailed": "Export failed. Please try again.",
+  "exporting": "Exporting…"
 }

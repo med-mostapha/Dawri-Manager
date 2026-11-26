@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import 'package:tournament_organizer/models/tournament.dart';
@@ -10,22 +12,55 @@ import 'package:tournament_organizer/generated/l10n.dart';
 import 'package:tournament_organizer/utils/tournament_exporter.dart';
 import 'package:share_plus/share_plus.dart';
 
-class TournamentDetailsPage extends StatelessWidget {
+/// Shares an exported file. Injectable so tests don't hit the platform.
+typedef ShareExportedFile = Future<void> Function(File file, String subject);
+
+Future<void> _shareWithSystemSheet(File file, String subject) async {
+  await SharePlus.instance.share(
+    ShareParams(files: [XFile(file.path)], subject: subject),
+  );
+}
+
+class TournamentDetailsPage extends StatefulWidget {
   final Tournament tournament;
+  final TournamentExporter? exporter;
+  final ShareExportedFile share;
 
-  const TournamentDetailsPage({super.key, required this.tournament});
+  const TournamentDetailsPage({
+    super.key,
+    required this.tournament,
+    this.exporter,
+    this.share = _shareWithSystemSheet,
+  });
 
-  Future<void> _exportTournament(BuildContext context) async {
+  @override
+  State<TournamentDetailsPage> createState() => _TournamentDetailsPageState();
+}
+
+class _TournamentDetailsPageState extends State<TournamentDetailsPage> {
+  bool _isExporting = false;
+
+  Tournament get tournament => widget.tournament;
+
+  Future<void> _exportTournament() async {
+    if (_isExporting) return;
+
+    setState(() => _isExporting = true);
+
     try {
-      final exporter = TournamentExporter();
-
+      final exporter = widget.exporter ?? TournamentExporter();
       final zipFile = await exporter.exportTournament(tournament.id!);
 
-      await SharePlus.instance.share(
-        ShareParams(files: [XFile(zipFile.path)], subject: tournament.name),
-      );
+      await widget.share(zipFile, tournament.name);
     } catch (error) {
       debugPrint('Tournament export error: $error');
+
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(S.of(context).exportFailed)));
+      }
+    } finally {
+      if (mounted) setState(() => _isExporting = false);
     }
   }
 
@@ -40,25 +75,45 @@ class TournamentDetailsPage extends StatelessWidget {
           centerTitle: true,
           title: Text(tournament.name),
           actions: [
-            PopupMenuButton<String>(
-              onSelected: (value) {
-                if (value == 'export') {
-                  _exportTournament(context);
-                }
-              },
-              itemBuilder: (context) => [
-                PopupMenuItem(
-                  value: 'export',
-                  child: Row(
-                    children: [
-                      const Icon(Icons.file_download_outlined),
-                      const SizedBox(width: 8),
-                      Text(S.of(context).exportTournament),
-                    ],
+            if (_isExporting)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    semanticsLabel: S.of(context).exporting,
                   ),
                 ),
-              ],
-            ),
+              )
+            else
+              PopupMenuButton<String>(
+                onSelected: (value) {
+                  if (value == 'export') {
+                    _exportTournament();
+                  }
+                },
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: 'export',
+                    child: Row(
+                      children: [
+                        const Icon(Icons.file_download_outlined),
+                        const SizedBox(width: 8),
+                        // Flexible: long translations or a large system font
+                        // size must not overflow the menu.
+                        Flexible(
+                          child: Text(
+                            S.of(context).exportTournament,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
           ],
           bottom: TabBar(
             isScrollable: true,

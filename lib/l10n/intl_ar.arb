@@ -230,5 +230,7 @@
   "errorPlayerNotInTeam": "اللاعب المختار لا ينتمي إلى هذا الفريق.",
   "vs": "ضد",
   "columnSettings": "إعدادات الأعمدة",
-  "changeLanguage": "تغيير اللغة"
+  "changeLanguage": "تغيير اللغة",
+  "exportFailed": "فشل التصدير. حاول مرة أخرى.",
+  "exporting": "جارٍ التصدير…"
 }

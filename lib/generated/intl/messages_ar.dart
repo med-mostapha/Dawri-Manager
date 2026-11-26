@@ -161,7 +161,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "errorWinnerMissing": MessageLookupByLibrary.simpleMessage(
       "يجب اختيار الفائز في هذه المباراة.",
     ),
+    "exportFailed": MessageLookupByLibrary.simpleMessage(
+      "فشل التصدير. حاول مرة أخرى.",
+    ),
     "exportTournament": MessageLookupByLibrary.simpleMessage("تصدير البطولة"),
+    "exporting": MessageLookupByLibrary.simpleMessage("جارٍ التصدير…"),
     "failedGenerateSchedule": MessageLookupByLibrary.simpleMessage(
       "فشل إنشاء جدول المباريات.",
     ),

@@ -1429,6 +1429,21 @@ class S {
       args: [],
     );
   }
+
+  /// `Export failed. Please try again.`
+  String get exportFailed {
+    return Intl.message(
+      'Export failed. Please try again.',
+      name: 'exportFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Exporting…`
+  String get exporting {
+    return Intl.message('Exporting…', name: 'exporting', desc: '', args: []);
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

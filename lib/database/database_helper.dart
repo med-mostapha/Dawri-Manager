@@ -870,6 +870,27 @@ class DatabaseHelper {
     return result.map((row) => Goal.fromMap(row)).toList();
   }
 
+  /// Names of the players who scored in a match, keyed by player ID.
+  Future<Map<int, String>> getScorerNamesByMatch(int matchId) async {
+    final db = await database;
+
+    final result = await db.rawQuery(
+      '''
+      SELECT DISTINCT p.$_playerIdColumn, p.$_playerNameColumn
+      FROM $_goalsTableName g
+      INNER JOIN $_playersTableName p
+        ON g.$_goalPlayerIdColumn = p.$_playerIdColumn
+      WHERE g.$_goalMatchIdColumn = ?
+      ''',
+      [matchId],
+    );
+
+    return {
+      for (final row in result)
+        row[_playerIdColumn] as int: row[_playerNameColumn] as String,
+    };
+  }
+
   /// All goals of every match in a tournament, in one query.
   ///
   /// Use this instead of calling [getGoalsByMatch] in a loop.

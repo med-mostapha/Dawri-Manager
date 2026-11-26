@@ -11,12 +11,16 @@ class GoalViewModel extends ChangeNotifier {
   GoalViewModel(this._databaseHelper);
 
   List<Goal> _goals = [];
+  Map<int, String> _playerNames = {};
   bool _isLoading = false;
   AppError? _error;
 
   List<Goal> get goals => List.unmodifiable(_goals);
   bool get isLoading => _isLoading;
   AppError? get error => _error;
+
+  /// The scorer's name, loaded together with the goals. `null` if unknown.
+  String? playerName(int playerId) => _playerNames[playerId];
 
   int getGoalsForTeam(int teamId) {
     return _goals.where((goal) => goal.teamId == teamId).length;
@@ -28,7 +32,12 @@ class GoalViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _goals = await _databaseHelper.getGoalsByMatch(matchId);
+      final results = await Future.wait([
+        _databaseHelper.getGoalsByMatch(matchId),
+        _databaseHelper.getScorerNamesByMatch(matchId),
+      ]);
+      _goals = results[0] as List<Goal>;
+      _playerNames = results[1] as Map<int, String>;
     } catch (e) {
       debugPrint('Failed to load goals: $e');
       _error = AppError.loadFailed;

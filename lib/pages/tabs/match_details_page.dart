@@ -9,7 +9,6 @@ import 'package:tournament_organizer/utils/app_error_l10n.dart';
 import 'package:tournament_organizer/models/match.dart';
 import 'package:tournament_organizer/models/team.dart';
 import 'package:tournament_organizer/viewmodels/goal_view_model.dart';
-import 'package:tournament_organizer/viewmodels/player_view_model.dart';
 import 'package:tournament_organizer/widgets/build_placeholder.dart';
 import 'package:tournament_organizer/pages/tabs/add_goal_dialog.dart';
 import 'package:tournament_organizer/models/tournament.dart';
@@ -510,45 +509,39 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     final isHomeTeam = goal.teamId == widget.match.homeTeamId;
     final canEdit = _status == MatchStatus.scheduled;
 
-    return FutureBuilder(
-      future: context.read<PlayerViewModel>().getPlayerById(goal.playerId),
-      builder: (context, snapshot) {
-        final playerName =
-            snapshot.data?.name ??
-            (snapshot.connectionState == ConnectionState.waiting
-                ? S.of(context).loading
-                : S.of(context).unknownPlayer);
+    // Names are loaded once with the goals; no query per row per rebuild.
+    final playerName =
+        context.read<GoalViewModel>().playerName(goal.playerId) ??
+        S.of(context).unknownPlayer;
 
-        return GestureDetector(
-          onDoubleTap: canEdit ? () => _openEditGoalDialog(goal) : null,
-          onLongPress: canEdit ? () => _confirmDeleteGoal(goal) : null,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Row(
-              mainAxisAlignment: isHomeTeam
-                  ? MainAxisAlignment.start
-                  : MainAxisAlignment.end,
-              children: [
-                if (isHomeTeam) ...[
-                  const Icon(Icons.sports_soccer, size: 16),
-                  const SizedBox(width: 6),
-                ],
-                Flexible(
-                  child: Text(
-                    '$playerName ${goal.minute == null ? "—" : "(${goal.minute})"}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (!isHomeTeam) ...[
-                  const SizedBox(width: 6),
-                  const Icon(Icons.sports_soccer, size: 16),
-                ],
-              ],
+    return GestureDetector(
+      onDoubleTap: canEdit ? () => _openEditGoalDialog(goal) : null,
+      onLongPress: canEdit ? () => _confirmDeleteGoal(goal) : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Row(
+          mainAxisAlignment: isHomeTeam
+              ? MainAxisAlignment.start
+              : MainAxisAlignment.end,
+          children: [
+            if (isHomeTeam) ...[
+              const Icon(Icons.sports_soccer, size: 16),
+              const SizedBox(width: 6),
+            ],
+            Flexible(
+              child: Text(
+                '$playerName ${goal.minute == null ? "—" : "(${goal.minute})"}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
-        );
-      },
+            if (!isHomeTeam) ...[
+              const SizedBox(width: 6),
+              const Icon(Icons.sports_soccer, size: 16),
+            ],
+          ],
+        ),
+      ),
     );
   }
 

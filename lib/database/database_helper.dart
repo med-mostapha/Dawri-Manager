@@ -76,8 +76,43 @@ class DatabaseHelper {
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON;');
       },
-      onCreate: (db, version) async {
-        await db.execute('''
+      onCreate: (db, version) => _createSchema(db),
+      onUpgrade: _upgradeSchema,
+    );
+
+    return database;
+  }
+
+  /// Upgrades an existing database to [newVersion].
+  ///
+  /// v1 -> v2 (knockout support): v1 only ever ran on test devices, so its
+  /// data is disposable and the tables are simply recreated.
+  ///
+  /// IMPORTANT: once the app has real users, every future version bump must
+  /// migrate data instead (ALTER TABLE, or copy into a rebuilt table), and
+  /// must come with a test in test/database_migration_test.dart.
+  Future<void> _upgradeSchema(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    if (oldVersion < 2) {
+      // Drop children before parents so no foreign key cascades or blocks.
+      for (final table in [
+        _goalsTableName,
+        _matchesTableName,
+        _playersTableName,
+        _teamsTableName,
+        _tournamentsTableName,
+      ]) {
+        await db.execute('DROP TABLE IF EXISTS $table');
+      }
+      await _createSchema(db);
+    }
+  }
+
+  Future<void> _createSchema(DatabaseExecutor db) async {
+    await db.execute('''
         CREATE TABLE $_tournamentsTableName (
           $_tournamentIdColumn INTEGER PRIMARY KEY AUTOINCREMENT,
           $_tournamentNameColumn TEXT NOT NULL,
@@ -87,7 +122,7 @@ class DatabaseHelper {
         );
       ''');
 
-        await db.execute('''
+    await db.execute('''
         CREATE TABLE $_teamsTableName (
           $_teamIdColumn INTEGER PRIMARY KEY AUTOINCREMENT,
           $_teamTournamentIdColumn INTEGER NOT NULL,
@@ -101,7 +136,7 @@ class DatabaseHelper {
         );
       ''');
 
-        await db.execute('''
+    await db.execute('''
         CREATE TABLE $_playersTableName (
           $_playerIdColumn INTEGER PRIMARY KEY AUTOINCREMENT,
           $_playerTeamIdColumn INTEGER NOT NULL,
@@ -114,7 +149,7 @@ class DatabaseHelper {
         );
       ''');
 
-        await db.execute('''
+    await db.execute('''
         CREATE TABLE $_matchesTableName (
           $_matchIdColumn INTEGER PRIMARY KEY AUTOINCREMENT,
           $_matchTournamentIdColumn INTEGER NOT NULL,
@@ -159,7 +194,7 @@ class DatabaseHelper {
         );
       ''');
 
-        await db.execute('''
+    await db.execute('''
         CREATE TABLE $_goalsTableName (
           $_goalIdColumn INTEGER PRIMARY KEY AUTOINCREMENT,
           $_goalMatchIdColumn INTEGER NOT NULL,
@@ -185,17 +220,17 @@ class DatabaseHelper {
         );
       ''');
 
-        await db.execute('''
+    await db.execute('''
         CREATE INDEX idx_teams_tournament_id
         ON $_teamsTableName($_teamTournamentIdColumn);
       ''');
 
-        await db.execute('''
+    await db.execute('''
         CREATE INDEX idx_players_team_id
         ON $_playersTableName($_playerTeamIdColumn);
       ''');
 
-        await db.execute('''
+    await db.execute('''
         CREATE INDEX idx_matches_tournament_round
         ON $_matchesTableName(
           $_matchTournamentIdColumn,
@@ -203,19 +238,15 @@ class DatabaseHelper {
         );
       ''');
 
-        await db.execute('''
+    await db.execute('''
         CREATE INDEX idx_goals_match_id
         ON $_goalsTableName($_goalMatchIdColumn);
       ''');
 
-        await db.execute('''
+    await db.execute('''
         CREATE INDEX idx_goals_player_id
         ON $_goalsTableName($_goalPlayerIdColumn);
       ''');
-      },
-    );
-
-    return database;
   }
 
   // Tournament CRUD

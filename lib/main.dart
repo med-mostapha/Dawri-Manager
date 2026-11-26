@@ -10,21 +10,45 @@ import 'package:tournament_organizer/viewmodels/top_scorers_view_model.dart';
 import 'package:tournament_organizer/viewmodels/tournament_view_model.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'package:tournament_organizer/utils/locale_storage.dart';
+
 import 'generated/l10n.dart';
 
-void main() {
-  runApp(const MyApp());
+/// The app's language when the user hasn't picked one yet.
+const defaultLocale = Locale('ar');
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final localeStorage = LocaleStorage();
+  final savedLocale = await localeStorage.load();
+
+  runApp(
+    MyApp(
+      initialLocale: savedLocale ?? defaultLocale,
+      localeStorage: localeStorage,
+    ),
+  );
 }
 
 class MyApp extends StatefulWidget {
-  const MyApp({super.key});
+  const MyApp({
+    super.key,
+    this.initialLocale = defaultLocale,
+    required this.localeStorage,
+  });
+
+  final Locale initialLocale;
+  final LocaleStorage localeStorage;
 
   @override
   State<MyApp> createState() => _MyAppState();
 }
 
 class _MyAppState extends State<MyApp> {
-  final ValueNotifier<Locale> _locale = ValueNotifier(const Locale('ar'));
+  late final ValueNotifier<Locale> _locale = ValueNotifier(
+    widget.initialLocale,
+  );
 
   @override
   void dispose() {
@@ -76,6 +100,7 @@ class _MyAppState extends State<MyApp> {
                   title: S.of(context).pageHomeTitle,
                   onLanguageChanged: (locale) {
                     _locale.value = locale;
+                    widget.localeStorage.save(locale);
                   },
                 );
               },

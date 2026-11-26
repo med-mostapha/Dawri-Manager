@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'package:tournament_organizer/database/database_helper.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
+import 'package:tournament_organizer/models/app_error.dart';
 import 'package:tournament_organizer/models/team_standing.dart';
 import 'package:tournament_organizer/models/tournament.dart';
 import 'package:tournament_organizer/pages/tabs/standings_page.dart';
@@ -24,7 +25,7 @@ class _FakeStandingsViewModel extends StandingsViewModel {
   bool get isLoading => false;
 
   @override
-  String? get error => null;
+  AppError? get error => null;
 
   @override
   Future<void> loadStandings(int tournamentId) async {}

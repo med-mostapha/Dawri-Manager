@@ -214,5 +214,21 @@
         "type": "String"
       }
     }
-  }
+  },
+  "errorLoadFailed": "تعذر تحميل البيانات. حاول مرة أخرى.",
+  "errorSaveFailed": "تعذر الحفظ. حاول مرة أخرى.",
+  "errorDeleteFailed": "تعذر الحذف. حاول مرة أخرى.",
+  "errorNotFound": "هذا العنصر لم يعد موجودًا. يرجى التحديث.",
+  "errorFormatLocked": "لا يمكنك تغيير نظام المباريات بعد إنشاء الجدول.",
+  "errorTeamCountNotPowerOfTwo": "تحتاج بطولة خروج المغلوب إلى 2 أو 4 أو 8 أو 16… فرق.",
+  "errorDrawAlreadyConfirmed": "تم تأكيد القرعة بالفعل.",
+  "errorInvalidDraw": "القرعة لم تعد مطابقة للفرق. يرجى إجراء القرعة من جديد.",
+  "errorRoundNotFinished": "يجب إنهاء جميع مباريات هذه الجولة أولًا.",
+  "errorWinnerMissing": "يجب اختيار الفائز في هذه المباراة.",
+  "errorNextRoundExists": "الدور التالي موجود بالفعل.",
+  "errorMatchFinished": "هذه المباراة منتهية. أعد فتحها لتعديل أهدافها.",
+  "errorPlayerNotInTeam": "اللاعب المختار لا ينتمي إلى هذا الفريق.",
+  "vs": "ضد",
+  "columnSettings": "إعدادات الأعمدة",
+  "changeLanguage": "تغيير اللغة"
 }

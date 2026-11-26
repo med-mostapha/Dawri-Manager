@@ -214,5 +214,21 @@
         "type": "String"
       }
     }
-  }
+  },
+  "errorLoadFailed": "Could not load the data. Please try again.",
+  "errorSaveFailed": "Could not save. Please try again.",
+  "errorDeleteFailed": "Could not delete. Please try again.",
+  "errorNotFound": "This item no longer exists. Please refresh.",
+  "errorFormatLocked": "You cannot change the match format after generating the schedule.",
+  "errorTeamCountNotPowerOfTwo": "A knockout tournament needs 2, 4, 8, 16… teams.",
+  "errorDrawAlreadyConfirmed": "The knockout draw has already been confirmed.",
+  "errorInvalidDraw": "The draw no longer matches the teams. Please draw again.",
+  "errorRoundNotFinished": "All matches in this round must be finished first.",
+  "errorWinnerMissing": "A winner must be selected for this match.",
+  "errorNextRoundExists": "The next round already exists.",
+  "errorMatchFinished": "This match is finished. Reopen it to change its goals.",
+  "errorPlayerNotInTeam": "The selected player does not play for this team.",
+  "vs": "VS",
+  "columnSettings": "Column settings",
+  "changeLanguage": "Change language"
 }

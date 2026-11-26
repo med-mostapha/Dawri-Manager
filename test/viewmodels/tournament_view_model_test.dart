@@ -5,6 +5,7 @@ import 'package:path/path.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:tournament_organizer/database/database_helper.dart';
+import 'package:tournament_organizer/models/app_error.dart';
 import 'package:tournament_organizer/models/match.dart';
 import 'package:tournament_organizer/models/team.dart';
 import 'package:tournament_organizer/models/tournament.dart';
@@ -74,7 +75,7 @@ void main() {
     final success = await viewModel.generateSchedule(tournament);
 
     expect(success, isFalse);
-    expect(viewModel.error, 'At least two teams are required.');
+    expect(viewModel.error, AppError.notEnoughTeams);
   });
 
   test('prevents generating the schedule twice', () async {
@@ -89,7 +90,7 @@ void main() {
     expect(firstAttempt, isTrue);
     expect(secondAttempt, isFalse);
     expect(matches.length, 12);
-    expect(viewModel.error, 'The schedule has already been generated.');
+    expect(viewModel.error, AppError.scheduleAlreadyGenerated);
   });
 
   group('knockout progression', () {

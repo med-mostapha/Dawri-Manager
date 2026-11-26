@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:tournament_organizer/database/database_helper.dart';
+import 'package:tournament_organizer/models/app_error.dart';
 import 'package:tournament_organizer/models/team.dart';
+import 'package:tournament_organizer/utils/app_error_l10n.dart';
 
 class TeamViewModel extends ChangeNotifier {
   final DatabaseHelper _databaseHelper;
@@ -10,13 +12,20 @@ class TeamViewModel extends ChangeNotifier {
   List<Team> _teams = [];
   Map<int, int> _playerCounts = {};
   bool _isLoading = false;
-  String? _error;
+  AppError? _error;
 
   List<Team> get teams => List.unmodifiable(_teams);
   int playerCount(int teamId) => _playerCounts[teamId] ?? 0;
 
   bool get isLoading => _isLoading;
-  String? get error => _error;
+
+  /// Error from the last failed load. Shown in place of the team list.
+  AppError? get error => _error;
+
+  /// Error from the last failed add/update/delete. Shown in the dialog or
+  /// a SnackBar, so it never replaces the team list.
+  AppError? _actionError;
+  AppError? get actionError => _actionError;
 
   Future<void> _refreshTeams(int tournamentId) async {
     _teams = await _databaseHelper.getTeamsByTournament(tournamentId);
@@ -42,7 +51,8 @@ class TeamViewModel extends ChangeNotifier {
     } catch (e) {
       if (requestId != _loadRequestId) return;
 
-      _error = 'Failed to load teams.';
+      debugPrint('Failed to load teams: $e');
+      _error = AppError.loadFailed;
     } finally {
       if (requestId == _loadRequestId) {
         _isLoading = false;
@@ -52,26 +62,36 @@ class TeamViewModel extends ChangeNotifier {
   }
 
   Future<bool> addTeam(Team team) async {
-    if (!await _ensureTeamsCanBeModified(team.tournamentId)) {
-      return false;
-    }
+    _actionError = null;
+
     try {
+      if (!await _ensureTeamsCanBeModified(team.tournamentId)) {
+        return false;
+      }
+
       await _databaseHelper.insertTeam(team);
       await _refreshTeams(team.tournamentId);
       return true;
     } catch (e) {
+      debugPrint('Failed to add team: $e');
+      _actionError = appErrorFrom(e, AppError.saveFailed);
       return false;
     } finally {
       notifyListeners();
     }
   }
 
+  /// Renaming is allowed even after the schedule is generated.
   Future<bool> updateTeam(Team team) async {
+    _actionError = null;
+
     try {
       await _databaseHelper.updateTeam(team);
       await _refreshTeams(team.tournamentId);
       return true;
     } catch (e) {
+      debugPrint('Failed to update team: $e');
+      _actionError = appErrorFrom(e, AppError.saveFailed);
       return false;
     } finally {
       notifyListeners();
@@ -79,28 +99,30 @@ class TeamViewModel extends ChangeNotifier {
   }
 
   Future<int> deleteTeam(Team team) async {
-    if (!await _ensureTeamsCanBeModified(team.tournamentId)) {
-      return 0;
-    }
-    _error = null;
+    _actionError = null;
 
     if (team.id == null) {
-      _error = 'Team ID is missing.';
+      _actionError = AppError.unexpected;
       notifyListeners();
       return 0;
     }
 
     try {
+      if (!await _ensureTeamsCanBeModified(team.tournamentId)) {
+        return 0;
+      }
+
       final count = await _databaseHelper.deleteTeam(team.id!);
       if (count > 0) {
         await _refreshTeams(team.tournamentId);
       } else {
-        _error = "Team not found";
+        _actionError = AppError.notFound;
       }
 
       return count;
     } catch (e) {
-      _error = "Failed to delete Team";
+      debugPrint('Failed to delete team: $e');
+      _actionError = appErrorFrom(e, AppError.deleteFailed);
       return 0;
     } finally {
       notifyListeners();
@@ -112,16 +134,9 @@ class TeamViewModel extends ChangeNotifier {
   }
 
   Future<bool> _ensureTeamsCanBeModified(int tournamentId) async {
-    final hasMatches = await _databaseHelper.hasMatchesForTournament(
-      tournamentId,
-    );
+    if (await canModifyTeams(tournamentId)) return true;
 
-    if (hasMatches) {
-      _error = 'Teams cannot be changed after the schedule has been generated.';
-      return false;
-    }
-
-    _error = null;
-    return true;
+    _actionError = AppError.teamsLocked;
+    return false;
   }
 }

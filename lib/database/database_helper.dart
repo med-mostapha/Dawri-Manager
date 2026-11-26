@@ -1,5 +1,6 @@
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:tournament_organizer/models/app_error.dart';
 import 'package:tournament_organizer/models/player.dart';
 import 'package:tournament_organizer/models/team.dart';
 import 'package:tournament_organizer/models/tournament.dart';
@@ -308,10 +309,26 @@ class DatabaseHelper {
   // Team CRUD
   Future<void> insertTeam(Team team) async {
     final db = await database;
-    await db.insert(_teamsTableName, {
-      _teamNameColumn: team.name,
-      _teamTournamentIdColumn: team.tournamentId,
-    });
+    await _rethrowDuplicateTeamName(
+      () => db.insert(_teamsTableName, {
+        _teamNameColumn: team.name,
+        _teamTournamentIdColumn: team.tournamentId,
+      }),
+    );
+  }
+
+  /// Turns the UNIQUE(tournament_id, name) violation into a typed error.
+  Future<void> _rethrowDuplicateTeamName(
+    Future<Object?> Function() action,
+  ) async {
+    try {
+      await action();
+    } on DatabaseException catch (e) {
+      if (e.isUniqueConstraintError()) {
+        throw AppException(AppError.duplicateTeamName, e.toString());
+      }
+      rethrow;
+    }
   }
 
   // Future<List<Team>> getTeams() async {
@@ -334,11 +351,13 @@ class DatabaseHelper {
 
   Future<void> updateTeam(Team team) async {
     final db = await database;
-    await db.update(
-      _teamsTableName,
-      {_teamNameColumn: team.name},
-      where: '$_teamIdColumn = ?',
-      whereArgs: [team.id],
+    await _rethrowDuplicateTeamName(
+      () => db.update(
+        _teamsTableName,
+        {_teamNameColumn: team.name},
+        where: '$_teamIdColumn = ?',
+        whereArgs: [team.id],
+      ),
     );
   }
 
@@ -415,11 +434,28 @@ class DatabaseHelper {
 
   Future<void> deletePlayer(int id) async {
     final db = await database;
-    await db.delete(
-      _playersTableName,
-      where: '$_playerIdColumn = ?',
-      whereArgs: [id],
-    );
+    await db.transaction((txn) async {
+      final goals = await txn.query(
+        _goalsTableName,
+        columns: [_goalIdColumn],
+        where: '$_goalPlayerIdColumn = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
+
+      if (goals.isNotEmpty) {
+        throw const AppException(
+          AppError.playerHasGoals,
+          'Cannot delete a player who has recorded goals.',
+        );
+      }
+
+      await txn.delete(
+        _playersTableName,
+        where: '$_playerIdColumn = ?',
+        whereArgs: [id],
+      );
+    });
   }
 
   // Match CRUD
@@ -568,13 +604,13 @@ class DatabaseHelper {
       );
 
       if (result.isEmpty) {
-        throw StateError('Match not found.');
+        throw const AppException(AppError.notFound, 'Match not found.');
       }
 
       final match = result.first;
 
       if (match[_matchStatusColumn] != MatchStatus.finished.name) {
-        throw StateError('Match is not finished.');
+        throw const AppException(AppError.unexpected, 'Match is not finished.');
       }
 
       if (match[_tournamentMatchType] != MatchType.knockout.name) {
@@ -606,7 +642,8 @@ class DatabaseHelper {
       );
 
       if (hasFinishedLaterMatch) {
-        throw StateError(
+        throw const AppException(
+          AppError.laterRoundFinished,
           'Cannot reopen a match because a later round has finished.',
         );
       }
@@ -662,13 +699,16 @@ class DatabaseHelper {
       );
 
       if (result.isEmpty) {
-        throw StateError('Match not found.');
+        throw const AppException(AppError.notFound, 'Match not found.');
       }
 
       final match = result.first;
 
       if (match[_matchStatusColumn] != MatchStatus.scheduled.name) {
-        throw StateError('Match is not scheduled.');
+        throw const AppException(
+          AppError.unexpected,
+          'Match is not scheduled.',
+        );
       }
 
       final homeTeamId = match[_matchHomeTeamIdColumn] as int;
@@ -676,13 +716,19 @@ class DatabaseHelper {
       final matchType = match[_tournamentMatchType] as String;
 
       if (matchType == MatchType.knockout.name && winnerTeamId == null) {
-        throw StateError('A winner must be selected for knockout matches.');
+        throw const AppException(
+          AppError.winnerMissing,
+          'A winner must be selected for knockout matches.',
+        );
       }
 
       if (winnerTeamId != null &&
           winnerTeamId != homeTeamId &&
           winnerTeamId != awayTeamId) {
-        throw ArgumentError('Winner must be one of the participating teams.');
+        throw const AppException(
+          AppError.unexpected,
+          'Winner must be one of the participating teams.',
+        );
       }
 
       return await txn.update(
@@ -708,7 +754,7 @@ class DatabaseHelper {
     );
 
     if (matches.isEmpty) {
-      throw StateError('Match not found.');
+      throw const AppException(AppError.notFound, 'Match not found.');
     }
 
     final match = matches.first;
@@ -716,7 +762,10 @@ class DatabaseHelper {
     final awayTeamId = match[_matchAwayTeamIdColumn] as int;
 
     if (goal.teamId != homeTeamId && goal.teamId != awayTeamId) {
-      throw ArgumentError('The goal team is not part of this match.');
+      throw const AppException(
+        AppError.unexpected,
+        'The goal team is not part of this match.',
+      );
     }
 
     final players = await txn.query(
@@ -728,13 +777,14 @@ class DatabaseHelper {
     );
 
     if (players.isEmpty) {
-      throw StateError('Player not found.');
+      throw const AppException(AppError.notFound, 'Player not found.');
     }
 
     final playerTeamId = players.first[_playerTeamIdColumn] as int;
 
     if (playerTeamId != goal.teamId) {
-      throw ArgumentError(
+      throw const AppException(
+        AppError.playerNotInTeam,
         'The selected player does not belong to the goal team.',
       );
     }
@@ -750,13 +800,14 @@ class DatabaseHelper {
     );
 
     if (matches.isEmpty) {
-      throw StateError('Match not found.');
+      throw const AppException(AppError.notFound, 'Match not found.');
     }
 
     final status = matches.first[_matchStatusColumn] as String;
 
     if (status != MatchStatus.scheduled.name) {
-      throw StateError(
+      throw const AppException(
+        AppError.matchFinishedReopenFirst,
         'Cannot modify goals of a finished match. Reopen the match first.',
       );
     }

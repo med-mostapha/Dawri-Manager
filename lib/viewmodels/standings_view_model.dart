@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../database/database_helper.dart';
+import '../models/app_error.dart';
 import '../models/team_standing.dart';
 import '../utils/standings_calculator.dart';
 
@@ -13,11 +14,11 @@ class StandingsViewModel extends ChangeNotifier {
 
   List<TeamStanding> _standings = [];
   bool _isLoading = false;
-  String? _error;
+  AppError? _error;
 
   List<TeamStanding> get standings => List.unmodifiable(_standings);
   bool get isLoading => _isLoading;
-  String? get error => _error;
+  AppError? get error => _error;
 
   Future<void> loadStandings(int tournamentId) async {
     _isLoading = true;
@@ -49,7 +50,8 @@ class StandingsViewModel extends ChangeNotifier {
         goals: goals,
       );
     } catch (e) {
-      _error = 'Failed to load standings.';
+      debugPrint('Failed to load: $e');
+      _error = AppError.loadFailed;
     } finally {
       _isLoading = false;
       notifyListeners();

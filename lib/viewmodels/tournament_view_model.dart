@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:tournament_organizer/database/database_helper.dart';
+import 'package:tournament_organizer/models/app_error.dart';
 import 'package:tournament_organizer/models/match.dart';
 import 'package:tournament_organizer/models/tournament.dart';
 import 'package:tournament_organizer/utils/schedule_generator.dart';
@@ -12,11 +13,11 @@ class TournamentViewModel extends ChangeNotifier {
   List<Tournament> _tournaments = [];
 
   bool _isLoading = false;
-  String? _error;
+  AppError? _error;
 
   List<Tournament> get tournaments => List.unmodifiable(_tournaments);
   bool get isLoading => _isLoading;
-  String? get error => _error;
+  AppError? get error => _error;
 
   void clearError() {
     _error = null;
@@ -37,7 +38,7 @@ class TournamentViewModel extends ChangeNotifier {
     } catch (e, stackTrace) {
       debugPrint('Failed to load tournaments: $e');
       debugPrintStack(stackTrace: stackTrace);
-      _error = 'Failed to load tournaments.';
+      _error = AppError.loadFailed;
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -54,7 +55,7 @@ class TournamentViewModel extends ChangeNotifier {
     } catch (e, stackTrace) {
       debugPrint("Can't add tournament: $e");
       debugPrintStack(stackTrace: stackTrace);
-      _error = "Can't add tournament";
+      _error = AppError.saveFailed;
       return false;
     } finally {
       notifyListeners();
@@ -69,7 +70,7 @@ class TournamentViewModel extends ChangeNotifier {
 
     try {
       if (t.id == null) {
-        _error = 'Tournament ID is missing.';
+        _error = AppError.unexpected;
         return false;
       }
 
@@ -77,7 +78,7 @@ class TournamentViewModel extends ChangeNotifier {
         final hasMatches = await _databaseHelper.hasMatchesForTournament(t.id!);
 
         if (hasMatches) {
-          _error = 'You cannot change the match format after generating the schedule.';
+          _error = AppError.formatLockedAfterSchedule;
           return false;
         }
       }
@@ -86,7 +87,8 @@ class TournamentViewModel extends ChangeNotifier {
       await _refreshTournaments();
       return true;
     } catch (e) {
-      _error = "Can't update tournament.";
+      debugPrint('TournamentViewModel: $e');
+      _error = AppError.saveFailed;
       return false;
     } finally {
       notifyListeners();
@@ -100,7 +102,7 @@ class TournamentViewModel extends ChangeNotifier {
     _error = null;
 
     if (tournament.id == null || tournament.matchType != MatchType.knockout) {
-      _error = 'Invalid knockout tournament.';
+      _error = AppError.unexpected;
       notifyListeners();
       return false;
     }
@@ -111,7 +113,7 @@ class TournamentViewModel extends ChangeNotifier {
       );
 
       if (existingMatches.isNotEmpty) {
-        _error = 'The knockout draw has already been confirmed.';
+        _error = AppError.drawAlreadyConfirmed;
         return false;
       }
 
@@ -124,7 +126,7 @@ class TournamentViewModel extends ChangeNotifier {
         if (match.tournamentId != tournament.id ||
             match.roundNumber != 1 ||
             match.homeTeamId == match.awayTeamId) {
-          _error = 'Invalid knockout draw.';
+          _error = AppError.invalidKnockoutDraw;
           return false;
         }
 
@@ -135,7 +137,7 @@ class TournamentViewModel extends ChangeNotifier {
       if (matches.length != teams.length ~/ 2 ||
           drawnTeamIds.length != teams.length ||
           !drawnTeamIds.containsAll(currentTeamIds)) {
-        _error = 'The knockout draw does not contain all teams correctly.';
+        _error = AppError.invalidKnockoutDraw;
         return false;
       }
 
@@ -143,7 +145,8 @@ class TournamentViewModel extends ChangeNotifier {
 
       return true;
     } catch (e) {
-      _error = 'Failed to confirm the knockout draw.';
+      debugPrint('TournamentViewModel: $e');
+      _error = AppError.saveFailed;
       return false;
     } finally {
       notifyListeners();
@@ -154,13 +157,13 @@ class TournamentViewModel extends ChangeNotifier {
     _error = null;
 
     if (tournament.id == null) {
-      _error = 'Tournament ID is missing.';
+      _error = AppError.unexpected;
       notifyListeners();
       return null;
     }
 
     if (tournament.matchType != MatchType.knockout) {
-      _error = 'This tournament is not a knockout tournament.';
+      _error = AppError.unexpected;
       notifyListeners();
       return null;
     }
@@ -171,14 +174,14 @@ class TournamentViewModel extends ChangeNotifier {
       );
 
       if (existingMatches.isNotEmpty) {
-        _error = 'The knockout draw has already been confirmed.';
+        _error = AppError.drawAlreadyConfirmed;
         return null;
       }
 
       final teams = await _databaseHelper.getTeamsByTournament(tournament.id!);
 
       if (teams.length < 2 || (teams.length & (teams.length - 1)) != 0) {
-        _error = 'Team count must be a power of two (4, 8, 16, ...).';
+        _error = AppError.teamCountNotPowerOfTwo;
         return null;
       }
 
@@ -187,7 +190,8 @@ class TournamentViewModel extends ChangeNotifier {
         teamIds: teams.map((team) => team.id!).toList(),
       );
     } catch (e) {
-      _error = 'Failed to generate the knockout draw.';
+      debugPrint('TournamentViewModel: $e');
+      _error = AppError.unexpected;
       return null;
     } finally {
       notifyListeners();
@@ -201,7 +205,7 @@ class TournamentViewModel extends ChangeNotifier {
     _error = null;
 
     if (tournament.id == null || tournament.matchType != MatchType.knockout) {
-      _error = 'Invalid knockout tournament.';
+      _error = AppError.unexpected;
       notifyListeners();
       return null;
     }
@@ -217,13 +221,13 @@ class TournamentViewModel extends ChangeNotifier {
       );
 
       if (currentMatches.isEmpty) {
-        _error = 'Current round has no matches.';
+        _error = AppError.roundNotFinished;
         return null;
       }
 
       // Ensure all matches in the current round are finished.
       if (currentMatches.any((match) => match.status != MatchStatus.finished)) {
-        _error = 'All matches in the current round must be finished.';
+        _error = AppError.roundNotFinished;
         return null;
       }
 
@@ -235,7 +239,7 @@ class TournamentViewModel extends ChangeNotifier {
 
         if (winnerId == null ||
             (winnerId != match.homeTeamId && winnerId != match.awayTeamId)) {
-          _error = 'A valid winner is missing.';
+          _error = AppError.winnerMissing;
           return null;
         }
 
@@ -244,7 +248,7 @@ class TournamentViewModel extends ChangeNotifier {
 
       // Check whether the next round already exists.
       if (allMatches.any((match) => match.roundNumber > currentRound)) {
-        _error = 'The next round already exists.';
+        _error = AppError.nextRoundExists;
         return null;
       }
 
@@ -254,7 +258,7 @@ class TournamentViewModel extends ChangeNotifier {
       }
 
       if (winners.length < 2 || winners.length.isOdd) {
-        _error = 'Invalid number of qualified teams.';
+        _error = AppError.unexpected;
         return null;
       }
 
@@ -277,7 +281,7 @@ class TournamentViewModel extends ChangeNotifier {
     } catch (e, stackTrace) {
       debugPrint('Failed to generate next knockout round: $e');
       debugPrintStack(stackTrace: stackTrace);
-      _error = 'Failed to generate the next round.';
+      _error = AppError.unexpected;
       return null;
     } finally {
       notifyListeners();
@@ -292,7 +296,7 @@ class TournamentViewModel extends ChangeNotifier {
     _error = null;
 
     if (tournament.id == null || tournament.matchType != MatchType.knockout) {
-      _error = 'Invalid knockout tournament.';
+      _error = AppError.unexpected;
       notifyListeners();
       return false;
     }
@@ -305,7 +309,7 @@ class TournamentViewModel extends ChangeNotifier {
 
       if (currentMatches.isEmpty ||
           currentMatches.any((match) => match.status != MatchStatus.finished)) {
-        _error = 'Current round is not completely finished.';
+        _error = AppError.roundNotFinished;
         return false;
       }
 
@@ -314,14 +318,14 @@ class TournamentViewModel extends ChangeNotifier {
           .toList();
 
       if (winners.any((winner) => winner == null)) {
-        _error = 'A match winner is missing.';
+        _error = AppError.winnerMissing;
         return false;
       }
 
       final winnerIds = winners.cast<int>();
 
       if (winnerIds.length < 2 || winnerIds.length.isOdd) {
-        _error = 'Invalid number of qualified teams.';
+        _error = AppError.unexpected;
         return false;
       }
 
@@ -329,7 +333,7 @@ class TournamentViewModel extends ChangeNotifier {
       final expectedMatchCount = winnerIds.length ~/ 2;
 
       if (nextMatches.length != expectedMatchCount) {
-        _error = 'Invalid next-round matches.';
+        _error = AppError.unexpected;
         return false;
       }
 
@@ -341,7 +345,7 @@ class TournamentViewModel extends ChangeNotifier {
             match.homeTeamId != winnerIds[i * 2] ||
             match.awayTeamId != winnerIds[i * 2 + 1] ||
             match.status != MatchStatus.scheduled) {
-          _error = 'Invalid next-round match.';
+          _error = AppError.unexpected;
           return false;
         }
       }
@@ -352,7 +356,7 @@ class TournamentViewModel extends ChangeNotifier {
       );
 
       if (existingMatches.any((match) => match.roundNumber > currentRound)) {
-        _error = 'The next round already exists.';
+        _error = AppError.nextRoundExists;
         return false;
       }
 
@@ -362,7 +366,7 @@ class TournamentViewModel extends ChangeNotifier {
     } catch (e, stackTrace) {
       debugPrint('Failed to confirm next knockout round: $e');
       debugPrintStack(stackTrace: stackTrace);
-      _error = 'Failed to save the next round.';
+      _error = AppError.saveFailed;
       return false;
     } finally {
       notifyListeners();
@@ -427,13 +431,13 @@ class TournamentViewModel extends ChangeNotifier {
     _error = null;
 
     if (tournament.matchType == MatchType.knockout) {
-      _error = 'Use the knockout draw confirmation process.';
+      _error = AppError.unexpected;
       notifyListeners();
       return false;
     }
 
     if (tournament.id == null) {
-      _error = 'Tournament ID is missing.';
+      _error = AppError.unexpected;
       notifyListeners();
       return false;
     }
@@ -444,14 +448,14 @@ class TournamentViewModel extends ChangeNotifier {
       );
 
       if (existingMatches.isNotEmpty) {
-        _error = 'The schedule has already been generated.';
+        _error = AppError.scheduleAlreadyGenerated;
         return false;
       }
 
       final teams = await _databaseHelper.getTeamsByTournament(tournament.id!);
 
       if (teams.length < 2) {
-        _error = 'At least two teams are required.';
+        _error = AppError.notEnoughTeams;
         return false;
       }
 
@@ -465,7 +469,8 @@ class TournamentViewModel extends ChangeNotifier {
 
       return true;
     } catch (e) {
-      _error = 'Failed to generate the schedule.';
+      debugPrint('TournamentViewModel: $e');
+      _error = AppError.saveFailed;
       return false;
     } finally {
       notifyListeners();
@@ -480,11 +485,12 @@ class TournamentViewModel extends ChangeNotifier {
       if (count > 0) {
         await _refreshTournaments();
       } else {
-        _error = "Tournament not found.";
+        _error = AppError.notFound;
       }
       return count;
     } catch (e) {
-      _error = "Failed to delete tournament";
+      debugPrint('TournamentViewModel: $e');
+      _error = AppError.deleteFailed;
       return 0;
     } finally {
       notifyListeners();

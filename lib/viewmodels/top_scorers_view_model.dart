@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../database/database_helper.dart';
+import '../models/app_error.dart';
 import '../models/match.dart';
 import '../models/top_scorer.dart';
 
@@ -11,11 +12,11 @@ class TopScorersViewModel extends ChangeNotifier {
 
   List<TopScorer> _topScorers = [];
   bool _isLoading = false;
-  String? _error;
+  AppError? _error;
 
   List<TopScorer> get topScorers => List.unmodifiable(_topScorers);
   bool get isLoading => _isLoading;
-  String? get error => _error;
+  AppError? get error => _error;
 
   Future<void> loadTopScorers(int tournamentId) async {
     _isLoading = true;
@@ -106,7 +107,8 @@ class TopScorersViewModel extends ChangeNotifier {
 
       _topScorers = scorers;
     } catch (e) {
-      _error = 'Failed to load top scorers.';
+      debugPrint('Failed to load: $e');
+      _error = AppError.loadFailed;
     } finally {
       _isLoading = false;
       notifyListeners();

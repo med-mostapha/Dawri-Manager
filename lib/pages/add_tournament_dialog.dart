@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:tournament_organizer/models/tournament.dart';
 import 'package:tournament_organizer/utils/date_utils.dart';
 import 'package:tournament_organizer/viewmodels/tournament_view_model.dart';
+import 'package:tournament_organizer/utils/app_error_l10n.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
 
 class AddTournamentDialog extends StatefulWidget {
@@ -90,7 +91,9 @@ class _AddTournamentDialogState extends State<AddTournamentDialog> {
           context: context,
           builder: (dialogContext) => AlertDialog(
             title: Text(S.of(context).cannotSaveTournament),
-            content: Text(error ?? S.of(context).pleaseTryAgain),
+            content: Text(
+              error?.message(S.of(context)) ?? S.of(context).pleaseTryAgain,
+            ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(),

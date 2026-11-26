@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:tournament_organizer/models/tournament.dart';
 import 'package:tournament_organizer/models/team_standing.dart';
 import 'package:tournament_organizer/viewmodels/standings_view_model.dart';
+import 'package:tournament_organizer/utils/app_error_l10n.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
 
 class StandingsPage extends StatefulWidget {
@@ -58,7 +59,10 @@ class _StandingsPageState extends State<StandingsPage> {
                 color: Colors.redAccent,
               ),
               const SizedBox(height: 12),
-              Text(viewModel.error!, textAlign: TextAlign.center),
+              Text(
+                viewModel.error!.message(S.of(context)),
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: () {
@@ -126,7 +130,7 @@ class _StandingsPageState extends State<StandingsPage> {
               IconButton(
                 onPressed: _showColumnSettings,
                 icon: const Icon(Icons.tune),
-                tooltip: 'Column Settings',
+                tooltip: S.of(context).columnSettings,
               ),
             ],
           ),
@@ -320,7 +324,7 @@ class _StandingsPageState extends State<StandingsPage> {
                   child: Text(S.of(context).close),
                 ),
               ],
-              title: const Text('Column Settings'),
+              title: Text(S.of(context).columnSettings),
               content: SizedBox(
                 width: double.maxFinite,
                 child: Column(

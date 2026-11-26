@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:tournament_organizer/utils/app_error_l10n.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
 
 import 'package:tournament_organizer/models/goal.dart';
@@ -172,8 +173,8 @@ class _AddGoalDialogState extends State<AddGoalDialog> {
     } else {
       setState(() {
         _isSaving = false;
-        _error = _error =
-            context.read<GoalViewModel>().error ??
+        _error =
+            context.read<GoalViewModel>().error?.message(S.of(context)) ??
             S.of(context).failedToSaveGoal;
       });
     }

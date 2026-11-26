@@ -79,7 +79,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "championBanner": m0,
     "championshipName": MessageLookupByLibrary.simpleMessage("اسم البطولة"),
+    "changeLanguage": MessageLookupByLibrary.simpleMessage("تغيير اللغة"),
     "close": MessageLookupByLibrary.simpleMessage("إغلاق"),
+    "columnSettings": MessageLookupByLibrary.simpleMessage("إعدادات الأعمدة"),
     "confirm": MessageLookupByLibrary.simpleMessage("تأكيد"),
     "confirmDeleteGoal": MessageLookupByLibrary.simpleMessage(
       "هل أنت متأكد أنك تريد حذف هذا الهدف؟",
@@ -119,6 +121,45 @@ class MessageLookup extends MessageLookupByLibrary {
     "editTeam": MessageLookupByLibrary.simpleMessage("تعديل فريق"),
     "enterChampionshipName": MessageLookupByLibrary.simpleMessage(
       "يرجى إدخال اسم البطولة.",
+    ),
+    "errorDeleteFailed": MessageLookupByLibrary.simpleMessage(
+      "تعذر الحذف. حاول مرة أخرى.",
+    ),
+    "errorDrawAlreadyConfirmed": MessageLookupByLibrary.simpleMessage(
+      "تم تأكيد القرعة بالفعل.",
+    ),
+    "errorFormatLocked": MessageLookupByLibrary.simpleMessage(
+      "لا يمكنك تغيير نظام المباريات بعد إنشاء الجدول.",
+    ),
+    "errorInvalidDraw": MessageLookupByLibrary.simpleMessage(
+      "القرعة لم تعد مطابقة للفرق. يرجى إجراء القرعة من جديد.",
+    ),
+    "errorLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "تعذر تحميل البيانات. حاول مرة أخرى.",
+    ),
+    "errorMatchFinished": MessageLookupByLibrary.simpleMessage(
+      "هذه المباراة منتهية. أعد فتحها لتعديل أهدافها.",
+    ),
+    "errorNextRoundExists": MessageLookupByLibrary.simpleMessage(
+      "الدور التالي موجود بالفعل.",
+    ),
+    "errorNotFound": MessageLookupByLibrary.simpleMessage(
+      "هذا العنصر لم يعد موجودًا. يرجى التحديث.",
+    ),
+    "errorPlayerNotInTeam": MessageLookupByLibrary.simpleMessage(
+      "اللاعب المختار لا ينتمي إلى هذا الفريق.",
+    ),
+    "errorRoundNotFinished": MessageLookupByLibrary.simpleMessage(
+      "يجب إنهاء جميع مباريات هذه الجولة أولًا.",
+    ),
+    "errorSaveFailed": MessageLookupByLibrary.simpleMessage(
+      "تعذر الحفظ. حاول مرة أخرى.",
+    ),
+    "errorTeamCountNotPowerOfTwo": MessageLookupByLibrary.simpleMessage(
+      "تحتاج بطولة خروج المغلوب إلى 2 أو 4 أو 8 أو 16… فرق.",
+    ),
+    "errorWinnerMissing": MessageLookupByLibrary.simpleMessage(
+      "يجب اختيار الفائز في هذه المباراة.",
     ),
     "exportTournament": MessageLookupByLibrary.simpleMessage("تصدير البطولة"),
     "failedGenerateSchedule": MessageLookupByLibrary.simpleMessage(
@@ -316,6 +357,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "updatePlayerFailed": MessageLookupByLibrary.simpleMessage(
       "تعذر تحديث اللاعب. حاول مجددًا.",
     ),
+    "vs": MessageLookupByLibrary.simpleMessage("ضد"),
     "won": MessageLookupByLibrary.simpleMessage("فاز"),
   };
 }

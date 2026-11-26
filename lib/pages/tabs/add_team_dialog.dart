@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
+import 'package:tournament_organizer/models/app_error.dart';
 import 'package:tournament_organizer/models/team.dart';
+import 'package:tournament_organizer/utils/app_error_l10n.dart';
 
 import 'package:tournament_organizer/viewmodels/team_view_model.dart';
 
@@ -81,7 +83,9 @@ class _AddTournamentDialogState extends State<AddTeamDialog> {
       } else {
         setState(() {
           _isSaving = false;
-          _saveError = S.of(context).duplicateTeamName;
+          _saveError = (viewModel.actionError ?? AppError.saveFailed).message(
+            S.of(context),
+          );
         });
       }
     } catch (e) {

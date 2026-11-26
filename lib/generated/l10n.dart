@@ -1274,6 +1274,161 @@ class S {
       args: [teamName],
     );
   }
+
+  /// `Could not load the data. Please try again.`
+  String get errorLoadFailed {
+    return Intl.message(
+      'Could not load the data. Please try again.',
+      name: 'errorLoadFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not save. Please try again.`
+  String get errorSaveFailed {
+    return Intl.message(
+      'Could not save. Please try again.',
+      name: 'errorSaveFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not delete. Please try again.`
+  String get errorDeleteFailed {
+    return Intl.message(
+      'Could not delete. Please try again.',
+      name: 'errorDeleteFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This item no longer exists. Please refresh.`
+  String get errorNotFound {
+    return Intl.message(
+      'This item no longer exists. Please refresh.',
+      name: 'errorNotFound',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You cannot change the match format after generating the schedule.`
+  String get errorFormatLocked {
+    return Intl.message(
+      'You cannot change the match format after generating the schedule.',
+      name: 'errorFormatLocked',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A knockout tournament needs 2, 4, 8, 16… teams.`
+  String get errorTeamCountNotPowerOfTwo {
+    return Intl.message(
+      'A knockout tournament needs 2, 4, 8, 16… teams.',
+      name: 'errorTeamCountNotPowerOfTwo',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The knockout draw has already been confirmed.`
+  String get errorDrawAlreadyConfirmed {
+    return Intl.message(
+      'The knockout draw has already been confirmed.',
+      name: 'errorDrawAlreadyConfirmed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The draw no longer matches the teams. Please draw again.`
+  String get errorInvalidDraw {
+    return Intl.message(
+      'The draw no longer matches the teams. Please draw again.',
+      name: 'errorInvalidDraw',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `All matches in this round must be finished first.`
+  String get errorRoundNotFinished {
+    return Intl.message(
+      'All matches in this round must be finished first.',
+      name: 'errorRoundNotFinished',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A winner must be selected for this match.`
+  String get errorWinnerMissing {
+    return Intl.message(
+      'A winner must be selected for this match.',
+      name: 'errorWinnerMissing',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The next round already exists.`
+  String get errorNextRoundExists {
+    return Intl.message(
+      'The next round already exists.',
+      name: 'errorNextRoundExists',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This match is finished. Reopen it to change its goals.`
+  String get errorMatchFinished {
+    return Intl.message(
+      'This match is finished. Reopen it to change its goals.',
+      name: 'errorMatchFinished',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The selected player does not play for this team.`
+  String get errorPlayerNotInTeam {
+    return Intl.message(
+      'The selected player does not play for this team.',
+      name: 'errorPlayerNotInTeam',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `VS`
+  String get vs {
+    return Intl.message('VS', name: 'vs', desc: '', args: []);
+  }
+
+  /// `Column settings`
+  String get columnSettings {
+    return Intl.message(
+      'Column settings',
+      name: 'columnSettings',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Change language`
+  String get changeLanguage {
+    return Intl.message(
+      'Change language',
+      name: 'changeLanguage',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

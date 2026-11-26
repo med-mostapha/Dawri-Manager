@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:tournament_organizer/utils/app_error_l10n.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
 
 import '../../models/tournament.dart';
@@ -43,7 +44,10 @@ class _TopScorersPageState extends State<TopScorersPage> {
                 children: [
                   const Icon(Icons.error_outline, size: 40, color: Colors.red),
                   const SizedBox(height: 8),
-                  Text(viewModel.error!, textAlign: TextAlign.center),
+                  Text(
+                    viewModel.error!.message(S.of(context)),
+                    textAlign: TextAlign.center,
+                  ),
                   const SizedBox(height: 12),
                   ElevatedButton(
                     onPressed: () {

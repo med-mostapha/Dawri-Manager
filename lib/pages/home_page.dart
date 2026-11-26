@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:tournament_organizer/utils/app_error_l10n.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
+import 'package:tournament_organizer/models/app_error.dart';
 import 'package:tournament_organizer/models/tournament.dart';
 import 'package:tournament_organizer/pages/add_tournament_dialog.dart';
 import 'package:tournament_organizer/pages/tournament_details_page.dart';
@@ -53,7 +55,7 @@ class _HomePageState extends State<HomePage> {
         title: Text(widget.title),
         actions: [
           PopupMenuButton<String>(
-            tooltip: 'Change language',
+            tooltip: S.of(context).changeLanguage,
             icon: const Icon(Icons.language),
             onSelected: (language) {
               widget.onLanguageChanged(Locale(language));
@@ -79,7 +81,7 @@ class _HomePageState extends State<HomePage> {
           viewModel.tournaments,
         )) {
           (true, _, _) => const Center(child: CircularProgressIndicator()),
-          (_, final String e, _) => ListView(
+          (_, final AppError e, _) => ListView(
             children: [
               const SizedBox(height: 100),
               Center(
@@ -93,7 +95,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      e,
+                      e.message(S.of(context)),
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: Colors.redAccent),
                     ),

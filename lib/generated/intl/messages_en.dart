@@ -81,7 +81,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "championshipName": MessageLookupByLibrary.simpleMessage(
       "Championship name",
     ),
+    "changeLanguage": MessageLookupByLibrary.simpleMessage("Change language"),
     "close": MessageLookupByLibrary.simpleMessage("Close"),
+    "columnSettings": MessageLookupByLibrary.simpleMessage("Column settings"),
     "confirm": MessageLookupByLibrary.simpleMessage("Confirm"),
     "confirmDeleteGoal": MessageLookupByLibrary.simpleMessage(
       "Are you sure you want to delete this goal?",
@@ -127,6 +129,45 @@ class MessageLookup extends MessageLookupByLibrary {
     "editTeam": MessageLookupByLibrary.simpleMessage("Edit Team"),
     "enterChampionshipName": MessageLookupByLibrary.simpleMessage(
       "Please enter a championship name.",
+    ),
+    "errorDeleteFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not delete. Please try again.",
+    ),
+    "errorDrawAlreadyConfirmed": MessageLookupByLibrary.simpleMessage(
+      "The knockout draw has already been confirmed.",
+    ),
+    "errorFormatLocked": MessageLookupByLibrary.simpleMessage(
+      "You cannot change the match format after generating the schedule.",
+    ),
+    "errorInvalidDraw": MessageLookupByLibrary.simpleMessage(
+      "The draw no longer matches the teams. Please draw again.",
+    ),
+    "errorLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not load the data. Please try again.",
+    ),
+    "errorMatchFinished": MessageLookupByLibrary.simpleMessage(
+      "This match is finished. Reopen it to change its goals.",
+    ),
+    "errorNextRoundExists": MessageLookupByLibrary.simpleMessage(
+      "The next round already exists.",
+    ),
+    "errorNotFound": MessageLookupByLibrary.simpleMessage(
+      "This item no longer exists. Please refresh.",
+    ),
+    "errorPlayerNotInTeam": MessageLookupByLibrary.simpleMessage(
+      "The selected player does not play for this team.",
+    ),
+    "errorRoundNotFinished": MessageLookupByLibrary.simpleMessage(
+      "All matches in this round must be finished first.",
+    ),
+    "errorSaveFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not save. Please try again.",
+    ),
+    "errorTeamCountNotPowerOfTwo": MessageLookupByLibrary.simpleMessage(
+      "A knockout tournament needs 2, 4, 8, 16… teams.",
+    ),
+    "errorWinnerMissing": MessageLookupByLibrary.simpleMessage(
+      "A winner must be selected for this match.",
     ),
     "exportTournament": MessageLookupByLibrary.simpleMessage(
       "Export Tournament",
@@ -308,6 +349,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "updatePlayerFailed": MessageLookupByLibrary.simpleMessage(
       "Can\'t update player. Please try again.",
     ),
+    "vs": MessageLookupByLibrary.simpleMessage("VS"),
     "won": MessageLookupByLibrary.simpleMessage("Won"),
   };
 }

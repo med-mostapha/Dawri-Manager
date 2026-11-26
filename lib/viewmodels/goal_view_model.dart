@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 
 import '../database/database_helper.dart';
+import '../models/app_error.dart';
 import '../models/goal.dart';
+import '../utils/app_error_l10n.dart';
 
 class GoalViewModel extends ChangeNotifier {
   final DatabaseHelper _databaseHelper;
@@ -10,11 +12,11 @@ class GoalViewModel extends ChangeNotifier {
 
   List<Goal> _goals = [];
   bool _isLoading = false;
-  String? _error;
+  AppError? _error;
 
   List<Goal> get goals => List.unmodifiable(_goals);
   bool get isLoading => _isLoading;
-  String? get error => _error;
+  AppError? get error => _error;
 
   int getGoalsForTeam(int teamId) {
     return _goals.where((goal) => goal.teamId == teamId).length;
@@ -28,50 +30,36 @@ class GoalViewModel extends ChangeNotifier {
     try {
       _goals = await _databaseHelper.getGoalsByMatch(matchId);
     } catch (e) {
-      _error = 'Failed to load goals: $e';
+      debugPrint('Failed to load goals: $e');
+      _error = AppError.loadFailed;
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
 
-  Future<bool> addGoal(Goal goal) async {
+  Future<bool> addGoal(Goal goal) =>
+      _change(() => _databaseHelper.insertGoal(goal), goal.matchId);
+
+  Future<bool> updateGoal(Goal goal) =>
+      _change(() => _databaseHelper.updateGoal(goal), goal.matchId);
+
+  Future<bool> deleteGoal(int goalId, int matchId) =>
+      _change(() => _databaseHelper.deleteGoal(goalId), matchId);
+
+  /// Runs a goal change and reloads the match's goals. Business-rule errors
+  /// from the DB layer (finished match, wrong team) keep their own code; the
+  /// raw exception text never reaches the UI.
+  Future<bool> _change(Future<Object?> Function() action, int matchId) async {
     _error = null;
 
     try {
-      await _databaseHelper.insertGoal(goal);
-      await loadGoals(goal.matchId);
-      return true;
-    } catch (e) {
-      _error = e.toString();
-      notifyListeners();
-      return false;
-    }
-  }
-
-  Future<bool> updateGoal(Goal goal) async {
-    _error = null;
-
-    try {
-      await _databaseHelper.updateGoal(goal);
-      await loadGoals(goal.matchId);
-      return true;
-    } catch (e) {
-      _error = e.toString();
-      notifyListeners();
-      return false;
-    }
-  }
-
-  Future<bool> deleteGoal(int goalId, int matchId) async {
-    _error = null;
-
-    try {
-      await _databaseHelper.deleteGoal(goalId);
+      await action();
       await loadGoals(matchId);
       return true;
     } catch (e) {
-      _error = e.toString();
+      debugPrint('Failed to change goal: $e');
+      _error = appErrorFrom(e, AppError.saveFailed);
       notifyListeners();
       return false;
     }

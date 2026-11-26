@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:tournament_organizer/utils/app_error_l10n.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
+import 'package:tournament_organizer/models/app_error.dart';
 import 'package:tournament_organizer/models/player.dart';
 import 'package:tournament_organizer/models/team.dart';
 import 'package:tournament_organizer/viewmodels/player_view_model.dart';
@@ -40,9 +42,9 @@ class _PlayerPageState extends State<PlayerPage> {
 
         if (!mounted || success) return;
 
-        final message = viewModel.error == 'playerHasGoals'
-            ? S.of(context).playerHasGoals
-            : viewModel.error ?? S.of(context).unexpectedError;
+        final message = (viewModel.actionError ?? AppError.unexpected).message(
+          S.of(context),
+        );
 
         showDialog<void>(
           context: context,
@@ -57,7 +59,7 @@ class _PlayerPageState extends State<PlayerPage> {
             ],
           ),
         );
-        viewModel.clearError();
+        viewModel.clearActionError();
       },
     );
   }
@@ -72,11 +74,14 @@ class _PlayerPageState extends State<PlayerPage> {
       ),
       body: switch ((viewModel.isLoading, viewModel.error, viewModel.players)) {
         (true, _, _) => const Center(child: CircularProgressIndicator()),
-        (_, final String error, _) => Center(
+        (_, final AppError error, _) => Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(error, style: const TextStyle(color: Colors.redAccent)),
+              Text(
+                error.message(S.of(context)),
+                style: const TextStyle(color: Colors.redAccent),
+              ),
               const SizedBox(height: 12),
               ElevatedButton.icon(
                 onPressed: () => viewModel.loadPlayers(widget.team.id!),

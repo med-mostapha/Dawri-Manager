@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:tournament_organizer/utils/app_error_l10n.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
+import 'package:tournament_organizer/models/app_error.dart';
 import 'package:tournament_organizer/models/team.dart';
 import 'package:tournament_organizer/models/tournament.dart';
 import 'package:tournament_organizer/pages/tabs/add_team_dialog.dart';
@@ -36,7 +38,22 @@ class _TeamPageState extends State<TeamPage> {
       context: context,
       title: S.of(context).deleteTeamTitle(team.name),
       message: S.of(context).confirmDeleteTeam,
-      onConfirm: () => context.read<TeamViewModel>().deleteTeam(team),
+      onConfirm: () async {
+        final viewModel = context.read<TeamViewModel>();
+        final deleted = await viewModel.deleteTeam(team);
+
+        if (!mounted || deleted > 0) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              (viewModel.actionError ?? AppError.deleteFailed).message(
+                S.of(context),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -74,8 +91,22 @@ class _TeamPageState extends State<TeamPage> {
     return Scaffold(
       body: switch ((viewModel.isLoading, viewModel.error, viewModel.teams)) {
         (true, _, _) => const Center(child: CircularProgressIndicator()),
-        (_, final String error, _) => Center(
-          child: Text(error, style: TextStyle(color: Colors.redAccent)),
+        (_, final AppError error, _) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                error.message(S.of(context)),
+                style: const TextStyle(color: Colors.redAccent),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () => viewModel.loadTeams(widget.tournament.id!),
+                icon: const Icon(Icons.refresh),
+                label: Text(S.of(context).retry),
+              ),
+            ],
+          ),
         ),
         (_, _, final teams) when teams.isEmpty => BuildPlaceholder(
           icon: Icons.groups_outlined,

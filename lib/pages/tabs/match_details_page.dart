@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 
 import 'package:tournament_organizer/database/database_helper.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
+import 'package:tournament_organizer/models/app_error.dart';
 import 'package:tournament_organizer/models/goal.dart';
+import 'package:tournament_organizer/utils/app_error_l10n.dart';
 import 'package:tournament_organizer/models/match.dart';
 import 'package:tournament_organizer/models/team.dart';
 import 'package:tournament_organizer/viewmodels/goal_view_model.dart';
@@ -254,9 +256,10 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     } catch (e) {
       if (!mounted) return;
 
-      final message =
-          e is StateError && e.message.contains('later round has finished')
-          ? S.of(context).cannotReopenMatchLaterRoundFinished
+      debugPrint('Failed to change match status: $e');
+
+      final message = e is AppException
+          ? e.error.message(S.of(context))
           : S.of(context).updateMatchStatusFailed;
 
       ScaffoldMessenger.of(context)

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tournament_organizer/database/database_helper.dart';
+import 'package:tournament_organizer/utils/app_error_l10n.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
+import 'package:tournament_organizer/models/app_error.dart';
 import 'package:tournament_organizer/models/match.dart';
 import 'package:tournament_organizer/models/team.dart';
 import 'package:tournament_organizer/models/tournament.dart';
@@ -102,7 +104,7 @@ class _MatchesTabState extends State<MatchesPage> {
       if (!mounted) return;
 
       setState(() {
-        _error = 'Failed to load matches.';
+        _error = S.of(context).errorLoadFailed;
         _isLoading = false;
       });
     }
@@ -126,7 +128,12 @@ class _MatchesTabState extends State<MatchesPage> {
       final error = viewModel.error;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error ?? 'Failed to generate schedule.')),
+        SnackBar(
+          content: Text(
+            error?.message(S.of(context)) ??
+                S.of(context).failedGenerateSchedule,
+          ),
+        ),
       );
 
       viewModel.clearError();
@@ -152,7 +159,11 @@ class _MatchesTabState extends State<MatchesPage> {
       setState(() => _knockoutPreview = matches);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(viewModel.error ?? 'Failed to generate draw.')),
+        SnackBar(
+          content: Text(
+            (viewModel.error ?? AppError.unexpected).message(S.of(context)),
+          ),
+        ),
       );
       viewModel.clearError();
     }
@@ -185,7 +196,11 @@ class _MatchesTabState extends State<MatchesPage> {
       await _loadData();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(viewModel.error ?? 'Failed to confirm draw.')),
+        SnackBar(
+          content: Text(
+            (viewModel.error ?? AppError.saveFailed).message(S.of(context)),
+          ),
+        ),
       );
       viewModel.clearError();
     }
@@ -444,7 +459,7 @@ class _MatchesTabState extends State<MatchesPage> {
                 child: Column(
                   children: [
                     Text(
-                      isFinished ? '$homeScore - $awayScore' : 'VS',
+                      isFinished ? '$homeScore - $awayScore' : S.of(context).vs,
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,

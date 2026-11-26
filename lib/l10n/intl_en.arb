@@ -197,5 +197,22 @@
   "tournamentCompleted": "The tournament is completed!",
   "confirm": "Confirm",
   "exportTournament": "Export Tournament",
-  "bracket": "Bracket"
+  "bracket": "Bracket",
+  "createNextRound": "Create next round",
+  "roundFinishedReadyForNext": "Round {number} is finished. The winners are ready for the next round.",
+  "@roundFinishedReadyForNext": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "championBanner": "Champion: {teamName}",
+  "@championBanner": {
+    "placeholders": {
+      "teamName": {
+        "type": "String"
+      }
+    }
+  }
 }

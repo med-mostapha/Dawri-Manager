@@ -197,5 +197,22 @@
   "tournamentCompleted": "انتهت البطولة!",
   "confirm": "تأكيد",
   "exportTournament": "تصدير البطولة",
-  "bracket": "جدول المواجهات"
+  "bracket": "جدول المواجهات",
+  "createNextRound": "إنشاء الدور التالي",
+  "roundFinishedReadyForNext": "انتهت الجولة {number}. الفرق الفائزة جاهزة للدور التالي.",
+  "@roundFinishedReadyForNext": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "championBanner": "البطل: {teamName}",
+  "@championBanner": {
+    "placeholders": {
+      "teamName": {
+        "type": "String"
+      }
+    }
+  }
 }

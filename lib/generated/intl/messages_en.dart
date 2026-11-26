@@ -20,25 +20,30 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'en';
 
-  static String m0(amount) => "Decrease by ${amount}";
+  static String m0(teamName) => "Champion: ${teamName}";
 
-  static String m1(teamName) => "Delete ${teamName}?";
+  static String m1(amount) => "Decrease by ${amount}";
 
-  static String m2(name) => "Delete ${name}?";
+  static String m2(teamName) => "Delete ${teamName}?";
 
-  static String m3(count) => "${count} goals";
+  static String m3(name) => "Delete ${name}?";
 
-  static String m4(amount) => "Increase by ${amount}";
+  static String m4(count) => "${count} goals";
 
-  static String m5(count) => "${count} matches";
+  static String m5(amount) => "Increase by ${amount}";
 
-  static String m6(age) => "Age: ${age}";
+  static String m6(count) => "${count} matches";
 
-  static String m7(count) => "Players (${count})";
+  static String m7(age) => "Age: ${age}";
 
-  static String m8(number) => "Round ${number}";
+  static String m8(count) => "Players (${count})";
 
-  static String m9(count) => "Teams (${count})";
+  static String m9(number) =>
+      "Round ${number} is finished. The winners are ready for the next round.";
+
+  static String m10(number) => "Round ${number}";
+
+  static String m11(count) => "Teams (${count})";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -72,6 +77,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "cannotSaveTournament": MessageLookupByLibrary.simpleMessage(
       "Cannot save tournament",
     ),
+    "championBanner": m0,
     "championshipName": MessageLookupByLibrary.simpleMessage(
       "Championship name",
     ),
@@ -94,7 +100,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Could not find both teams.",
     ),
     "create": MessageLookupByLibrary.simpleMessage("Create"),
-    "decreaseBy": m0,
+    "createNextRound": MessageLookupByLibrary.simpleMessage(
+      "Create next round",
+    ),
+    "decreaseBy": m1,
     "delete": MessageLookupByLibrary.simpleMessage("Delete"),
     "deleteChampionship": MessageLookupByLibrary.simpleMessage(
       "Delete championship",
@@ -104,8 +113,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "deleteGoalTitle": MessageLookupByLibrary.simpleMessage("Delete Goal?"),
     "deletePlayer": MessageLookupByLibrary.simpleMessage("Delete player"),
-    "deleteTeamTitle": m1,
-    "deleteTournamentTitle": m2,
+    "deleteTeamTitle": m2,
+    "deleteTournamentTitle": m3,
     "drawn": MessageLookupByLibrary.simpleMessage("Drawn"),
     "duplicateTeamName": MessageLookupByLibrary.simpleMessage(
       "A team with this name may already exist in this tournament.",
@@ -148,11 +157,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "goalDifference": MessageLookupByLibrary.simpleMessage("Difference"),
     "goals": MessageLookupByLibrary.simpleMessage("Goals"),
     "goalsAgainst": MessageLookupByLibrary.simpleMessage("Against"),
-    "goalsCount": m3,
+    "goalsCount": m4,
     "goalsFor": MessageLookupByLibrary.simpleMessage("For"),
     "homeAndAway": MessageLookupByLibrary.simpleMessage("Home and away"),
     "homeAndAwayEnglish": MessageLookupByLibrary.simpleMessage("Home and away"),
-    "increaseBy": m4,
+    "increaseBy": m5,
     "invalidMatchId": MessageLookupByLibrary.simpleMessage("Invalid match ID."),
     "invalidPlayerAge": MessageLookupByLibrary.simpleMessage(
       "Age must be between 1 and 99.",
@@ -175,7 +184,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Match status was not changed. Please refresh.",
     ),
     "matches": MessageLookupByLibrary.simpleMessage("Matches"),
-    "matchesCount": m5,
+    "matchesCount": m6,
     "matchesPlayed": MessageLookupByLibrary.simpleMessage("Matches played"),
     "minute": MessageLookupByLibrary.simpleMessage("Minute"),
     "nextRoundCreated": MessageLookupByLibrary.simpleMessage(
@@ -206,7 +215,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pageHomeTitle": MessageLookupByLibrary.simpleMessage("Dawri Manager"),
     "played": MessageLookupByLibrary.simpleMessage("Played"),
     "player": MessageLookupByLibrary.simpleMessage("Player"),
-    "playerAge": m6,
+    "playerAge": m7,
     "playerAgeOptional": MessageLookupByLibrary.simpleMessage("Age (optional)"),
     "playerAgeText": MessageLookupByLibrary.simpleMessage("Age"),
     "playerHasGoals": MessageLookupByLibrary.simpleMessage(
@@ -217,7 +226,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Player name is required.",
     ),
     "players": MessageLookupByLibrary.simpleMessage("Players"),
-    "playersCount": m7,
+    "playersCount": m8,
     "pleaseSelectPlayer": MessageLookupByLibrary.simpleMessage(
       "Please select a player.",
     ),
@@ -249,7 +258,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "reviewFirstRound": MessageLookupByLibrary.simpleMessage(
       "Review the first round matches before confirming the draw.",
     ),
-    "roundTitle": m8,
+    "roundFinishedReadyForNext": m9,
+    "roundTitle": m10,
     "saveChanges": MessageLookupByLibrary.simpleMessage("Save Changes"),
     "saveGoal": MessageLookupByLibrary.simpleMessage("Save Goal"),
     "scheduleAlreadyGenerated": MessageLookupByLibrary.simpleMessage(
@@ -277,7 +287,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Please enter a team name.",
     ),
     "teams": MessageLookupByLibrary.simpleMessage("Teams"),
-    "teamsCount": m9,
+    "teamsCount": m11,
     "topScorers": MessageLookupByLibrary.simpleMessage("Top Scorers"),
     "tournamentCompleted": MessageLookupByLibrary.simpleMessage(
       "The tournament is completed!",

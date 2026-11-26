@@ -8,6 +8,7 @@ import 'package:tournament_organizer/models/tournament.dart';
 import 'package:tournament_organizer/pages/tabs/match_details_page.dart';
 import 'package:tournament_organizer/viewmodels/tournament_view_model.dart';
 import 'package:tournament_organizer/models/goal.dart';
+import 'package:tournament_organizer/widgets/next_round_dialog.dart';
 
 class MatchesPage extends StatefulWidget {
   final Tournament tournament;
@@ -28,6 +29,12 @@ class _MatchesTabState extends State<MatchesPage> {
   bool _isLoading = true;
   bool _isGenerating = false;
   String? _error;
+
+  /// Knockout only: a finished round whose winners still need a next round.
+  int? _roundReadyToAdvance;
+
+  /// Knockout only: the winner of the finished final.
+  int? _championTeamId;
 
   @override
   void initState() {
@@ -70,7 +77,18 @@ class _MatchesTabState extends State<MatchesPage> {
 
       if (!mounted) return;
 
+      final tournamentViewModel = context.read<TournamentViewModel>();
+      final roundReadyToAdvance = await tournamentViewModel
+          .findRoundReadyToAdvance(widget.tournament);
+      final championTeamId = await tournamentViewModel.findChampion(
+        widget.tournament,
+      );
+
+      if (!mounted) return;
+
       setState(() {
+        _roundReadyToAdvance = roundReadyToAdvance;
+        _championTeamId = championTeamId;
         _teamNames = {
           for (final team in teams)
             if (team.id != null) team.id!: team.name,
@@ -177,6 +195,22 @@ class _MatchesTabState extends State<MatchesPage> {
     }
   }
 
+  Future<void> _createNextRound(int round) async {
+    if (_isGenerating) return;
+
+    setState(() => _isGenerating = true);
+
+    final created = await showNextRoundFlow(context, widget.tournament, round);
+
+    if (!mounted) return;
+
+    setState(() => _isGenerating = false);
+
+    if (created) {
+      await _loadData();
+    }
+  }
+
   Future<void> _openMatchDetails(Match match) async {
     await Navigator.of(context).push(
       MaterialPageRoute(
@@ -235,6 +269,9 @@ class _MatchesTabState extends State<MatchesPage> {
         children: [
           _buildMatchesHeader(),
           const SizedBox(height: 8),
+          if (_championTeamId != null) _buildChampionBanner(_championTeamId!),
+          if (_roundReadyToAdvance != null)
+            _buildNextRoundCard(_roundReadyToAdvance!),
           for (final roundNumber in roundNumbers) ...[
             _buildRoundTitle(roundNumber),
             for (final match in rounds[roundNumber]!) _buildMatchCard(match),
@@ -285,6 +322,49 @@ class _MatchesTabState extends State<MatchesPage> {
             child: Center(child: CircularProgressIndicator()),
           ),
       ],
+    );
+  }
+
+  Widget _buildChampionBanner(int teamId) {
+    final colors = Theme.of(context).colorScheme;
+    final teamName = _teamNames[teamId] ?? S.of(context).unknownTeam;
+
+    return Card(
+      key: const ValueKey('championBanner'),
+      color: colors.primaryContainer,
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ListTile(
+        leading: Icon(Icons.emoji_events, color: colors.onPrimaryContainer),
+        title: Text(
+          S.of(context).championBanner(teamName),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: colors.onPrimaryContainer,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNextRoundCard(int round) {
+    return Card(
+      key: const ValueKey('nextRoundCard'),
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(S.of(context).roundFinishedReadyForNext(round)),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              onPressed: _isGenerating ? null : () => _createNextRound(round),
+              icon: const Icon(Icons.arrow_forward),
+              label: Text(S.of(context).createNextRound),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

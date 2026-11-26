@@ -369,6 +369,60 @@ class TournamentViewModel extends ChangeNotifier {
     }
   }
 
+  /// Returns the round whose winners still need a next round, or `null`.
+  ///
+  /// A round is ready when it is the latest round, all of its matches are
+  /// finished, and it has more than one winner (one winner = the final).
+  /// This lets the UI offer "Create next round" at any time, so a cancelled
+  /// confirmation dialog can never leave the tournament stuck.
+  Future<int?> findRoundReadyToAdvance(Tournament tournament) async {
+    final latestRound = await _latestFinishedKnockoutRound(tournament);
+
+    if (latestRound == null || latestRound.length < 2) return null;
+
+    return latestRound.first.roundNumber;
+  }
+
+  /// Returns the champion's team ID once the final is finished, or `null`.
+  Future<int?> findChampion(Tournament tournament) async {
+    final latestRound = await _latestFinishedKnockoutRound(tournament);
+
+    if (latestRound == null || latestRound.length != 1) return null;
+
+    return latestRound.single.winnerTeamId;
+  }
+
+  /// The matches of the latest knockout round, if they are all finished
+  /// with a winner. `null` for other formats or a round still in progress.
+  Future<List<Match>?> _latestFinishedKnockoutRound(
+    Tournament tournament,
+  ) async {
+    if (tournament.id == null || tournament.matchType != MatchType.knockout) {
+      return null;
+    }
+
+    final matches = await _databaseHelper.getMatchesByTournament(
+      tournament.id!,
+    );
+
+    if (matches.isEmpty) return null;
+
+    final latestRoundNumber = matches
+        .map((match) => match.roundNumber)
+        .reduce((a, b) => a > b ? a : b);
+
+    final latestRound = matches
+        .where((match) => match.roundNumber == latestRoundNumber)
+        .toList();
+
+    final isComplete = latestRound.every(
+      (match) =>
+          match.status == MatchStatus.finished && match.winnerTeamId != null,
+    );
+
+    return isComplete ? latestRound : null;
+  }
+
   Future<bool> generateSchedule(Tournament tournament) async {
     _error = null;
 

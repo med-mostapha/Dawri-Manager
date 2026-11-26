@@ -11,7 +11,7 @@ import 'package:tournament_organizer/viewmodels/player_view_model.dart';
 import 'package:tournament_organizer/widgets/build_placeholder.dart';
 import 'package:tournament_organizer/pages/tabs/add_goal_dialog.dart';
 import 'package:tournament_organizer/models/tournament.dart';
-import 'package:tournament_organizer/viewmodels/tournament_view_model.dart';
+import 'package:tournament_organizer/widgets/next_round_dialog.dart';
 
 class MatchDetailsPage extends StatefulWidget {
   final Match match;
@@ -264,6 +264,7 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     }
   }
 
+  /// After the last match of a round is finished, offer the next round.
   Future<void> _checkKnockoutProgression() async {
     try {
       final currentMatches = await _databaseHelper.getMatchesByRound(
@@ -278,103 +279,10 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
         return;
       }
 
-      final tournamentViewModel = context.read<TournamentViewModel>();
-
-      final nextMatches = await tournamentViewModel.generateNextKnockoutRound(
+      await showNextRoundFlow(
+        context,
         widget.tournament,
         widget.match.roundNumber,
-      );
-
-      if (!mounted) return;
-
-      if (nextMatches == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(S.of(context).nextRoundCreationFailed)),
-        );
-        return;
-      }
-
-      // The tournament is completed when only one winner remains.
-      if (nextMatches.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(S.of(context).tournamentCompleted)),
-        );
-        return;
-      }
-
-      final teams = await _databaseHelper.getTeamsByTournament(
-        widget.match.tournamentId,
-      );
-
-      if (!mounted) return;
-
-      final teamsById = {for (final team in teams) team.id!: team};
-
-      final matchups = <String>[];
-
-      for (final match in nextMatches) {
-        final homeTeam = teamsById[match.homeTeamId];
-        final awayTeam = teamsById[match.awayTeamId];
-
-        if (homeTeam == null || awayTeam == null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(S.of(context).nextRoundCreationFailed)),
-          );
-          return;
-        }
-
-        matchups.add('${homeTeam.name}  vs  ${awayTeam.name}');
-      }
-
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: Text(S.of(context).nextRoundTitle),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(S.of(context).nextRoundMessage),
-              const SizedBox(height: 12),
-              ...matchups.map(
-                (matchup) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Text(matchup),
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(S.of(context).cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(S.of(context).confirm),
-            ),
-          ],
-        ),
-      );
-
-      if (confirmed != true || !mounted) return;
-
-      final success = await tournamentViewModel.confirmNextKnockoutRound(
-        widget.tournament,
-        widget.match.roundNumber,
-        nextMatches,
-      );
-
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            success
-                ? S.of(context).nextRoundCreated
-                : S.of(context).nextRoundCreationFailed,
-          ),
-        ),
       );
     } catch (e) {
       debugPrint('Failed to check knockout progression: $e');

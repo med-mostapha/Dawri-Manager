@@ -1,6 +1,7 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+
 import 'intl/messages_all.dart';
 
 // **************************************************************************
@@ -1242,6 +1243,36 @@ class S {
   /// `Bracket`
   String get bracket {
     return Intl.message('Bracket', name: 'bracket', desc: '', args: []);
+  }
+
+  /// `Create next round`
+  String get createNextRound {
+    return Intl.message(
+      'Create next round',
+      name: 'createNextRound',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Round {number} is finished. The winners are ready for the next round.`
+  String roundFinishedReadyForNext(int number) {
+    return Intl.message(
+      'Round $number is finished. The winners are ready for the next round.',
+      name: 'roundFinishedReadyForNext',
+      desc: '',
+      args: [number],
+    );
+  }
+
+  /// `Champion: {teamName}`
+  String championBanner(String teamName) {
+    return Intl.message(
+      'Champion: $teamName',
+      name: 'championBanner',
+      desc: '',
+      args: [teamName],
+    );
   }
 }
 

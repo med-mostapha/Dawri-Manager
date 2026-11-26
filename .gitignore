@@ -49,3 +49,7 @@ app.*.map.json
 
 # Android release signing key
 /android/key.properties
+
+# Local code review notes (kept on disk, not in git)
+CODE_REVIEW.md
+CLAUDE.md

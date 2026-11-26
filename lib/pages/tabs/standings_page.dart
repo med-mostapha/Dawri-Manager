@@ -17,16 +17,16 @@ class StandingsPage extends StatefulWidget {
 }
 
 class _StandingsPageState extends State<StandingsPage> {
+  /// Which stat columns are shown, keyed by [_StatColumn.key].
   final Map<String, bool> _visibleColumns = {
-    'played': true,
-    'won': false,
-    'drawn': false,
-    'lost': false,
-    'goalsFor': true,
-    'goalsAgainst': true,
-    'goalDifference': true,
-    'points': true,
+    for (final column in _statColumns) column.key: column.visibleByDefault,
   };
+
+  List<_StatColumn> get _shownColumns => [
+    for (final column in _statColumns)
+      if (_visibleColumns[column.key]!) column,
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -195,44 +195,9 @@ class _StandingsPageState extends State<StandingsPage> {
         columns: [
           DataColumn(label: Text('#', style: headingStyle)),
           DataColumn(label: Text(S.of(context).team, style: headingStyle)),
-          if (_visibleColumns['played']!)
+          for (final column in _shownColumns)
             DataColumn(
-              label: Text(S.of(context).played, style: headingStyle),
-              numeric: true,
-            ),
-          if (_visibleColumns['won']!)
-            DataColumn(
-              label: Text(S.of(context).won, style: headingStyle),
-              numeric: true,
-            ),
-          if (_visibleColumns['drawn']!)
-            DataColumn(
-              label: Text(S.of(context).drawn, style: headingStyle),
-              numeric: true,
-            ),
-          if (_visibleColumns['lost']!)
-            DataColumn(
-              label: Text(S.of(context).lost, style: headingStyle),
-              numeric: true,
-            ),
-          if (_visibleColumns['goalsFor']!)
-            DataColumn(
-              label: Text(S.of(context).goalsFor, style: headingStyle),
-              numeric: true,
-            ),
-          if (_visibleColumns['goalsAgainst']!)
-            DataColumn(
-              label: Text(S.of(context).goalsAgainst, style: headingStyle),
-              numeric: true,
-            ),
-          if (_visibleColumns['goalDifference']!)
-            DataColumn(
-              label: Text(S.of(context).goalDifference, style: headingStyle),
-              numeric: true,
-            ),
-          if (_visibleColumns['points']!)
-            DataColumn(
-              label: Text(S.of(context).points, style: headingStyle),
+              label: Text(column.label(S.of(context)), style: headingStyle),
               numeric: true,
             ),
         ],
@@ -267,39 +232,8 @@ class _StandingsPageState extends State<StandingsPage> {
                   ),
                 ),
               ),
-              if (_visibleColumns['played']!) DataCell(Text('${team.played}')),
-              if (_visibleColumns['won']!) DataCell(Text('${team.won}')),
-              if (_visibleColumns['drawn']!) DataCell(Text('${team.drawn}')),
-              if (_visibleColumns['lost']!) DataCell(Text('${team.lost}')),
-              if (_visibleColumns['goalsFor']!)
-                DataCell(Text('${team.goalsFor}')),
-              if (_visibleColumns['goalsAgainst']!)
-                DataCell(Text('${team.goalsAgainst}')),
-              if (_visibleColumns['goalDifference']!)
-                DataCell(
-                  Text(
-                    team.goalDifference > 0
-                        ? '+${team.goalDifference}'
-                        : '${team.goalDifference}',
-                    style: TextStyle(
-                      color: team.goalDifference > 0
-                          ? Colors.green.shade700
-                          : team.goalDifference < 0
-                          ? Colors.red.shade700
-                          : null,
-                    ),
-                  ),
-                ),
-              if (_visibleColumns['points']!)
-                DataCell(
-                  Text(
-                    '${team.points}',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: isLeader ? Colors.green.shade700 : null,
-                    ),
-                  ),
-                ),
+              for (final column in _shownColumns)
+                DataCell(column.cell(team, isLeader)),
             ],
           );
         }),
@@ -331,126 +265,33 @@ class _StandingsPageState extends State<StandingsPage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Column(
-                            children: [
-                              // Played
-                              CheckboxListTile(
-                                contentPadding: EdgeInsets.zero,
-                                dense: true,
-                                title: Text(S.of(context).played),
-                                value: _visibleColumns['played'],
-                                onChanged: (value) {
-                                  setDialogState(() {
-                                    _visibleColumns['played'] = value ?? false;
-                                  });
-                                  setState(() {});
-                                },
-                              ),
-                              // Won
-                              CheckboxListTile(
-                                contentPadding: EdgeInsets.zero,
-                                dense: true,
-                                title: Text(S.of(context).won),
-                                value: _visibleColumns['won'],
-                                onChanged: (value) {
-                                  setDialogState(() {
-                                    _visibleColumns['won'] = value ?? false;
-                                  });
-                                  setState(() {});
-                                },
-                              ),
-                              // Drawn
-                              CheckboxListTile(
-                                contentPadding: EdgeInsets.zero,
-                                dense: true,
-                                title: Text(S.of(context).drawn),
-                                value: _visibleColumns['drawn'],
-                                onChanged: (value) {
-                                  setDialogState(() {
-                                    _visibleColumns['drawn'] = value ?? false;
-                                  });
-                                  setState(() {});
-                                },
-                              ),
-                              // Lost
-                              CheckboxListTile(
-                                contentPadding: EdgeInsets.zero,
-                                dense: true,
-                                title: Text(S.of(context).lost),
-                                value: _visibleColumns['lost'],
-                                onChanged: (value) {
-                                  setDialogState(() {
-                                    _visibleColumns['lost'] = value ?? false;
-                                  });
-                                  setState(() {});
-                                },
-                              ),
-                            ],
+                        // Two columns of 4 checkboxes, in table order.
+                        for (final half in [
+                          _statColumns.sublist(0, 4),
+                          _statColumns.sublist(4),
+                        ])
+                          Expanded(
+                            child: Column(
+                              children: [
+                                for (final column in half)
+                                  CheckboxListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    dense: true,
+                                    title: Text(column.label(S.of(context))),
+                                    value: _visibleColumns[column.key],
+                                    onChanged: (value) {
+                                      setDialogState(() {
+                                        _visibleColumns[column.key] =
+                                            value ?? false;
+                                      });
+                                      setState(() {});
+                                    },
+                                  ),
+                              ],
+                            ),
                           ),
-                        ),
-                        Expanded(
-                          child: Column(
-                            children: [
-                              // Goals For
-                              CheckboxListTile(
-                                contentPadding: EdgeInsets.zero,
-                                dense: true,
-                                title: Text(S.of(context).goalsFor),
-                                value: _visibleColumns['goalsFor'],
-                                onChanged: (value) {
-                                  setDialogState(() {
-                                    _visibleColumns['goalsFor'] =
-                                        value ?? false;
-                                  });
-                                  setState(() {});
-                                },
-                              ),
-                              // Goals Against
-                              CheckboxListTile(
-                                contentPadding: EdgeInsets.zero,
-                                dense: true,
-                                title: Text(S.of(context).goalsAgainst),
-                                value: _visibleColumns['goalsAgainst'],
-                                onChanged: (value) {
-                                  setDialogState(() {
-                                    _visibleColumns['goalsAgainst'] =
-                                        value ?? false;
-                                  });
-                                  setState(() {});
-                                },
-                              ),
-                              // Goal Difference
-                              CheckboxListTile(
-                                contentPadding: EdgeInsets.zero,
-                                dense: true,
-                                title: Text(S.of(context).goalDifference),
-                                value: _visibleColumns['goalDifference'],
-                                onChanged: (value) {
-                                  setDialogState(() {
-                                    _visibleColumns['goalDifference'] =
-                                        value ?? false;
-                                  });
-                                  setState(() {});
-                                },
-                              ),
-                              // Points
-                              CheckboxListTile(
-                                contentPadding: EdgeInsets.zero,
-                                dense: true,
-                                title: Text(S.of(context).points),
-                                value: _visibleColumns['points'],
-                                onChanged: (value) {
-                                  setDialogState(() {
-                                    _visibleColumns['points'] = value ?? false;
-                                  });
-                                  setState(() {});
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
                       ],
                     ),
                   ],
@@ -499,3 +340,84 @@ class _SummaryItem extends StatelessWidget {
     );
   }
 }
+
+/// One optional stat column of the standings table. The table headers, the
+/// cells and the settings checkboxes are all built from [_statColumns].
+class _StatColumn {
+  const _StatColumn({
+    required this.key,
+    required this.label,
+    required this.cell,
+    this.visibleByDefault = true,
+  });
+
+  final String key;
+  final String Function(S s) label;
+  final Widget Function(TeamStanding team, bool isLeader) cell;
+  final bool visibleByDefault;
+}
+
+Widget _numberCell(int value) => Text('$value');
+
+final List<_StatColumn> _statColumns = [
+  _StatColumn(
+    key: 'played',
+    label: (s) => s.played,
+    cell: (team, _) => _numberCell(team.played),
+  ),
+  _StatColumn(
+    key: 'won',
+    label: (s) => s.won,
+    cell: (team, _) => _numberCell(team.won),
+    visibleByDefault: false,
+  ),
+  _StatColumn(
+    key: 'drawn',
+    label: (s) => s.drawn,
+    cell: (team, _) => _numberCell(team.drawn),
+    visibleByDefault: false,
+  ),
+  _StatColumn(
+    key: 'lost',
+    label: (s) => s.lost,
+    cell: (team, _) => _numberCell(team.lost),
+    visibleByDefault: false,
+  ),
+  _StatColumn(
+    key: 'goalsFor',
+    label: (s) => s.goalsFor,
+    cell: (team, _) => _numberCell(team.goalsFor),
+  ),
+  _StatColumn(
+    key: 'goalsAgainst',
+    label: (s) => s.goalsAgainst,
+    cell: (team, _) => _numberCell(team.goalsAgainst),
+  ),
+  _StatColumn(
+    key: 'goalDifference',
+    label: (s) => s.goalDifference,
+    cell: (team, _) => Text(
+      team.goalDifference > 0
+          ? '+${team.goalDifference}'
+          : '${team.goalDifference}',
+      style: TextStyle(
+        color: team.goalDifference > 0
+            ? Colors.green.shade700
+            : team.goalDifference < 0
+            ? Colors.red.shade700
+            : null,
+      ),
+    ),
+  ),
+  _StatColumn(
+    key: 'points',
+    label: (s) => s.points,
+    cell: (team, isLeader) => Text(
+      '${team.points}',
+      style: TextStyle(
+        fontWeight: FontWeight.bold,
+        color: isLeader ? Colors.green.shade700 : null,
+      ),
+    ),
+  ),
+];

@@ -93,4 +93,100 @@ void main() {
       expect(find.text('Eagles'), findsOneWidget);
     });
   }
+
+  group('column settings', () {
+    const allLabels = [
+      'Played',
+      'Won',
+      'Drawn',
+      'Lost',
+      'For',
+      'Against',
+      'Difference',
+      'Points',
+    ];
+
+    /// The stat column headers currently shown in the table, in order.
+    List<String> visibleHeaders(WidgetTester tester) {
+      final table = tester.widget<DataTable>(find.byType(DataTable));
+      return table.columns
+          .map((column) => (column.label as Text).data!)
+          .where(allLabels.contains)
+          .toList();
+    }
+
+    Future<void> openSettings(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('Column settings'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> closeSettings(WidgetTester tester) async {
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('shows the default columns in order', (tester) async {
+      await _pumpStandings(tester, const Locale('en'));
+
+      expect(visibleHeaders(tester), [
+        'Played',
+        'For',
+        'Against',
+        'Difference',
+        'Points',
+      ]);
+    });
+
+    testWidgets('the dialog lists all 8 columns with their state', (
+      tester,
+    ) async {
+      await _pumpStandings(tester, const Locale('en'));
+      await openSettings(tester);
+
+      final tiles = tester
+          .widgetList<CheckboxListTile>(find.byType(CheckboxListTile))
+          .toList();
+
+      expect(tiles.map((tile) => (tile.title as Text).data), allLabels);
+      expect(tiles.map((tile) => tile.value), [
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+      ]);
+    });
+
+    testWidgets('toggling a checkbox shows or hides its column', (
+      tester,
+    ) async {
+      await _pumpStandings(tester, const Locale('en'));
+
+      await openSettings(tester);
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'Won'));
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'Points'));
+      await tester.pumpAndSettle();
+      await closeSettings(tester);
+
+      // Won appears in its fixed place; Points is gone.
+      expect(visibleHeaders(tester), [
+        'Played',
+        'Won',
+        'For',
+        'Against',
+        'Difference',
+      ]);
+
+      // The rows have the same number of cells as there are columns.
+      final table = tester.widget<DataTable>(find.byType(DataTable));
+      expect(
+        table.rows.every((row) => row.cells.length == table.columns.length),
+        isTrue,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
 }

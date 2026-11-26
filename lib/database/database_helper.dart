@@ -8,8 +8,9 @@ import 'package:tournament_organizer/models/match.dart';
 import 'package:tournament_organizer/models/goal.dart';
 
 class DatabaseHelper {
-  // static Database? _db;
-  Database? _db;
+  /// The one shared connection, opened on first use. Caching the Future
+  /// (not the Database) means concurrent first calls share a single open.
+  Future<Database>? _db;
   static final DatabaseHelper instance = DatabaseHelper._constructor();
   String? _testDatabasePath;
 
@@ -53,20 +54,25 @@ class DatabaseHelper {
     _testDatabasePath = path;
   }
 
-  Future<Database> get database async {
-    if (_db != null) return _db!;
-    _db = await getDatabase();
-    return _db!;
+  /// The shared connection. Always use this; never open the database
+  /// yourself.
+  Future<Database> get database {
+    return _db ??= _openDatabase().catchError((Object error) {
+      // Let the next call retry instead of caching the failure forever.
+      _db = null;
+      throw error;
+    });
   }
 
   Future<void> close() async {
-    if (_db != null) {
-      await _db!.close();
-      _db = null;
+    final db = _db;
+    _db = null;
+    if (db != null) {
+      await (await db).close();
     }
   }
 
-  Future<Database> getDatabase() async {
+  Future<Database> _openDatabase() async {
     final databaseDirPath = await getDatabasesPath();
     final databasePath =
         _testDatabasePath ?? join(databaseDirPath, 'tournament_organizer.db');
@@ -487,7 +493,7 @@ class DatabaseHelper {
   }
 
   Future<int> insertMatch(Match match) async {
-    final db = await getDatabase();
+    final db = await database;
 
     final matchData = match.toMap()..remove('id');
 
@@ -503,7 +509,7 @@ class DatabaseHelper {
       return;
     }
 
-    final db = await getDatabase();
+    final db = await database;
 
     await db.transaction((txn) async {
       final batch = txn.batch();
@@ -517,7 +523,7 @@ class DatabaseHelper {
   }
 
   Future<List<Match>> getMatchesByTournament(int tournamentId) async {
-    final db = await getDatabase();
+    final db = await database;
 
     final result = await db.query(
       _matchesTableName,
@@ -533,7 +539,7 @@ class DatabaseHelper {
     int tournamentId,
     int roundNumber,
   ) async {
-    final db = await getDatabase();
+    final db = await database;
 
     final result = await db.query(
       _matchesTableName,
@@ -549,7 +555,7 @@ class DatabaseHelper {
     int tournamentId,
     int roundNumber,
   ) async {
-    final db = await getDatabase();
+    final db = await database;
 
     final result = await db.query(
       _matchesTableName,
@@ -566,7 +572,7 @@ class DatabaseHelper {
       throw ArgumentError('Cannot update a match without an ID.');
     }
 
-    final db = await getDatabase();
+    final db = await database;
 
     final matchData = match.toMap()..remove('id');
 
@@ -580,7 +586,7 @@ class DatabaseHelper {
   }
 
   Future<int> deleteMatch(int matchId) async {
-    final db = await getDatabase();
+    final db = await database;
 
     return await db.transaction((txn) async {
       final goals = await txn.query(
@@ -604,7 +610,7 @@ class DatabaseHelper {
   }
 
   Future<int> reopenMatch(int matchId) async {
-    final db = await getDatabase();
+    final db = await database;
 
     return await db.transaction((txn) async {
       // Get the tournament and round of the match.
@@ -701,7 +707,7 @@ class DatabaseHelper {
   }
 
   Future<int> finishMatch(int matchId, {int? winnerTeamId}) async {
-    final db = await getDatabase();
+    final db = await database;
 
     return await db.transaction((txn) async {
       final result = await txn.rawQuery(
@@ -835,7 +841,7 @@ class DatabaseHelper {
   }
 
   Future<int> insertGoal(Goal goal) async {
-    final db = await getDatabase();
+    final db = await database;
 
     return await db.transaction((txn) async {
       await _validateMatchIsEditable(txn, goal.matchId);
@@ -852,7 +858,7 @@ class DatabaseHelper {
   }
 
   Future<List<Goal>> getGoalsByMatch(int matchId) async {
-    final db = await getDatabase();
+    final db = await database;
 
     final result = await db.query(
       _goalsTableName,
@@ -868,7 +874,7 @@ class DatabaseHelper {
   ///
   /// Use this instead of calling [getGoalsByMatch] in a loop.
   Future<List<Goal>> getGoalsByTournament(int tournamentId) async {
-    final db = await getDatabase();
+    final db = await database;
 
     final result = await db.rawQuery(
       '''
@@ -892,7 +898,7 @@ class DatabaseHelper {
       throw ArgumentError('Cannot update a goal without an ID.');
     }
 
-    final db = await getDatabase();
+    final db = await database;
 
     return await db.transaction((txn) async {
       await _validateMatchIsEditable(txn, goal.matchId);
@@ -911,7 +917,7 @@ class DatabaseHelper {
   }
 
   Future<int> deleteGoal(int goalId) async {
-    final db = await getDatabase();
+    final db = await database;
 
     return await db.transaction((txn) async {
       final goals = await txn.query(
@@ -939,7 +945,7 @@ class DatabaseHelper {
   }
 
   Future<int> deleteGoalsByMatch(int matchId) async {
-    final db = await getDatabase();
+    final db = await database;
 
     return await db.delete(
       _goalsTableName,

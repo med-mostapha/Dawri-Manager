@@ -1,5 +1,5 @@
 name: tournament_organizer
-description: "A new Flutter project."
+description: "Dawri Manager: offline football tournament organizer for leagues and knockout cups."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: "none" # Remove this line if you wish to publish to pub.dev

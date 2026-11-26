@@ -53,3 +53,6 @@ app.*.map.json
 # Local code review notes (kept on disk, not in git)
 CODE_REVIEW.md
 CLAUDE.md
+
+# Personal VS Code settings
+.vscode/

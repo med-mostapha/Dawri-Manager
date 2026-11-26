@@ -151,10 +151,7 @@ class _HomePageState extends State<HomePage> {
         leading: Container(
           width: 48,
           height: 48,
-          decoration: BoxDecoration(
-            // color: Colors.amber.withValues(alpha: 0.13),
-            borderRadius: BorderRadius.circular(12),
-          ),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
           child: const Icon(
             Icons.emoji_events_rounded,
             color: Colors.amber,
@@ -199,9 +196,11 @@ class _HomePageState extends State<HomePage> {
               Row(
                 children: [
                   Icon(
-                    tournament.matchType == MatchType.singleRound
-                        ? Icons.looks_one_outlined
-                        : Icons.sync_rounded,
+                    switch (tournament.matchType) {
+                      MatchType.singleRound => Icons.looks_one_outlined,
+                      MatchType.homeAndAway => Icons.sync_rounded,
+                      MatchType.knockout => Icons.account_tree_outlined,
+                    },
                     size: 16,
                     color: Colors.blueGrey.shade700,
                   ),

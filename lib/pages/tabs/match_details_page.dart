@@ -480,7 +480,7 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
         Text(
           S.of(context).goalsCount(goalsCount),
           style: Theme.of(context).textTheme.titleMedium,
-        ), //############################
+        ),
       ],
     );
   }

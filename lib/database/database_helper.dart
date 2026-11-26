@@ -273,7 +273,6 @@ class DatabaseHelper {
         .map((v) => Tournament.fromMap(v))
         .toList();
 
-    // ignore: avoid_print
     return tournament;
   }
 
@@ -336,13 +335,6 @@ class DatabaseHelper {
       rethrow;
     }
   }
-
-  // Future<List<Team>> getTeams() async {
-  //   final db = await database;
-  //   List data = await db.query(_teamsTableName);
-  //   List<Team> teams = data.map((team) => Team.fromMap(team)).toList();
-  //   return teams;
-  // }
 
   Future<List<Team>> getTeamsByTournament(int tournamentId) async {
     final db = await database;
@@ -583,30 +575,6 @@ class DatabaseHelper {
       whereArgs: [match.id],
       conflictAlgorithm: ConflictAlgorithm.abort,
     );
-  }
-
-  Future<int> deleteMatch(int matchId) async {
-    final db = await database;
-
-    return await db.transaction((txn) async {
-      final goals = await txn.query(
-        _goalsTableName,
-        columns: [_goalIdColumn],
-        where: '$_goalMatchIdColumn = ?',
-        whereArgs: [matchId],
-        limit: 1,
-      );
-
-      if (goals.isNotEmpty) {
-        throw StateError('Cannot delete a match that has recorded goals.');
-      }
-
-      return await txn.delete(
-        _matchesTableName,
-        where: '$_matchIdColumn = ?',
-        whereArgs: [matchId],
-      );
-    });
   }
 
   Future<int> reopenMatch(int matchId) async {
@@ -963,15 +931,5 @@ class DatabaseHelper {
         whereArgs: [goalId],
       );
     });
-  }
-
-  Future<int> deleteGoalsByMatch(int matchId) async {
-    final db = await database;
-
-    return await db.delete(
-      _goalsTableName,
-      where: '$_goalMatchIdColumn = ?',
-      whereArgs: [matchId],
-    );
   }
 }

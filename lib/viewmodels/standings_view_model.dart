@@ -32,17 +32,8 @@ class StandingsViewModel extends ChangeNotifier {
         tournamentId,
       );
 
-      final finishedMatches = matches
-          .where((match) => match.status.name == 'finished')
-          .toList();
-
-      final goalsLists = await Future.wait(
-        finishedMatches
-            .where((match) => match.id != null)
-            .map((match) => _databaseHelper.getGoalsByMatch(match.id!)),
-      );
-
-      final goals = goalsLists.expand((goals) => goals).toList();
+      // The calculator ignores goals of unfinished matches.
+      final goals = await _databaseHelper.getGoalsByTournament(tournamentId);
 
       _standings = _calculator.calculate(
         teams: teams,

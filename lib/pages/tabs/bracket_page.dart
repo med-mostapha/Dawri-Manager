@@ -44,25 +44,17 @@ class _BracketPageState extends State<BracketPage> {
       final results = await Future.wait([
         _databaseHelper.getTeamsByTournament(tournamentId),
         _databaseHelper.getMatchesByTournament(tournamentId),
+        _databaseHelper.getGoalsByTournament(tournamentId),
       ]);
 
       final teams = results[0] as List<Team>;
       final matches = results[1] as List<Match>;
-
-      final matchesWithIds = matches
-          .where((match) => match.id != null)
-          .toList();
-
-      final goalsLists = await Future.wait(
-        matchesWithIds.map(
-          (match) => _databaseHelper.getGoalsByMatch(match.id!),
-        ),
-      );
+      final goals = results[2] as List<Goal>;
 
       final goalsByMatch = <int, List<Goal>>{};
 
-      for (var i = 0; i < matchesWithIds.length; i++) {
-        goalsByMatch[matchesWithIds[i].id!] = goalsLists[i];
+      for (final goal in goals) {
+        goalsByMatch.putIfAbsent(goal.matchId, () => []).add(goal);
       }
 
       if (!mounted) return;

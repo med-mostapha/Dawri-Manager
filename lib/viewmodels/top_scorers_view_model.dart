@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../database/database_helper.dart';
 import '../models/app_error.dart';
 import '../models/match.dart';
+import '../models/player.dart';
 import '../models/top_scorer.dart';
 
 class TopScorersViewModel extends ChangeNotifier {
@@ -30,18 +31,14 @@ class TopScorersViewModel extends ChangeNotifier {
         tournamentId,
       );
 
-      final finishedMatches = matches
+      // Only goals from finished matches count.
+      final finishedMatchIds = matches
           .where((match) => match.status == MatchStatus.finished)
-          .where((match) => match.id != null)
-          .toList();
+          .map((match) => match.id)
+          .toSet();
 
-      final goalsLists = await Future.wait(
-        finishedMatches.map(
-          (match) => _databaseHelper.getGoalsByMatch(match.id!),
-        ),
-      );
-
-      final goals = goalsLists.expand((list) => list).toList();
+      final goals = (await _databaseHelper.getGoalsByTournament(tournamentId))
+          .where((goal) => finishedMatchIds.contains(goal.matchId));
 
       final goalCounts = <int, int>{};
 
@@ -53,20 +50,14 @@ class TopScorersViewModel extends ChangeNotifier {
         );
       }
 
-      final playersById = {};
+      final players = await _databaseHelper.getPlayersByTournament(
+        tournamentId,
+      );
+      final playersById = <int, Player>{
+        for (final player in players)
+          if (player.id != null) player.id!: player,
+      };
       final scorers = <TopScorer>[];
-
-      for (final team in teams) {
-        if (team.id == null) continue;
-
-        final players = await _databaseHelper.getPlayersByTeamId(team.id!);
-
-        for (final player in players) {
-          if (player.id == null) continue;
-
-          playersById[player.id!] = player;
-        }
-      }
 
       final teamsById = {
         for (final team in teams)

@@ -63,15 +63,10 @@ class TournamentExporter {
     );
 
     // Fetch players
-    final List<Player> players = [];
-
-    await _runStage('fetch players', () async {
-      for (final team in teams) {
-        final teamPlayers = await _databaseHelper.getPlayersByTeamId(team.id!);
-
-        players.addAll(teamPlayers);
-      }
-    });
+    final players = await _runStage(
+      'fetch players',
+      () => _databaseHelper.getPlayersByTournament(tournamentId),
+    );
 
     // Fetch matches
     final matches = await _runStage(
@@ -80,15 +75,10 @@ class TournamentExporter {
     );
 
     // Fetch goals
-    final List<Goal> goals = [];
-
-    await _runStage('fetch goals', () async {
-      for (final match in matches) {
-        final matchGoals = await _databaseHelper.getGoalsByMatch(match.id!);
-
-        goals.addAll(matchGoals);
-      }
-    });
+    final goals = await _runStage(
+      'fetch goals',
+      () => _databaseHelper.getGoalsByTournament(tournamentId),
+    );
 
     return TournamentExportData(
       tournament: tournament,

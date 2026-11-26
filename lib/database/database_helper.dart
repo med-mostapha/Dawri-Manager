@@ -422,6 +422,27 @@ class DatabaseHelper {
     return player;
   }
 
+  /// All players of every team in a tournament, in one query.
+  ///
+  /// Use this instead of calling [getPlayersByTeamId] in a loop.
+  Future<List<Player>> getPlayersByTournament(int tournamentId) async {
+    final db = await database;
+
+    final result = await db.rawQuery(
+      '''
+      SELECT p.*
+      FROM $_playersTableName p
+      INNER JOIN $_teamsTableName t
+        ON p.$_playerTeamIdColumn = t.$_teamIdColumn
+      WHERE t.$_teamTournamentIdColumn = ?
+      ORDER BY p.$_playerTeamIdColumn ASC, p.$_playerIdColumn ASC
+      ''',
+      [tournamentId],
+    );
+
+    return result.map((row) => Player.fromMap(row)).toList();
+  }
+
   Future<void> updatePlayer(Player p) async {
     final db = await database;
     await db.update(
@@ -838,6 +859,29 @@ class DatabaseHelper {
       where: '$_goalMatchIdColumn = ?',
       whereArgs: [matchId],
       orderBy: '$_goalMinuteColumn ASC, $_goalIdColumn ASC',
+    );
+
+    return result.map((row) => Goal.fromMap(row)).toList();
+  }
+
+  /// All goals of every match in a tournament, in one query.
+  ///
+  /// Use this instead of calling [getGoalsByMatch] in a loop.
+  Future<List<Goal>> getGoalsByTournament(int tournamentId) async {
+    final db = await getDatabase();
+
+    final result = await db.rawQuery(
+      '''
+      SELECT g.*
+      FROM $_goalsTableName g
+      INNER JOIN $_matchesTableName m
+        ON g.$_goalMatchIdColumn = m.$_matchIdColumn
+      WHERE m.$_matchTournamentIdColumn = ?
+      ORDER BY g.$_goalMatchIdColumn ASC,
+        g.$_goalMinuteColumn ASC,
+        g.$_goalIdColumn ASC
+      ''',
+      [tournamentId],
     );
 
     return result.map((row) => Goal.fromMap(row)).toList();

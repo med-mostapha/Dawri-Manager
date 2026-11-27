@@ -139,7 +139,7 @@ class _TeamPageState extends State<TeamPage> {
 
     return EntityCard(
       key: ValueKey('team-${team.id}'),
-      icon: Icons.shield,
+      icon: Icons.shield_outlined,
       iconShape: EntityIconShape.circle,
       title: team.name,
       subtitle: Row(

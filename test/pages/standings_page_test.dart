@@ -253,7 +253,7 @@ void main() {
     });
   });
 
-  testWidgets('no finished match: Leader card shows "—" and a hint', (
+  testWidgets('no finished match: Leader card shows "—" without a hint', (
     tester,
   ) async {
     const fresh = [
@@ -287,7 +287,7 @@ void main() {
       find.byKey(const ValueKey('leaderCard')),
     );
     expect(leader.value, '—');
-    expect(leader.hint, 'Finish a match to see the leader');
+    expect(leader.hint, isNull);
     expect(leader.highlight, isFalse);
     // "Matches played" is shown in full, not cut off.
     expect(find.text('Matches played'), findsOneWidget);

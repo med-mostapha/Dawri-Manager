@@ -1573,16 +1573,6 @@ class S {
     );
   }
 
-  /// `Finish a match to see the leader`
-  String get leaderHint {
-    return Intl.message(
-      'Finish a match to see the leader',
-      name: 'leaderHint',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Switch to dark mode`
   String get switchToDarkMode {
     return Intl.message(

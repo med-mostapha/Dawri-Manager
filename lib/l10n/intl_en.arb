@@ -281,7 +281,6 @@
   "deleteGoal": "Delete goal",
   "standingsTable": "Standings table",
   "topScorerTitle": "Top scorer",
-  "leaderHint": "Finish a match to see the leader",
   "switchToDarkMode": "Switch to dark mode",
   "switchToLightMode": "Switch to light mode",
   "onboardingWelcomeTitle": "Welcome to Dawri Manager",

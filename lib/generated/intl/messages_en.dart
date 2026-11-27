@@ -243,9 +243,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "knockoutTeamCountHint": m7,
     "knockoutTeamCountReady": m8,
     "leader": MessageLookupByLibrary.simpleMessage("Leader"),
-    "leaderHint": MessageLookupByLibrary.simpleMessage(
-      "Finish a match to see the leader",
-    ),
     "loading": MessageLookupByLibrary.simpleMessage("Loading..."),
     "lost": MessageLookupByLibrary.simpleMessage("Lost"),
     "matchDetails": MessageLookupByLibrary.simpleMessage("Match Details"),

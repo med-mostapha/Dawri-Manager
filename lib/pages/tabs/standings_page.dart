@@ -155,7 +155,6 @@ class _StandingsPageState extends State<StandingsPage> {
               icon: Icons.emoji_events,
               label: s.leader,
               value: totalPlayed == 0 ? '—' : standings.first.teamName,
-              hint: totalPlayed == 0 ? s.leaderHint : null,
               highlight: totalPlayed > 0,
             ),
           ),

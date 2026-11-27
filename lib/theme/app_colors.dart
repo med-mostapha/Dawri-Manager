@@ -16,6 +16,11 @@ abstract final class AppColors {
   static const brand = Color(0xFF15863A);
   static const onBrand = Color(0xFFFFFFFF);
 
+  /// The one red (delete icons and buttons, errors, negative numbers), the
+  /// same in light and dark mode, with white text on it.
+  static const danger = Color(0xFFBA1A1A);
+  static const onDanger = Color(0xFFFFFFFF);
+
   /// Light scheme, value for value from DESIGN.md.
   static const light = ColorScheme(
     brightness: Brightness.light,
@@ -44,8 +49,8 @@ abstract final class AppColors {
     tertiaryFixedDim: Color(0xFFF7BD48),
     onTertiaryFixed: Color(0xFF271900),
     onTertiaryFixedVariant: Color(0xFF5D4200),
-    error: Color(0xFFBA1A1A),
-    onError: Color(0xFFFFFFFF),
+    error: danger,
+    onError: onDanger,
     errorContainer: Color(0xFFFFDAD6),
     onErrorContainer: Color(0xFF93000A),
     surface: Color(0xFFF6FAF6),
@@ -69,9 +74,10 @@ abstract final class AppColors {
   );
 
   /// Dark scheme: DESIGN.md defines only light values and says both modes
-  /// come from one seed. The generated green roles (a pale mint) are
-  /// replaced by the brand green, so the app's green is the same in light
-  /// and dark. The other dark roles stay generated.
+  /// come from one seed. The generated green roles (a pale mint) and red
+  /// roles (a pale pink) are replaced by the brand green and [danger], so
+  /// the app's green and red are the same in light and dark. The other dark
+  /// roles stay generated.
   static final dark =
       ColorScheme.fromSeed(
         seedColor: seed,
@@ -84,6 +90,8 @@ abstract final class AppColors {
         // The light primary, as the inverse.
         inversePrimary: const Color(0xFF006B2A),
         surfaceTint: brand,
+        error: danger,
+        onError: onDanger,
       );
 }
 
@@ -124,7 +132,7 @@ class AppStatusColors extends ThemeExtension<AppStatusColors> {
     leaderContainer: Color(0xFFFFDEA6),
     onLeaderContainer: Color(0xFF271900),
     positive: Color(0xFF1B8A3D),
-    negative: Color(0xFFBA1A1A),
+    negative: AppColors.danger,
   );
 
   static const dark = AppStatusColors(
@@ -134,7 +142,7 @@ class AppStatusColors extends ThemeExtension<AppStatusColors> {
     leaderContainer: Color(0xFF5D4200),
     onLeaderContainer: Color(0xFFFFDEA6),
     positive: AppColors.brand,
-    negative: Color(0xFFFFB4AB),
+    negative: AppColors.danger,
   );
 
   @override

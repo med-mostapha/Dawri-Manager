@@ -196,6 +196,32 @@ void main() {
     expect(find.text('Delete Ramadan Friends League?'), findsOneWidget);
   });
 
+  testWidgets('dark: delete icon and Delete button use the light red', (
+    tester,
+  ) async {
+    await _pumpHome(
+      tester,
+      _FakeTournamentViewModel(fixed: _tournaments),
+      theme: AppTheme.dark(),
+    );
+
+    final icon = tester.widget<Icon>(
+      find.byIcon(Icons.delete_outline_rounded).first,
+    );
+    expect(icon.color, AppColors.danger);
+
+    await tester.tap(find.byIcon(Icons.delete_outline_rounded).first);
+    await tester.pumpAndSettle();
+    final button = tester.widget<Material>(
+      find.descendant(
+        of: find.widgetWithText(FilledButton, 'Delete'),
+        matching: find.byType(Material),
+      ),
+    );
+    expect(button.color, AppColors.danger);
+    expect(button.textStyle?.color, AppColors.onDanger);
+  });
+
   testWidgets('empty list shows the placeholder, not the summary', (
     tester,
   ) async {

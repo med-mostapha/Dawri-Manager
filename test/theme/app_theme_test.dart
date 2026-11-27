@@ -52,6 +52,8 @@ void main() {
         onPrimaryContainer: AppColors.onBrand,
         inversePrimary: const Color(0xFF006B2A),
         surfaceTint: AppColors.brand,
+        error: AppColors.danger,
+        onError: AppColors.onDanger,
       ),
     );
   });
@@ -222,5 +224,23 @@ void main() {
     expect(dark.colorScheme.onPrimary, AppColors.onBrand);
     expect(AppStatusColors.dark.finished, isNot(mint));
     expect(AppStatusColors.dark.positive, isNot(mint));
+  });
+
+  for (final (name, theme, status) in [
+    ('light', AppTheme.light(), AppStatusColors.light),
+    ('dark', AppTheme.dark(), AppStatusColors.dark),
+  ]) {
+    test('$name: one red for delete, errors and negative numbers', () {
+      expect(theme.colorScheme.error, AppColors.danger);
+      expect(theme.colorScheme.onError, AppColors.onDanger);
+      expect(status.negative, AppColors.danger);
+      expect(theme.extension<AppStatusColors>()!.negative, AppColors.danger);
+    });
+  }
+
+  test('dark: no pale pink red left', () {
+    const pink = Color(0xFFFFB4AB);
+    expect(AppTheme.dark().colorScheme.error, isNot(pink));
+    expect(AppStatusColors.dark.negative, isNot(pink));
   });
 }

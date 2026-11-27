@@ -43,14 +43,20 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m10(count) => "Players (${count})";
 
-  static String m11(number) =>
+  static String m11(count) =>
+      "${Intl.plural(count, one: '1 player', other: '${count} players')}";
+
+  static String m12(number) =>
       "Round ${number} is finished. The winners are ready for the next round.";
 
-  static String m12(number) => "Round ${number}";
+  static String m13(number) => "Round ${number}";
 
-  static String m13(count) => "Teams (${count})";
+  static String m14(count) => "Teams (${count})";
 
-  static String m14(count) =>
+  static String m15(count) =>
+      "${Intl.plural(count, one: '1 team', other: '${count} teams')}";
+
+  static String m16(count) =>
       "${Intl.plural(count, one: '1 tournament', other: '${count} tournaments')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -285,6 +291,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "players": MessageLookupByLibrary.simpleMessage("Players"),
     "playersCount": m10,
+    "playersTotal": m11,
     "pleaseSelectPlayer": MessageLookupByLibrary.simpleMessage(
       "Please select a player.",
     ),
@@ -319,8 +326,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "reviewFirstRound": MessageLookupByLibrary.simpleMessage(
       "Review the first round matches before confirming the draw.",
     ),
-    "roundFinishedReadyForNext": m11,
-    "roundTitle": m12,
+    "roundFinishedReadyForNext": m12,
+    "roundTitle": m13,
     "saveChanges": MessageLookupByLibrary.simpleMessage("Save Changes"),
     "saveGoal": MessageLookupByLibrary.simpleMessage("Save Goal"),
     "scheduleAlreadyGenerated": MessageLookupByLibrary.simpleMessage(
@@ -348,7 +355,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "Please enter a team name.",
     ),
     "teams": MessageLookupByLibrary.simpleMessage("Teams"),
-    "teamsCount": m13,
+    "teamsCount": m14,
+    "teamsTapHint": MessageLookupByLibrary.simpleMessage(
+      "Tap a team to see its players",
+    ),
+    "teamsTotal": m15,
     "topScorers": MessageLookupByLibrary.simpleMessage("Top Scorers"),
     "tournamentCompleted": MessageLookupByLibrary.simpleMessage(
       "The tournament is completed!",
@@ -356,7 +367,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tournamentIdMissing": MessageLookupByLibrary.simpleMessage(
       "Tournament ID is missing.",
     ),
-    "tournamentsCount": m14,
+    "tournamentsCount": m16,
     "unexpectedError": MessageLookupByLibrary.simpleMessage(
       "An unexpected error occurred.",
     ),

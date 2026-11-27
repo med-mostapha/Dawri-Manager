@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tournament_organizer/theme/app_spacing.dart';
 import 'package:provider/provider.dart';
 import 'package:tournament_organizer/models/player.dart';
 import 'package:tournament_organizer/viewmodels/player_view_model.dart';
@@ -114,13 +115,10 @@ class _AddPlayerDialogState extends State<AddPlayerDialog> {
             controller: _nameController,
             autofocus: true,
             textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(
-              labelText: S.of(context).playerName,
-              border: const OutlineInputBorder(),
-            ),
+            decoration: InputDecoration(labelText: S.of(context).playerName),
             onSubmitted: (_) => _savePlayer(),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           TextField(
             inputFormatters: [
               FilteringTextInputFormatter.digitsOnly,
@@ -138,14 +136,14 @@ class _AddPlayerDialogState extends State<AddPlayerDialog> {
             decoration: InputDecoration(
               labelText: S.of(context).playerAgeOptional,
               hintText: S.of(context).unknown,
-              border: const OutlineInputBorder(),
             ),
           ),
           if (_validationError != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             Text(
               _validationError!,
-              style: const TextStyle(color: Colors.redAccent),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: Theme.of(context).colorScheme.error),
             ),
           ],
         ],

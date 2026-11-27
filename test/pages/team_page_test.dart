@@ -9,6 +9,7 @@ import 'package:tournament_organizer/models/app_error.dart';
 import 'package:tournament_organizer/models/team.dart';
 import 'package:tournament_organizer/models/tournament.dart';
 import 'package:tournament_organizer/pages/tabs/team_page.dart';
+import 'package:tournament_organizer/theme/app_theme.dart';
 import 'package:tournament_organizer/utils/schedule_generator.dart';
 import 'package:tournament_organizer/viewmodels/team_view_model.dart';
 
@@ -33,6 +34,9 @@ class _FakeTeamViewModel extends TeamViewModel {
   AppError? get error => null;
 
   @override
+  int playerCount(int teamId) => 11;
+
+  @override
   Future<void> loadTeams(int tournamentId) async {}
 }
 
@@ -40,12 +44,15 @@ Future<void> _pumpTeams(
   WidgetTester tester, {
   required MatchType type,
   required int teamCount,
+  Locale locale = const Locale('en'),
+  ThemeData? theme,
 }) async {
   await tester.pumpWidget(
     ChangeNotifierProvider<TeamViewModel>.value(
       value: _FakeTeamViewModel(teamCount),
       child: MaterialApp(
-        locale: const Locale('en'),
+        theme: theme ?? AppTheme.light(),
+        locale: locale,
         localizationsDelegates: const [
           S.delegate,
           GlobalMaterialLocalizations.delegate,
@@ -98,5 +105,54 @@ void main() {
     await _pumpTeams(tester, type: MatchType.homeAndAway, teamCount: 3);
 
     expect(_hint, findsNothing);
+  });
+
+  testWidgets('header shows the team count and the tournament name', (
+    tester,
+  ) async {
+    await _pumpTeams(tester, type: MatchType.singleRound, teamCount: 6);
+
+    expect(find.text('6 teams'), findsOneWidget);
+    expect(find.text('Cup'), findsOneWidget);
+    expect(find.text('Tap a team to see its players'), findsOneWidget);
+  });
+
+  testWidgets('each team card shows players and visible edit/delete', (
+    tester,
+  ) async {
+    await _pumpTeams(tester, type: MatchType.singleRound, teamCount: 2);
+
+    expect(find.text('11 players'), findsNWidgets(2));
+    expect(find.byIcon(Icons.edit_outlined), findsNWidgets(2));
+
+    final delete = tester.widget<Icon>(find.byIcon(Icons.delete_outline).first);
+    expect(delete.color, AppTheme.light().colorScheme.error);
+  });
+
+  testWidgets('the edit icon opens the edit dialog (no long-press needed)', (
+    tester,
+  ) async {
+    await _pumpTeams(tester, type: MatchType.singleRound, teamCount: 2);
+
+    await tester.tap(find.byIcon(Icons.edit_outlined).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit Team'), findsWidgets);
+  });
+
+  testWidgets('Arabic + dark theme: plural header, no layout errors', (
+    tester,
+  ) async {
+    await _pumpTeams(
+      tester,
+      type: MatchType.knockout,
+      teamCount: 6,
+      locale: const Locale('ar'),
+      theme: AppTheme.dark(),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('6 فرق'), findsOneWidget);
+    expect(find.text('11 لاعباً'), findsNWidgets(6));
   });
 }

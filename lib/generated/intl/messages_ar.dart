@@ -43,14 +43,20 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m10(count) => "عدد اللاعبين: ${count}";
 
-  static String m11(number) =>
+  static String m11(count) =>
+      "${Intl.plural(count, zero: 'لا يوجد لاعبون', one: 'لاعب واحد', two: 'لاعبان', few: '${count} لاعبين', many: '${count} لاعباً', other: '${count} لاعب')}";
+
+  static String m12(number) =>
       "انتهت الجولة ${number}. الفرق الفائزة جاهزة للدور التالي.";
 
-  static String m12(number) => "الجولة ${number}";
+  static String m13(number) => "الجولة ${number}";
 
-  static String m13(count) => "عدد الفرق: ${count}";
+  static String m14(count) => "عدد الفرق: ${count}";
 
-  static String m14(count) =>
+  static String m15(count) =>
+      "${Intl.plural(count, zero: 'لا توجد فرق', one: 'فريق واحد', two: 'فريقان', few: '${count} فرق', many: '${count} فريقاً', other: '${count} فريق')}";
+
+  static String m16(count) =>
       "${Intl.plural(count, zero: 'لا توجد بطولات', one: 'بطولة واحدة', two: 'بطولتان', few: '${count} بطولات', many: '${count} بطولة', other: '${count} بطولة')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -287,6 +293,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "players": MessageLookupByLibrary.simpleMessage("اللاعبون"),
     "playersCount": m10,
+    "playersTotal": m11,
     "pleaseSelectPlayer": MessageLookupByLibrary.simpleMessage(
       "يرجى اختيار لاعب.",
     ),
@@ -323,8 +330,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "reviewFirstRound": MessageLookupByLibrary.simpleMessage(
       "راجع مواجهات الجولة الأولى قبل تأكيد القرعة.",
     ),
-    "roundFinishedReadyForNext": m11,
-    "roundTitle": m12,
+    "roundFinishedReadyForNext": m12,
+    "roundTitle": m13,
     "saveChanges": MessageLookupByLibrary.simpleMessage("حفظ التغييرات"),
     "saveGoal": MessageLookupByLibrary.simpleMessage("حفظ الهدف"),
     "scheduleAlreadyGenerated": MessageLookupByLibrary.simpleMessage(
@@ -352,7 +359,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "يرجى إدخال اسم الفريق.",
     ),
     "teams": MessageLookupByLibrary.simpleMessage("الفرق"),
-    "teamsCount": m13,
+    "teamsCount": m14,
+    "teamsTapHint": MessageLookupByLibrary.simpleMessage(
+      "اضغط على الفريق لعرض لاعبيه",
+    ),
+    "teamsTotal": m15,
     "topScorers": MessageLookupByLibrary.simpleMessage("الهدافون"),
     "tournamentCompleted": MessageLookupByLibrary.simpleMessage(
       "انتهت البطولة!",
@@ -360,7 +371,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tournamentIdMissing": MessageLookupByLibrary.simpleMessage(
       "معرّف البطولة غير موجود.",
     ),
-    "tournamentsCount": m14,
+    "tournamentsCount": m16,
     "unexpectedError": MessageLookupByLibrary.simpleMessage(
       "حدث خطأ غير متوقع.",
     ),

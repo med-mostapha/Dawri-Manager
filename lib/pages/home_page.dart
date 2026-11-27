@@ -245,7 +245,7 @@ class _FormatChip extends StatelessWidget {
 
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: colors.surfaceContainerHighest,
+        // color: Colors.red,
         shape: const StadiumBorder(),
       ),
       child: Padding(

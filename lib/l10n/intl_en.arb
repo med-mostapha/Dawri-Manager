@@ -259,5 +259,22 @@
     }
   },
   "readyForPitch": "Ready for the pitch",
-  "createTournament": "Create tournament"
+  "createTournament": "Create tournament",
+  "teamsTotal": "{count, plural, =1{1 team} other{{count} teams}}",
+  "@teamsTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersTotal": "{count, plural, =1{1 player} other{{count} players}}",
+  "@playersTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamsTapHint": "Tap a team to see its players"
 }

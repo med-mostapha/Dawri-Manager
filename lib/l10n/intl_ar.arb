@@ -259,5 +259,22 @@
     }
   },
   "readyForPitch": "جاهز للملعب",
-  "createTournament": "إنشاء بطولة"
+  "createTournament": "إنشاء بطولة",
+  "teamsTotal": "{count, plural, zero{لا توجد فرق} one{فريق واحد} two{فريقان} few{{count} فرق} many{{count} فريقاً} other{{count} فريق}}",
+  "@teamsTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersTotal": "{count, plural, zero{لا يوجد لاعبون} one{لاعب واحد} two{لاعبان} few{{count} لاعبين} many{{count} لاعباً} other{{count} لاعب}}",
+  "@playersTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamsTapHint": "اضغط على الفريق لعرض لاعبيه"
 }

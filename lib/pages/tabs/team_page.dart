@@ -9,7 +9,11 @@ import 'package:tournament_organizer/pages/tabs/add_team_dialog.dart';
 import 'package:tournament_organizer/utils/schedule_generator.dart';
 import 'package:tournament_organizer/viewmodels/team_view_model.dart';
 import 'package:tournament_organizer/widgets/alert_dialog.dart';
-import 'package:tournament_organizer/widgets/build_placeholder.dart';
+import 'package:tournament_organizer/theme/app_spacing.dart';
+import 'package:tournament_organizer/widgets/empty_state.dart';
+import 'package:tournament_organizer/widgets/entity_card.dart';
+import 'package:tournament_organizer/widgets/error_state.dart';
+import 'package:tournament_organizer/widgets/section_header.dart';
 import 'package:tournament_organizer/pages/tabs/player_page.dart';
 
 class TeamPage extends StatefulWidget {
@@ -89,130 +93,127 @@ class _TeamPageState extends State<TeamPage> {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<TeamViewModel>();
+    final s = S.of(context);
+
     return Scaffold(
       body: switch ((viewModel.isLoading, viewModel.error, viewModel.teams)) {
         (true, _, _) => const Center(child: CircularProgressIndicator()),
-        (_, final AppError error, _) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                error.message(S.of(context)),
-                style: const TextStyle(color: Colors.redAccent),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: () => viewModel.loadTeams(widget.tournament.id!),
-                icon: const Icon(Icons.refresh),
-                label: Text(S.of(context).retry),
-              ),
-            ],
-          ),
+        (_, final AppError error, _) => ErrorState(
+          message: error.message(s),
+          onRetry: () => viewModel.loadTeams(widget.tournament.id!),
         ),
-        (_, _, final teams) when teams.isEmpty => BuildPlaceholder(
+        (_, _, final teams) when teams.isEmpty => EmptyState(
           icon: Icons.groups_outlined,
-          message: S.of(context).noTeamYet,
+          title: s.noTeamYet,
         ),
         (_, _, final teams) => RefreshIndicator(
-          onRefresh: () async {
-            await viewModel.loadTeams(widget.tournament.id!);
-          },
-          child: Column(
-            children: [
-              _buildTeamsCount(teams.length),
-              Expanded(
-                child: ListView.builder(
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    16,
-                    16,
-                    MediaQuery.of(context).padding.bottom + 100,
-                  ),
-                  itemCount: teams.length,
-                  itemBuilder: (context, index) {
-                    return Card(
-                      elevation: 1,
-                      color: Color.fromARGB(255, 247, 239, 247),
-                      margin: const EdgeInsets.only(bottom: 10),
-                      child: ListTile(
-                        leading: const CircleAvatar(
-                          backgroundColor: Color.fromARGB(255, 247, 239, 247),
-                          child: Icon(
-                            Icons.shield_outlined,
-                            color: Color.fromARGB(255, 181, 17, 202),
-                          ),
-                        ),
-                        title: Text(
-                          teams[index].name,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        subtitle: Text(
-                          '${viewModel.playerCount(teams[index].id!)} ${S.of(context).players}',
-                        ),
-                        trailing: IconButton(
-                          onPressed: () => _deleteTeam(teams[index]),
-                          icon: Icon(
-                            Icons.delete_outline,
-                            color: Colors.redAccent,
-                          ),
-                        ),
-                        onLongPress: () =>
-                            _editTeam(teams[index], widget.tournament.id!),
-                        onTap: () async {
-                          await Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  PlayerPage(team: teams[index]),
-                            ),
-                          );
-
-                          if (!mounted) return;
-
-                          await viewModel.loadTeams(widget.tournament.id!);
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
+          onRefresh: () => viewModel.loadTeams(widget.tournament.id!),
+          child: ListView.separated(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.fabClearance,
+            ),
+            itemCount: teams.length + 1,
+            separatorBuilder: (_, index) =>
+                SizedBox(height: index == 0 ? AppSpacing.md : AppSpacing.sm),
+            itemBuilder: (context, index) => index == 0
+                ? _buildTeamsHeader(teams.length)
+                : _buildTeamCard(teams[index - 1], viewModel),
           ),
         ),
       },
-
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _addTeamButton(widget.tournament.id!),
         icon: const Icon(Icons.add),
-        label: Text(S.of(context).addTeam),
+        label: Text(s.addTeam),
       ),
     );
   }
 
-  Widget _buildTeamsCount(int count) {
-    final isKnockout = widget.tournament.matchType == MatchType.knockout;
+  Widget _buildTeamCard(Team team, TeamViewModel viewModel) {
+    final s = S.of(context);
+    final colors = Theme.of(context).colorScheme;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return EntityCard(
+      key: ValueKey('team-${team.id}'),
+      icon: Icons.shield,
+      iconShape: EntityIconShape.circle,
+      title: team.name,
+      subtitle: Row(
         children: [
-          Text(
-            S.of(context).teamsCount(count),
-            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
-          ),
-          // Tell knockout organizers the rule before they try the draw.
-          if (isKnockout) ...[
-            const SizedBox(height: 4),
-            Text(
-              ScheduleGenerator.isValidKnockoutTeamCount(count)
-                  ? S.of(context).knockoutTeamCountReady(count)
-                  : S.of(context).knockoutTeamCountHint(count),
-              key: const ValueKey('knockoutTeamCountHint'),
-              style: Theme.of(context).textTheme.bodySmall,
+          const Icon(Icons.groups_outlined),
+          const SizedBox(width: AppSpacing.xs),
+          Flexible(
+            child: Text(
+              s.playersTotal(viewModel.playerCount(team.id!)),
+              overflow: TextOverflow.ellipsis,
             ),
-          ],
+          ),
         ],
       ),
+      onTap: () async {
+        await Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (context) => PlayerPage(team: team)));
+
+        if (!mounted) return;
+
+        await viewModel.loadTeams(widget.tournament.id!);
+      },
+      onLongPress: () => _editTeam(team, widget.tournament.id!),
+      trailing: [
+        IconButton(
+          tooltip: s.editTeam,
+          onPressed: () => _editTeam(team, widget.tournament.id!),
+          icon: const Icon(Icons.edit_outlined),
+        ),
+        IconButton(
+          tooltip: s.delete,
+          onPressed: () => _deleteTeam(team),
+          icon: Icon(Icons.delete_outline, color: colors.error),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTeamsHeader(int count) {
+    final s = S.of(context);
+    final theme = Theme.of(context);
+    final isKnockout = widget.tournament.matchType == MatchType.knockout;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionHeader(
+          title: s.teamsTotal(count),
+          subtitle: widget.tournament.name,
+          trailing: Flexible(
+            child: Text(
+              s.teamsTapHint,
+              textAlign: TextAlign.end,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+        // Tell knockout organizers the rule before they try the draw.
+        if (isKnockout) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            ScheduleGenerator.isValidKnockoutTeamCount(count)
+                ? s.knockoutTeamCountReady(count)
+                : s.knockoutTeamCountHint(count),
+            key: const ValueKey('knockoutTeamCountHint'),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ],
     );
   }
 

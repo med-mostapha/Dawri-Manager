@@ -1506,6 +1506,40 @@ class S {
       args: [],
     );
   }
+
+  /// `{count, plural, =1{1 team} other{{count} teams}}`
+  String teamsTotal(int count) {
+    return Intl.plural(
+      count,
+      one: '1 team',
+      other: '$count teams',
+      name: 'teamsTotal',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 player} other{{count} players}}`
+  String playersTotal(int count) {
+    return Intl.plural(
+      count,
+      one: '1 player',
+      other: '$count players',
+      name: 'playersTotal',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Tap a team to see its players`
+  String get teamsTapHint {
+    return Intl.message(
+      'Tap a team to see its players',
+      name: 'teamsTapHint',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tournament_organizer/theme/app_spacing.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
@@ -117,7 +118,6 @@ class _AddTournamentDialogState extends State<AddTeamDialog> {
             autofocus: true,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              border: const OutlineInputBorder(),
               hintText: S.of(context).teamName,
               errorText: _nameError,
             ),
@@ -137,13 +137,11 @@ class _AddTournamentDialogState extends State<AddTeamDialog> {
             onSubmitted: (_) => _saveTeam(),
           ),
           if (_saveError != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             Text(
               _saveError!,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.error,
-                fontSize: 13,
-              ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: Theme.of(context).colorScheme.error),
             ),
           ],
         ],

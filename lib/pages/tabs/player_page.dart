@@ -7,7 +7,10 @@ import 'package:tournament_organizer/models/player.dart';
 import 'package:tournament_organizer/models/team.dart';
 import 'package:tournament_organizer/viewmodels/player_view_model.dart';
 import 'package:tournament_organizer/widgets/alert_dialog.dart';
-import 'package:tournament_organizer/widgets/build_placeholder.dart';
+import 'package:tournament_organizer/theme/app_spacing.dart';
+import 'package:tournament_organizer/widgets/empty_state.dart';
+import 'package:tournament_organizer/widgets/error_state.dart';
+import 'package:tournament_organizer/widgets/section_header.dart';
 import 'package:tournament_organizer/pages/tabs/add_player_dialog.dart';
 
 class PlayerPage extends StatefulWidget {
@@ -67,88 +70,61 @@ class _PlayerPageState extends State<PlayerPage> {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<PlayerViewModel>();
+    final s = S.of(context);
+    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('${widget.team.name} ${S.of(context).players}'),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(s.players),
+            Text(
+              widget.team.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
       ),
       body: switch ((viewModel.isLoading, viewModel.error, viewModel.players)) {
         (true, _, _) => const Center(child: CircularProgressIndicator()),
-        (_, final AppError error, _) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                error.message(S.of(context)),
-                style: const TextStyle(color: Colors.redAccent),
-              ),
-              const SizedBox(height: 12),
-              ElevatedButton.icon(
-                onPressed: () => viewModel.loadPlayers(widget.team.id!),
-                icon: const Icon(Icons.refresh),
-                label: Text(S.of(context).refresh),
-              ),
-            ],
-          ),
+        (_, final AppError error, _) => ErrorState(
+          message: error.message(s),
+          onRetry: () => viewModel.loadPlayers(widget.team.id!),
         ),
-        (_, _, final players) when players.isEmpty => BuildPlaceholder(
+        (_, _, final players) when players.isEmpty => EmptyState(
           icon: Icons.person_outline,
-          message: S.of(context).noPlayersYet,
+          title: s.noPlayersYet,
         ),
-
         (_, _, final players) => RefreshIndicator(
           onRefresh: () => viewModel.loadPlayers(widget.team.id!),
-          child: Column(
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.fabClearance,
+            ),
             children: [
-              _buildPlayersCount(players.length),
-              Expanded(
-                child: ListView.separated(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-                  itemCount: players.length,
-                  separatorBuilder: (_, _) =>
-                      const Divider(height: 1, indent: 48),
-                  itemBuilder: (context, index) {
-                    final player = players[index];
-
-                    return ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 4,
-                      ),
-                      leading: const CircleAvatar(
-                        radius: 20,
-                        child: Icon(Icons.person_outline),
-                      ),
-                      title: Text(
-                        player.name,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      subtitle: player.age == null
-                          ? null
-                          : Text(
-                              '${S.of(context).playerAgeText}: ${player.age}',
-                            ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            tooltip: S.of(context).editPlayer,
-                            onPressed: () => _editPlayer(player),
-                            icon: const Icon(Icons.edit_outlined),
-                          ),
-                          IconButton(
-                            tooltip: S.of(context).deletePlayer,
-                            onPressed: () => _deletePlayer(player),
-                            icon: const Icon(
-                              Icons.delete_outline,
-                              color: Colors.redAccent,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+              SectionHeader(
+                title: s.playersTotal(players.length),
+                subtitle: widget.team.name,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Card(
+                child: Column(
+                  children: [
+                    for (final (index, player) in players.indexed) ...[
+                      if (index > 0) const Divider(indent: 72),
+                      _buildPlayerTile(player),
+                    ],
+                  ],
                 ),
               ),
             ],
@@ -163,7 +139,49 @@ class _PlayerPageState extends State<PlayerPage> {
           );
         },
         icon: const Icon(Icons.add),
-        label: Text(S.of(context).addPlayer),
+        label: Text(s.addPlayer),
+      ),
+    );
+  }
+
+  Widget _buildPlayerTile(Player player) {
+    final s = S.of(context);
+    final colors = Theme.of(context).colorScheme;
+
+    return ListTile(
+      key: ValueKey('player-${player.id}'),
+      contentPadding: const EdgeInsetsDirectional.only(
+        start: AppSpacing.md,
+        end: AppSpacing.xs,
+      ),
+      leading: CircleAvatar(
+        backgroundColor: colors.secondaryContainer,
+        foregroundColor: colors.onSecondaryContainer,
+        child: const Icon(Icons.person_outline),
+      ),
+      title: Text(
+        player.name,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.titleSmall,
+      ),
+      subtitle: player.age == null
+          ? null
+          : Text('${s.playerAgeText}: ${player.age}'),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            tooltip: s.editPlayer,
+            onPressed: () => _editPlayer(player),
+            icon: const Icon(Icons.edit_outlined),
+          ),
+          IconButton(
+            tooltip: s.deletePlayer,
+            onPressed: () => _deletePlayer(player),
+            icon: Icon(Icons.delete_outline, color: colors.error),
+          ),
+        ],
       ),
     );
   }
@@ -172,20 +190,6 @@ class _PlayerPageState extends State<PlayerPage> {
     showDialog<void>(
       context: context,
       builder: (_) => AddPlayerDialog(teamId: widget.team.id!, player: player),
-    );
-  }
-
-  Widget _buildPlayersCount(int count) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          Text(
-            S.of(context).playersCount(count),
-            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
-          ),
-        ],
-      ),
     );
   }
 }

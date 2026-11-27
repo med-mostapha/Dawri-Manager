@@ -81,6 +81,16 @@ void main() {
     );
   });
 
+  test('cards: soft shadow in light, flat in dark, no colour tint', () {
+    final light = AppTheme.light().cardTheme;
+    final dark = AppTheme.dark().cardTheme;
+
+    expect(light.elevation, greaterThan(0));
+    expect(light.shadowColor!.a, lessThan(1)); // soft, not a hard black
+    expect(dark.elevation, 0);
+    expect(light.surfaceTintColor, Colors.transparent);
+  });
+
   test('tabular helper turns on same-width digits', () {
     expect(
       AppTypography.textTheme.headlineMedium.tabular.fontFeatures,

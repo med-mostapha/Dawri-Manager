@@ -34,9 +34,14 @@ abstract final class AppTheme {
         titleTextStyle: textTheme.headlineSmall,
       ),
 
+      // Light: a soft shadow lifts cards off the pale background.
+      // Dark: shadows barely show; the tonal surface already separates them.
       cardTheme: CardThemeData(
         color: colors.surfaceContainerLow,
-        elevation: 0,
+        elevation: colors.brightness == Brightness.light ? 1.5 : 0,
+        shadowColor: colors.shadow.withValues(alpha: 0.35),
+        // No M3 elevation tint: the card keeps the exact DESIGN.md colour.
+        surfaceTintColor: Colors.transparent,
         shape: cardShape,
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,

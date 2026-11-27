@@ -1464,6 +1464,48 @@ class S {
       args: [count],
     );
   }
+
+  /// `Your tournaments`
+  String get yourTournaments {
+    return Intl.message(
+      'Your tournaments',
+      name: 'yourTournaments',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count, plural, =1{1 tournament} other{{count} tournaments}}`
+  String tournamentsCount(int count) {
+    return Intl.plural(
+      count,
+      one: '1 tournament',
+      other: '$count tournaments',
+      name: 'tournamentsCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Ready for the pitch`
+  String get readyForPitch {
+    return Intl.message(
+      'Ready for the pitch',
+      name: 'readyForPitch',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Create tournament`
+  String get createTournament {
+    return Intl.message(
+      'Create tournament',
+      name: 'createTournament',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

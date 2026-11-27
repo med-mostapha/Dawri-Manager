@@ -248,5 +248,16 @@
         "type": "int"
       }
     }
-  }
+  },
+  "yourTournaments": "Your tournaments",
+  "tournamentsCount": "{count, plural, =1{1 tournament} other{{count} tournaments}}",
+  "@tournamentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readyForPitch": "Ready for the pitch",
+  "createTournament": "Create tournament"
 }

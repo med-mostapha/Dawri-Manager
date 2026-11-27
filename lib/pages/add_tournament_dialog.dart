@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tournament_organizer/theme/app_spacing.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:tournament_organizer/models/tournament.dart';
@@ -140,7 +141,6 @@ class _AddTournamentDialogState extends State<AddTournamentDialog> {
                   autofocus: true,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: InputDecoration(
-                    border: const OutlineInputBorder(),
                     hintText: S.of(context).championshipName,
                     errorText: _nameError,
                   ),
@@ -153,12 +153,12 @@ class _AddTournamentDialogState extends State<AddTournamentDialog> {
                   },
                   onSubmitted: (_) => _saveTournament(),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.md),
                 Text(
                   S.of(context).matchFormat,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.titleSmall,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 RadioGroup<MatchType>(
                   groupValue: _matchType,
                   onChanged: (value) {

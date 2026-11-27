@@ -50,6 +50,9 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m13(count) => "عدد الفرق: ${count}";
 
+  static String m14(count) =>
+      "${Intl.plural(count, zero: 'لا توجد بطولات', one: 'بطولة واحدة', two: 'بطولتان', few: '${count} بطولات', many: '${count} بطولة', other: '${count} بطولة')}";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "addChampionship": MessageLookupByLibrary.simpleMessage("إضافة بطولة"),
@@ -108,6 +111,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "createNextRound": MessageLookupByLibrary.simpleMessage(
       "إنشاء الدور التالي",
     ),
+    "createTournament": MessageLookupByLibrary.simpleMessage("إنشاء بطولة"),
     "decreaseBy": m1,
     "delete": MessageLookupByLibrary.simpleMessage("حذف"),
     "deleteChampionship": MessageLookupByLibrary.simpleMessage("حذف البطولة"),
@@ -293,6 +297,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "يرجى المحاولة مرة أخرى.",
     ),
     "points": MessageLookupByLibrary.simpleMessage("النقاط"),
+    "readyForPitch": MessageLookupByLibrary.simpleMessage("جاهز للملعب"),
     "refresh": MessageLookupByLibrary.simpleMessage("تحديث"),
     "refreshTournaments": MessageLookupByLibrary.simpleMessage(
       "تحديث البطولات",
@@ -355,6 +360,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tournamentIdMissing": MessageLookupByLibrary.simpleMessage(
       "معرّف البطولة غير موجود.",
     ),
+    "tournamentsCount": m14,
     "unexpectedError": MessageLookupByLibrary.simpleMessage(
       "حدث خطأ غير متوقع.",
     ),
@@ -370,5 +376,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "vs": MessageLookupByLibrary.simpleMessage("ضد"),
     "won": MessageLookupByLibrary.simpleMessage("فاز"),
+    "yourTournaments": MessageLookupByLibrary.simpleMessage("بطولاتك"),
   };
 }

@@ -9,7 +9,11 @@ import 'package:tournament_organizer/pages/tournament_details_page.dart';
 
 import 'package:tournament_organizer/viewmodels/tournament_view_model.dart';
 import 'package:tournament_organizer/widgets/alert_dialog.dart';
-import 'package:tournament_organizer/widgets/build_placeholder.dart';
+import 'package:tournament_organizer/theme/app_spacing.dart';
+import 'package:tournament_organizer/utils/date_utils.dart';
+import 'package:tournament_organizer/widgets/empty_state.dart';
+import 'package:tournament_organizer/widgets/entity_card.dart';
+import 'package:tournament_organizer/widgets/error_state.dart';
 
 class HomePage extends StatefulWidget {
   final ValueChanged<Locale> onLanguageChanged;
@@ -49,14 +53,15 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<TournamentViewModel>();
+    final s = S.of(context);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title),
         actions: [
           PopupMenuButton<String>(
-            tooltip: S.of(context).changeLanguage,
-            icon: const Icon(Icons.language),
+            tooltip: s.changeLanguage,
+            icon: const Icon(Icons.translate),
             onSelected: (language) {
               widget.onLanguageChanged(Locale(language));
             },
@@ -67,182 +72,94 @@ class _HomePageState extends State<HomePage> {
           ),
           IconButton(
             onPressed: () => viewModel.loadTournaments(),
-            tooltip: S.of(context).refreshTournaments,
+            tooltip: s.refreshTournaments,
             icon: const Icon(Icons.refresh),
           ),
         ],
       ),
-      floatingActionButton: _addTournamentButton(),
-      body: Padding(
-        padding: EdgeInsets.all(8.0),
-        child: switch ((
-          viewModel.isLoading,
-          viewModel.error,
-          viewModel.tournaments,
-        )) {
-          (true, _, _) => const Center(child: CircularProgressIndicator()),
-          (_, final AppError e, _) => ListView(
-            children: [
-              const SizedBox(height: 100),
-              Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.error_outline,
-                      color: Colors.redAccent,
-                      size: 40,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      e.message(S.of(context)),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.redAccent),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      onPressed: () => viewModel.loadTournaments(),
-                      icon: const Icon(Icons.refresh),
-                      label: Text(S.of(context).reloadTournaments),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          (_, _, final tournament) when tournament.isEmpty => Center(
-            child: BuildPlaceholder(
-              icon: Icons.emoji_events,
-              message: S.of(context).noTournamentYet,
-            ),
-          ),
-          (_, _, final tournament) => ListView.builder(
-            itemCount: tournament.length,
-            itemBuilder: (context, index) {
-              return _tournamentCard(tournament[index]);
-            },
-          ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          showDialog<void>(
+            context: context,
+            builder: (_) => const AddTournamentDialog(null),
+          );
         },
+        icon: const Icon(Icons.add),
+        label: Text(s.createTournament),
       ),
+      body: switch ((
+        viewModel.isLoading,
+        viewModel.error,
+        viewModel.tournaments,
+      )) {
+        (true, _, _) => const Center(child: CircularProgressIndicator()),
+        (_, final AppError e, _) => ErrorState(
+          message: e.message(s),
+          retryLabel: s.reloadTournaments,
+          onRetry: () => viewModel.loadTournaments(),
+        ),
+        (_, _, final tournaments) when tournaments.isEmpty => EmptyState(
+          icon: Icons.emoji_events_outlined,
+          title: s.noTournamentYet,
+        ),
+        (_, _, final tournaments) => ListView.separated(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.md,
+            AppSpacing.fabClearance,
+          ),
+          itemCount: tournaments.length + 1,
+          separatorBuilder: (_, index) =>
+              SizedBox(height: index == 0 ? AppSpacing.md : AppSpacing.sm),
+          itemBuilder: (context, index) => index == 0
+              ? _TournamentsSummary(count: tournaments.length)
+              : _tournamentCard(tournaments[index - 1]),
+        ),
+      },
     );
   }
 
   Widget _tournamentCard(Tournament tournament) {
-    return Card(
-      elevation: 1,
-      margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: Colors.grey.shade200),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) =>
-                  TournamentDetailsPage(tournament: tournament),
-            ),
-          );
-        },
-        onLongPress: () => _editTournament(tournament),
-        leading: Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
-          child: const Icon(
-            Icons.emoji_events_rounded,
-            color: Colors.amber,
-            size: 28,
-          ),
-        ),
-        title: Text(
-          tournament.name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w600,
-            color: Colors.black87,
-          ),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.calendar_today_outlined,
-                    size: 14,
-                    color: Colors.grey.shade600,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      tournament.createdAt,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey.shade600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Icon(
-                    switch (tournament.matchType) {
-                      MatchType.singleRound => Icons.looks_one_outlined,
-                      MatchType.homeAndAway => Icons.sync_rounded,
-                      MatchType.knockout => Icons.account_tree_outlined,
-                    },
-                    size: 16,
-                    color: Colors.blueGrey.shade700,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    switch (tournament.matchType) {
-                      MatchType.singleRound => S.of(context).singleRound,
-                      MatchType.homeAndAway => S.of(context).homeAndAway,
-                      MatchType.knockout => S.of(context).knockout,
-                    },
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.blueGrey.shade700,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        trailing: IconButton(
-          tooltip: S.of(context).deleteChampionship,
-          onPressed: () => _deleteTournament(tournament),
-          icon: const Icon(
-            Icons.delete_outline_rounded,
-            color: Colors.redAccent,
-          ),
-        ),
-      ),
-    );
-  }
+    final s = S.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final locale = Localizations.localeOf(context).toString();
 
-  Widget _addTournamentButton() {
-    return FloatingActionButton(
-      onPressed: () {
-        showDialog<void>(
-          context: context,
-          builder: (_) => const AddTournamentDialog(null),
+    return EntityCard(
+      key: ValueKey('tournament-${tournament.id}'),
+      icon: Icons.emoji_events,
+      title: tournament.name,
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => TournamentDetailsPage(tournament: tournament),
+          ),
         );
       },
-      child: const Icon(Icons.add),
+      onLongPress: () => _editTournament(tournament),
+      subtitle: Wrap(
+        spacing: AppSpacing.sm,
+        runSpacing: AppSpacing.xs,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.calendar_today_outlined, size: 14),
+              const SizedBox(width: AppSpacing.xs),
+              Text(formatStoredDate(tournament.createdAt, locale)),
+            ],
+          ),
+          _FormatChip(type: tournament.matchType),
+        ],
+      ),
+      trailing: [
+        IconButton(
+          tooltip: s.deleteChampionship,
+          onPressed: () => _deleteTournament(tournament),
+          icon: Icon(Icons.delete_outline_rounded, color: colors.error),
+        ),
+      ],
     );
   }
 
@@ -250,6 +167,110 @@ class _HomePageState extends State<HomePage> {
     showDialog<void>(
       context: context,
       builder: (_) => AddTournamentDialog(tournament),
+    );
+  }
+}
+
+/// "Your tournaments · N tournaments", at the top of the list.
+class _TournamentsSummary extends StatelessWidget {
+  const _TournamentsSummary({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Card(
+      key: const ValueKey('tournamentsSummary'),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          children: [
+            Icon(Icons.stadium_outlined, color: colors.primary, size: 28),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    s.yourTournaments,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                  Text(
+                    s.tournamentsCount(count),
+                    style: theme.textTheme.titleLarge,
+                  ),
+                ],
+              ),
+            ),
+            Flexible(
+              child: Text(
+                s.readyForPitch,
+                textAlign: TextAlign.end,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colors.primary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Small pill with the tournament format's icon and name.
+class _FormatChip extends StatelessWidget {
+  const _FormatChip({required this.type});
+
+  final MatchType type;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    final (icon, label) = switch (type) {
+      MatchType.singleRound => (Icons.looks_one_outlined, s.singleRound),
+      MatchType.homeAndAway => (Icons.sync_rounded, s.homeAndAway),
+      MatchType.knockout => (Icons.account_tree_outlined, s.knockout),
+    };
+
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: colors.surfaceContainerHighest,
+        shape: const StadiumBorder(),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: 2,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: colors.onSurfaceVariant),
+            const SizedBox(width: AppSpacing.xs),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

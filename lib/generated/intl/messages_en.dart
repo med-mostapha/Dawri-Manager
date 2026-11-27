@@ -50,6 +50,9 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m13(count) => "Teams (${count})";
 
+  static String m14(count) =>
+      "${Intl.plural(count, one: '1 tournament', other: '${count} tournaments')}";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "addChampionship": MessageLookupByLibrary.simpleMessage("Add Championship"),
@@ -109,6 +112,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "create": MessageLookupByLibrary.simpleMessage("Create"),
     "createNextRound": MessageLookupByLibrary.simpleMessage(
       "Create next round",
+    ),
+    "createTournament": MessageLookupByLibrary.simpleMessage(
+      "Create tournament",
     ),
     "decreaseBy": m1,
     "delete": MessageLookupByLibrary.simpleMessage("Delete"),
@@ -287,6 +293,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "pleaseTryAgain": MessageLookupByLibrary.simpleMessage("Please try again."),
     "points": MessageLookupByLibrary.simpleMessage("Points"),
+    "readyForPitch": MessageLookupByLibrary.simpleMessage(
+      "Ready for the pitch",
+    ),
     "refresh": MessageLookupByLibrary.simpleMessage("Refresh"),
     "refreshTournaments": MessageLookupByLibrary.simpleMessage(
       "Refresh tournaments",
@@ -347,6 +356,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tournamentIdMissing": MessageLookupByLibrary.simpleMessage(
       "Tournament ID is missing.",
     ),
+    "tournamentsCount": m14,
     "unexpectedError": MessageLookupByLibrary.simpleMessage(
       "An unexpected error occurred.",
     ),
@@ -362,5 +372,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "vs": MessageLookupByLibrary.simpleMessage("VS"),
     "won": MessageLookupByLibrary.simpleMessage("Won"),
+    "yourTournaments": MessageLookupByLibrary.simpleMessage("Your tournaments"),
   };
 }

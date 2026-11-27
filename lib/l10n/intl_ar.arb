@@ -248,5 +248,16 @@
         "type": "int"
       }
     }
-  }
+  },
+  "yourTournaments": "بطولاتك",
+  "tournamentsCount": "{count, plural, zero{لا توجد بطولات} one{بطولة واحدة} two{بطولتان} few{{count} بطولات} many{{count} بطولة} other{{count} بطولة}}",
+  "@tournamentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readyForPitch": "جاهز للملعب",
+  "createTournament": "إنشاء بطولة"
 }

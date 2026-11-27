@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:tournament_organizer/widgets/empty_state.dart';
+
+/// Kept for the pages that still use it; new code uses [EmptyState].
 class BuildPlaceholder extends StatelessWidget {
   final IconData icon;
   final String message;
@@ -12,19 +15,6 @@ class BuildPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 48, color: Colors.grey),
-          const SizedBox(height: 12),
-          Text(
-            message,
-            style: const TextStyle(fontSize: 16, color: Colors.grey),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    );
+    return EmptyState(icon: icon, title: message);
   }
 }

@@ -18,10 +18,10 @@ Future<void> showDeleteDialog({
             child: Text(S.of(context).cancel),
             onPressed: () => Navigator.of(context).pop(),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             child: Text(S.of(context).delete),
             onPressed: () async {

@@ -882,16 +882,6 @@ class S {
     );
   }
 
-  /// `Refresh tournaments`
-  String get refreshTournaments {
-    return Intl.message(
-      'Refresh tournaments',
-      name: 'refreshTournaments',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Reload tournaments`
   String get reloadTournaments {
     return Intl.message(

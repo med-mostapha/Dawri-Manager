@@ -77,11 +77,6 @@ class _HomePageState extends State<HomePage> {
         actions: [
           LanguageMenuButton(onLanguageChanged: widget.onLanguageChanged),
           _themeButton(),
-          IconButton(
-            onPressed: () => viewModel.loadTournaments(),
-            tooltip: s.refreshTournaments,
-            icon: const Icon(Icons.refresh),
-          ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -126,29 +121,46 @@ class _HomePageState extends State<HomePage> {
       viewModel.error,
       viewModel.tournaments,
     )) {
-      (true, _, _) => const Center(child: CircularProgressIndicator()),
+      // Full-screen spinner on the first load only: on a pull to refresh
+      // the list stays and the pull spinner shows.
+      (true, _, final tournaments) when tournaments.isEmpty => const Center(
+        child: CircularProgressIndicator(),
+      ),
       (_, final AppError e, _) => ErrorState(
         message: e.message(s),
         retryLabel: s.reloadTournaments,
         onRetry: () => viewModel.loadTournaments(),
       ),
-      (_, _, final tournaments) when tournaments.isEmpty => EmptyState(
-        icon: Icons.emoji_events_outlined,
-        title: s.noTournamentYet,
-      ),
-      (_, _, final tournaments) => ListView.separated(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          AppSpacing.sm,
-          AppSpacing.md,
-          AppSpacing.fabClearance,
+      (_, _, final tournaments) when tournaments.isEmpty => RefreshIndicator(
+        onRefresh: viewModel.loadTournaments,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            const SizedBox(height: AppSpacing.xl * 2),
+            EmptyState(
+              icon: Icons.emoji_events_outlined,
+              title: s.noTournamentYet,
+            ),
+          ],
         ),
-        itemCount: tournaments.length + 1,
-        separatorBuilder: (_, index) =>
-            SizedBox(height: index == 0 ? AppSpacing.md : AppSpacing.sm),
-        itemBuilder: (context, index) => index == 0
-            ? _TournamentsSummary(count: tournaments.length)
-            : _tournamentCard(tournaments[index - 1]),
+      ),
+      (_, _, final tournaments) => RefreshIndicator(
+        onRefresh: viewModel.loadTournaments,
+        child: ListView.separated(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.md,
+            AppSpacing.fabClearance,
+          ),
+          itemCount: tournaments.length + 1,
+          separatorBuilder: (_, index) =>
+              SizedBox(height: index == 0 ? AppSpacing.md : AppSpacing.sm),
+          itemBuilder: (context, index) => index == 0
+              ? _TournamentsSummary(count: tournaments.length)
+              : _tournamentCard(tournaments[index - 1]),
+        ),
       ),
     };
   }

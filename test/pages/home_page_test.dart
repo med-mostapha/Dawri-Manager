@@ -19,23 +19,30 @@ import 'package:tournament_organizer/widgets/error_state.dart';
 
 /// Serves fixed data so the page needs no database.
 class _FakeTournamentViewModel extends TournamentViewModel {
-  _FakeTournamentViewModel({this.fixed = const [], this.fixedError})
-    : super(DatabaseHelper.forTesting('unused.db'));
+  _FakeTournamentViewModel({
+    this.fixed = const [],
+    this.fixedError,
+    this.loading = false,
+  }) : super(DatabaseHelper.forTesting('unused.db'));
 
   final List<Tournament> fixed;
   final AppError? fixedError;
+  final bool loading;
+
+  /// How many times the page asked for a (re)load.
+  int loadCalls = 0;
 
   @override
   List<Tournament> get tournaments => fixed;
 
   @override
-  bool get isLoading => false;
+  bool get isLoading => loading;
 
   @override
   AppError? get error => fixedError;
 
   @override
-  Future<void> loadTournaments() async {}
+  Future<void> loadTournaments() async => loadCalls++;
 }
 
 final _tournaments = [
@@ -67,6 +74,7 @@ Future<void> _pumpHome(
   ValueChanged<ThemeMode>? onThemeModeChanged,
   String? userName,
   ValueChanged<String>? onUserNameChanged,
+  bool settle = true,
 }) async {
   await tester.pumpWidget(
     ChangeNotifierProvider<TournamentViewModel>.value(
@@ -91,10 +99,60 @@ Future<void> _pumpHome(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  settle ? await tester.pumpAndSettle() : await tester.pump();
 }
 
 void main() {
+  group('pull to refresh', () {
+    testWidgets('no reload button in the app bar', (tester) async {
+      await _pumpHome(tester, _FakeTournamentViewModel(fixed: _tournaments));
+
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byIcon(Icons.refresh),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('pulling the list down reloads the tournaments', (
+      tester,
+    ) async {
+      final viewModel = _FakeTournamentViewModel(fixed: _tournaments);
+      await _pumpHome(tester, viewModel);
+      final before = viewModel.loadCalls;
+
+      await tester.fling(find.byType(ListView), const Offset(0, 300), 1000);
+      await tester.pumpAndSettle();
+
+      expect(viewModel.loadCalls, before + 1);
+    });
+
+    testWidgets('pulling the empty state down reloads too', (tester) async {
+      final viewModel = _FakeTournamentViewModel();
+      await _pumpHome(tester, viewModel);
+      final before = viewModel.loadCalls;
+
+      await tester.fling(find.byType(ListView), const Offset(0, 300), 1000);
+      await tester.pumpAndSettle();
+
+      expect(viewModel.loadCalls, before + 1);
+    });
+
+    testWidgets('the cards stay on screen while refreshing', (tester) async {
+      final viewModel = _FakeTournamentViewModel(
+        fixed: _tournaments,
+        loading: true,
+      );
+      // A spinner never settles, so pump once.
+      await _pumpHome(tester, viewModel, settle: false);
+
+      expect(find.byType(EntityCard), findsNWidgets(3));
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+  });
+
   testWidgets('no greeting without a name', (tester) async {
     await _pumpHome(tester, _FakeTournamentViewModel(fixed: _tournaments));
 

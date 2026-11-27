@@ -344,9 +344,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "points": MessageLookupByLibrary.simpleMessage("النقاط"),
     "readyForPitch": MessageLookupByLibrary.simpleMessage("جاهز للملعب"),
     "refresh": MessageLookupByLibrary.simpleMessage("تحديث"),
-    "refreshTournaments": MessageLookupByLibrary.simpleMessage(
-      "تحديث البطولات",
-    ),
     "reloadTournaments": MessageLookupByLibrary.simpleMessage(
       "إعادة تحميل البطولات",
     ),

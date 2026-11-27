@@ -344,9 +344,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Ready for the pitch",
     ),
     "refresh": MessageLookupByLibrary.simpleMessage("Refresh"),
-    "refreshTournaments": MessageLookupByLibrary.simpleMessage(
-      "Refresh tournaments",
-    ),
     "reloadTournaments": MessageLookupByLibrary.simpleMessage(
       "Reload tournaments",
     ),

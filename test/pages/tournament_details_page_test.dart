@@ -10,6 +10,7 @@ import 'package:tournament_organizer/database/database_helper.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
 import 'package:tournament_organizer/models/tournament.dart';
 import 'package:tournament_organizer/pages/tournament_details_page.dart';
+import 'package:tournament_organizer/theme/app_theme.dart';
 import 'package:tournament_organizer/utils/tournament_exporter.dart';
 import 'package:tournament_organizer/viewmodels/team_view_model.dart';
 
@@ -64,6 +65,47 @@ Future<void> _pumpPage(
   );
   await tester.pumpAndSettle();
 }
+
+/// Stand-in section pages: just a label, so no database or view model is
+/// needed to test the navigation itself.
+Widget _stubSection(TournamentSection section, Tournament tournament) {
+  return Center(child: Text('section:${section.name}'));
+}
+
+Future<void> _pumpWithStubs(
+  WidgetTester tester, {
+  MatchType type = MatchType.singleRound,
+  Locale locale = const Locale('en'),
+  ThemeData? theme,
+}) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: theme,
+      locale: locale,
+      localizationsDelegates: const [
+        S.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: S.delegate.supportedLocales,
+      home: TournamentDetailsPage(
+        tournament: Tournament(
+          id: 1,
+          name: 'Cup',
+          createdAt: 'now',
+          matchType: type,
+        ),
+        sectionBuilder: _stubSection,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// The text of the app bar title (section name).
+Finder _appBarText(String text) =>
+    find.descendant(of: find.byType(AppBar), matching: find.text(text));
 
 Future<void> _tapExport(WidgetTester tester) async {
   await tester.tap(find.byType(PopupMenuButton<String>));
@@ -128,5 +170,73 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(PopupMenuButton<String>), findsOneWidget);
+  });
+
+  group('bottom navigation', () {
+    testWidgets('opens on Teams with the tournament name under the title', (
+      tester,
+    ) async {
+      await _pumpWithStubs(tester);
+
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(TabBar), findsNothing);
+      expect(find.text('section:teams'), findsOneWidget);
+      expect(_appBarText('Teams'), findsOneWidget);
+      expect(_appBarText('Cup'), findsOneWidget);
+    });
+
+    testWidgets('each destination shows its section and title', (tester) async {
+      await _pumpWithStubs(tester);
+
+      final expected = {
+        'Matches': 'section:matches',
+        'Standings': 'section:table',
+        'Top Scorers': 'section:scorers',
+        'Teams': 'section:teams',
+      };
+
+      for (final MapEntry(key: label, value: body) in expected.entries) {
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.text(label),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(body), findsOneWidget, reason: label);
+        expect(_appBarText(label), findsOneWidget, reason: label);
+        // Only the selected section is built.
+        expect(find.textContaining('section:'), findsOneWidget);
+      }
+    });
+
+    testWidgets('knockout tournaments show Bracket instead of Standings', (
+      tester,
+    ) async {
+      await _pumpWithStubs(tester, type: MatchType.knockout);
+
+      expect(find.text('Standings'), findsNothing);
+      await tester.tap(find.text('Bracket'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('section:table'), findsOneWidget);
+      expect(_appBarText('Bracket'), findsOneWidget);
+    });
+
+    testWidgets('works in Arabic (RTL) with the dark theme', (tester) async {
+      await _pumpWithStubs(
+        tester,
+        locale: const Locale('ar'),
+        theme: AppTheme.dark(),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(
+        Directionality.of(tester.element(find.byType(NavigationBar))),
+        TextDirection.rtl,
+      );
+      expect(find.text('الفرق'), findsWidgets);
+    });
   });
 }

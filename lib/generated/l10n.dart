@@ -1622,6 +1622,156 @@ class S {
       args: [],
     );
   }
+
+  /// `Welcome to Dawri Manager`
+  String get onboardingWelcomeTitle {
+    return Intl.message(
+      'Welcome to Dawri Manager',
+      name: 'onboardingWelcomeTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Organize your football tournaments in a few taps. Everything stays on your phone and works without internet.`
+  String get onboardingWelcomeBody {
+    return Intl.message(
+      'Organize your football tournaments in a few taps. Everything stays on your phone and works without internet.',
+      name: 'onboardingWelcomeBody',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Leagues and cups`
+  String get onboardingFormatsTitle {
+    return Intl.message(
+      'Leagues and cups',
+      name: 'onboardingFormatsTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Run a league (single round or home and away) or a knockout cup. Add your teams and the match schedule is created for you.`
+  String get onboardingFormatsBody {
+    return Intl.message(
+      'Run a league (single round or home and away) or a knockout cup. Add your teams and the match schedule is created for you.',
+      name: 'onboardingFormatsBody',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Results and stats`
+  String get onboardingStatsTitle {
+    return Intl.message(
+      'Results and stats',
+      name: 'onboardingStatsTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Record scores and goal scorers. The standings table, the bracket and the top scorers update by themselves.`
+  String get onboardingStatsBody {
+    return Intl.message(
+      'Record scores and goal scorers. The standings table, the bracket and the top scorers update by themselves.',
+      name: 'onboardingStatsBody',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `What's your name?`
+  String get onboardingNameTitle {
+    return Intl.message(
+      'What\'s your name?',
+      name: 'onboardingNameTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `We'll use it to greet you. You can change it later from the Home screen.`
+  String get onboardingNameBody {
+    return Intl.message(
+      'We\'ll use it to greet you. You can change it later from the Home screen.',
+      name: 'onboardingNameBody',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your name`
+  String get yourName {
+    return Intl.message('Your name', name: 'yourName', desc: '', args: []);
+  }
+
+  /// `Please enter your name.`
+  String get userNameRequired {
+    return Intl.message(
+      'Please enter your name.',
+      name: 'userNameRequired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Skip`
+  String get onboardingSkip {
+    return Intl.message('Skip', name: 'onboardingSkip', desc: '', args: []);
+  }
+
+  /// `Next`
+  String get onboardingNext {
+    return Intl.message('Next', name: 'onboardingNext', desc: '', args: []);
+  }
+
+  /// `Back`
+  String get onboardingBack {
+    return Intl.message('Back', name: 'onboardingBack', desc: '', args: []);
+  }
+
+  /// `Get started`
+  String get onboardingStart {
+    return Intl.message(
+      'Get started',
+      name: 'onboardingStart',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Page {page} of {total}`
+  String onboardingPageLabel(int page, int total) {
+    return Intl.message(
+      'Page $page of $total',
+      name: 'onboardingPageLabel',
+      desc: '',
+      args: [page, total],
+    );
+  }
+
+  /// `Hello, {name}`
+  String greetingUser(String name) {
+    return Intl.message(
+      'Hello, $name',
+      name: 'greetingUser',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Change your name`
+  String get editUserName {
+    return Intl.message(
+      'Change your name',
+      name: 'editUserName',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

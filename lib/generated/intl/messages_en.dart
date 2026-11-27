@@ -30,34 +30,38 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m4(count) => "${count} goals";
 
-  static String m5(amount) => "Increase by ${amount}";
+  static String m5(name) => "Hello, ${name}";
 
-  static String m6(count) =>
+  static String m6(amount) => "Increase by ${amount}";
+
+  static String m7(count) =>
       "Knockout needs 2, 4, 8, 16… teams (now ${count}).";
 
-  static String m7(count) => "${count} teams: ready for the knockout draw.";
+  static String m8(count) => "${count} teams: ready for the knockout draw.";
 
-  static String m8(count) =>
+  static String m9(count) =>
       "${Intl.plural(count, one: '1 match', other: '${count} matches')}";
 
-  static String m9(age) => "Age: ${age}";
+  static String m10(page, total) => "Page ${page} of ${total}";
 
-  static String m10(count) => "Players (${count})";
+  static String m11(age) => "Age: ${age}";
 
-  static String m11(count) =>
+  static String m12(count) => "Players (${count})";
+
+  static String m13(count) =>
       "${Intl.plural(count, one: '1 player', other: '${count} players')}";
 
-  static String m12(number) =>
+  static String m14(number) =>
       "Round ${number} is finished. The winners are ready for the next round.";
 
-  static String m13(number) => "Round ${number}";
+  static String m15(number) => "Round ${number}";
 
-  static String m14(count) => "Teams (${count})";
+  static String m16(count) => "Teams (${count})";
 
-  static String m15(count) =>
+  static String m17(count) =>
       "${Intl.plural(count, one: '1 team', other: '${count} teams')}";
 
-  static String m16(count) =>
+  static String m18(count) =>
       "${Intl.plural(count, one: '1 tournament', other: '${count} tournaments')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -146,6 +150,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "editGoal": MessageLookupByLibrary.simpleMessage("Edit Goal"),
     "editPlayer": MessageLookupByLibrary.simpleMessage("Edit Player"),
     "editTeam": MessageLookupByLibrary.simpleMessage("Edit Team"),
+    "editUserName": MessageLookupByLibrary.simpleMessage("Change your name"),
     "enterChampionshipName": MessageLookupByLibrary.simpleMessage(
       "Please enter a championship name.",
     ),
@@ -223,9 +228,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "goalsAgainst": MessageLookupByLibrary.simpleMessage("Against"),
     "goalsCount": m4,
     "goalsFor": MessageLookupByLibrary.simpleMessage("For"),
+    "greetingUser": m5,
     "homeAndAway": MessageLookupByLibrary.simpleMessage("Home and away"),
     "homeAndAwayEnglish": MessageLookupByLibrary.simpleMessage("Home and away"),
-    "increaseBy": m5,
+    "increaseBy": m6,
     "invalidMatchId": MessageLookupByLibrary.simpleMessage("Invalid match ID."),
     "invalidPlayerAge": MessageLookupByLibrary.simpleMessage(
       "Age must be between 1 and 99.",
@@ -234,8 +240,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "knockoutDrawPreview": MessageLookupByLibrary.simpleMessage(
       "Knockout Draw Preview",
     ),
-    "knockoutTeamCountHint": m6,
-    "knockoutTeamCountReady": m7,
+    "knockoutTeamCountHint": m7,
+    "knockoutTeamCountReady": m8,
     "leader": MessageLookupByLibrary.simpleMessage("Leader"),
     "leaderHint": MessageLookupByLibrary.simpleMessage(
       "Finish a match to see the leader",
@@ -253,7 +259,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Match status was not changed. Please refresh.",
     ),
     "matches": MessageLookupByLibrary.simpleMessage("Matches"),
-    "matchesCount": m8,
+    "matchesCount": m9,
     "matchesPlayed": MessageLookupByLibrary.simpleMessage("Matches played"),
     "minute": MessageLookupByLibrary.simpleMessage("Minute"),
     "nextRoundCreated": MessageLookupByLibrary.simpleMessage(
@@ -280,11 +286,40 @@ class MessageLookup extends MessageLookupByLibrary {
       "No tournament yet!",
     ),
     "ok": MessageLookupByLibrary.simpleMessage("OK"),
+    "onboardingBack": MessageLookupByLibrary.simpleMessage("Back"),
+    "onboardingFormatsBody": MessageLookupByLibrary.simpleMessage(
+      "Run a league (single round or home and away) or a knockout cup. Add your teams and the match schedule is created for you.",
+    ),
+    "onboardingFormatsTitle": MessageLookupByLibrary.simpleMessage(
+      "Leagues and cups",
+    ),
+    "onboardingNameBody": MessageLookupByLibrary.simpleMessage(
+      "We\'ll use it to greet you. You can change it later from the Home screen.",
+    ),
+    "onboardingNameTitle": MessageLookupByLibrary.simpleMessage(
+      "What\'s your name?",
+    ),
+    "onboardingNext": MessageLookupByLibrary.simpleMessage("Next"),
+    "onboardingPageLabel": m10,
+    "onboardingSkip": MessageLookupByLibrary.simpleMessage("Skip"),
+    "onboardingStart": MessageLookupByLibrary.simpleMessage("Get started"),
+    "onboardingStatsBody": MessageLookupByLibrary.simpleMessage(
+      "Record scores and goal scorers. The standings table, the bracket and the top scorers update by themselves.",
+    ),
+    "onboardingStatsTitle": MessageLookupByLibrary.simpleMessage(
+      "Results and stats",
+    ),
+    "onboardingWelcomeBody": MessageLookupByLibrary.simpleMessage(
+      "Organize your football tournaments in a few taps. Everything stays on your phone and works without internet.",
+    ),
+    "onboardingWelcomeTitle": MessageLookupByLibrary.simpleMessage(
+      "Welcome to Dawri Manager",
+    ),
     "oneLeg": MessageLookupByLibrary.simpleMessage("One leg"),
     "pageHomeTitle": MessageLookupByLibrary.simpleMessage("Dawri Manager"),
     "played": MessageLookupByLibrary.simpleMessage("Played"),
     "player": MessageLookupByLibrary.simpleMessage("Player"),
-    "playerAge": m9,
+    "playerAge": m11,
     "playerAgeOptional": MessageLookupByLibrary.simpleMessage("Age (optional)"),
     "playerAgeText": MessageLookupByLibrary.simpleMessage("Age"),
     "playerHasGoals": MessageLookupByLibrary.simpleMessage(
@@ -295,8 +330,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Player name is required.",
     ),
     "players": MessageLookupByLibrary.simpleMessage("Players"),
-    "playersCount": m10,
-    "playersTotal": m11,
+    "playersCount": m12,
+    "playersTotal": m13,
     "pleaseSelectPlayer": MessageLookupByLibrary.simpleMessage(
       "Please select a player.",
     ),
@@ -332,9 +367,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Review the first round matches before confirming the draw.",
     ),
     "roundCompleted": MessageLookupByLibrary.simpleMessage("Completed"),
-    "roundFinishedReadyForNext": m12,
+    "roundFinishedReadyForNext": m14,
     "roundInProgress": MessageLookupByLibrary.simpleMessage("In progress"),
-    "roundTitle": m13,
+    "roundTitle": m15,
     "roundUpcoming": MessageLookupByLibrary.simpleMessage("Upcoming"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("Save Changes"),
     "saveGoal": MessageLookupByLibrary.simpleMessage("Save Goal"),
@@ -370,11 +405,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "Please enter a team name.",
     ),
     "teams": MessageLookupByLibrary.simpleMessage("Teams"),
-    "teamsCount": m14,
+    "teamsCount": m16,
     "teamsTapHint": MessageLookupByLibrary.simpleMessage(
       "Tap a team to see its players",
     ),
-    "teamsTotal": m15,
+    "teamsTotal": m17,
     "topScorerTitle": MessageLookupByLibrary.simpleMessage("Top scorer"),
     "topScorers": MessageLookupByLibrary.simpleMessage("Top Scorers"),
     "tournamentCompleted": MessageLookupByLibrary.simpleMessage(
@@ -383,7 +418,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tournamentIdMissing": MessageLookupByLibrary.simpleMessage(
       "Tournament ID is missing.",
     ),
-    "tournamentsCount": m16,
+    "tournamentsCount": m18,
     "unexpectedError": MessageLookupByLibrary.simpleMessage(
       "An unexpected error occurred.",
     ),
@@ -397,8 +432,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "updatePlayerFailed": MessageLookupByLibrary.simpleMessage(
       "Can\'t update player. Please try again.",
     ),
+    "userNameRequired": MessageLookupByLibrary.simpleMessage(
+      "Please enter your name.",
+    ),
     "vs": MessageLookupByLibrary.simpleMessage("VS"),
     "won": MessageLookupByLibrary.simpleMessage("Won"),
+    "yourName": MessageLookupByLibrary.simpleMessage("Your name"),
     "yourTournaments": MessageLookupByLibrary.simpleMessage("Your tournaments"),
   };
 }

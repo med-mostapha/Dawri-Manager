@@ -285,5 +285,39 @@
   "topScorerTitle": "Top scorer",
   "leaderHint": "Finish a match to see the leader",
   "switchToDarkMode": "Switch to dark mode",
-  "switchToLightMode": "Switch to light mode"
+  "switchToLightMode": "Switch to light mode",
+  "onboardingWelcomeTitle": "Welcome to Dawri Manager",
+  "onboardingWelcomeBody": "Organize your football tournaments in a few taps. Everything stays on your phone and works without internet.",
+  "onboardingFormatsTitle": "Leagues and cups",
+  "onboardingFormatsBody": "Run a league (single round or home and away) or a knockout cup. Add your teams and the match schedule is created for you.",
+  "onboardingStatsTitle": "Results and stats",
+  "onboardingStatsBody": "Record scores and goal scorers. The standings table, the bracket and the top scorers update by themselves.",
+  "onboardingNameTitle": "What's your name?",
+  "onboardingNameBody": "We'll use it to greet you. You can change it later from the Home screen.",
+  "yourName": "Your name",
+  "userNameRequired": "Please enter your name.",
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Next",
+  "onboardingBack": "Back",
+  "onboardingStart": "Get started",
+  "onboardingPageLabel": "Page {page} of {total}",
+  "@onboardingPageLabel": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "greetingUser": "Hello, {name}",
+  "@greetingUser": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editUserName": "Change your name"
 }

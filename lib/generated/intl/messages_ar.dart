@@ -30,34 +30,38 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m4(count) => "عدد الأهداف: ${count}";
 
-  static String m5(amount) => "زيادة بمقدار ${amount}";
+  static String m5(name) => "مرحبًا، ${name}";
 
-  static String m6(count) =>
+  static String m6(amount) => "زيادة بمقدار ${amount}";
+
+  static String m7(count) =>
       "يحتاج خروج المغلوب إلى 2 أو 4 أو 8 أو 16… فرق (الآن ${count}).";
 
-  static String m7(count) => "${count} فرق: جاهزة لقرعة خروج المغلوب.";
+  static String m8(count) => "${count} فرق: جاهزة لقرعة خروج المغلوب.";
 
-  static String m8(count) =>
+  static String m9(count) =>
       "${Intl.plural(count, zero: 'لا توجد مباريات', one: 'مباراة واحدة', two: 'مباراتان', few: '${count} مباريات', many: '${count} مباراة', other: '${count} مباراة')}";
 
-  static String m9(age) => "العمر: ${age}";
+  static String m10(page, total) => "الصفحة ${page} من ${total}";
 
-  static String m10(count) => "عدد اللاعبين: ${count}";
+  static String m11(age) => "العمر: ${age}";
 
-  static String m11(count) =>
+  static String m12(count) => "عدد اللاعبين: ${count}";
+
+  static String m13(count) =>
       "${Intl.plural(count, zero: 'لا يوجد لاعبون', one: 'لاعب واحد', two: 'لاعبان', few: '${count} لاعبين', many: '${count} لاعباً', other: '${count} لاعب')}";
 
-  static String m12(number) =>
+  static String m14(number) =>
       "انتهت الجولة ${number}. الفرق الفائزة جاهزة للدور التالي.";
 
-  static String m13(number) => "الجولة ${number}";
+  static String m15(number) => "الجولة ${number}";
 
-  static String m14(count) => "عدد الفرق: ${count}";
+  static String m16(count) => "عدد الفرق: ${count}";
 
-  static String m15(count) =>
+  static String m17(count) =>
       "${Intl.plural(count, zero: 'لا توجد فرق', one: 'فريق واحد', two: 'فريقان', few: '${count} فرق', many: '${count} فريقاً', other: '${count} فريق')}";
 
-  static String m16(count) =>
+  static String m18(count) =>
       "${Intl.plural(count, zero: 'لا توجد بطولات', one: 'بطولة واحدة', two: 'بطولتان', few: '${count} بطولات', many: '${count} بطولة', other: '${count} بطولة')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -136,6 +140,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "editGoal": MessageLookupByLibrary.simpleMessage("تعديل الهدف"),
     "editPlayer": MessageLookupByLibrary.simpleMessage("تعديل لاعب"),
     "editTeam": MessageLookupByLibrary.simpleMessage("تعديل فريق"),
+    "editUserName": MessageLookupByLibrary.simpleMessage("تغيير اسمك"),
     "enterChampionshipName": MessageLookupByLibrary.simpleMessage(
       "يرجى إدخال اسم البطولة.",
     ),
@@ -209,9 +214,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "goalsAgainst": MessageLookupByLibrary.simpleMessage("عليه"),
     "goalsCount": m4,
     "goalsFor": MessageLookupByLibrary.simpleMessage("له"),
+    "greetingUser": m5,
     "homeAndAway": MessageLookupByLibrary.simpleMessage("ذهاب وإياب"),
     "homeAndAwayEnglish": MessageLookupByLibrary.simpleMessage("ذهاب وإياب"),
-    "increaseBy": m5,
+    "increaseBy": m6,
     "invalidMatchId": MessageLookupByLibrary.simpleMessage(
       "معرّف المباراة غير صالح.",
     ),
@@ -222,8 +228,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "knockoutDrawPreview": MessageLookupByLibrary.simpleMessage(
       "معاينة قرعة خروج المغلوب",
     ),
-    "knockoutTeamCountHint": m6,
-    "knockoutTeamCountReady": m7,
+    "knockoutTeamCountHint": m7,
+    "knockoutTeamCountReady": m8,
     "leader": MessageLookupByLibrary.simpleMessage("المتصدر"),
     "leaderHint": MessageLookupByLibrary.simpleMessage(
       "أنهِ مباراة لمعرفة المتصدر",
@@ -243,7 +249,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "لم تتغير حالة المباراة. يرجى التحديث.",
     ),
     "matches": MessageLookupByLibrary.simpleMessage("المباريات"),
-    "matchesCount": m8,
+    "matchesCount": m9,
     "matchesPlayed": MessageLookupByLibrary.simpleMessage("المباريات الملعوبة"),
     "minute": MessageLookupByLibrary.simpleMessage("الدقيقة"),
     "nextRoundCreated": MessageLookupByLibrary.simpleMessage(
@@ -278,13 +284,40 @@ class MessageLookup extends MessageLookupByLibrary {
       "لا توجد بطولات حتى الآن!",
     ),
     "ok": MessageLookupByLibrary.simpleMessage("حسنًا"),
+    "onboardingBack": MessageLookupByLibrary.simpleMessage("السابق"),
+    "onboardingFormatsBody": MessageLookupByLibrary.simpleMessage(
+      "أنشئ دوريًا (ذهابًا فقط أو ذهابًا وإيابًا) أو كأسًا بنظام الإقصاء المباشر. أضف فرقك وسيُنشأ جدول المباريات تلقائيًا.",
+    ),
+    "onboardingFormatsTitle": MessageLookupByLibrary.simpleMessage(
+      "دوريات وكؤوس",
+    ),
+    "onboardingNameBody": MessageLookupByLibrary.simpleMessage(
+      "سنستخدمه للترحيب بك، ويمكنك تغييره لاحقًا من الشاشة الرئيسية.",
+    ),
+    "onboardingNameTitle": MessageLookupByLibrary.simpleMessage("ما اسمك؟"),
+    "onboardingNext": MessageLookupByLibrary.simpleMessage("التالي"),
+    "onboardingPageLabel": m10,
+    "onboardingSkip": MessageLookupByLibrary.simpleMessage("تخطٍّ"),
+    "onboardingStart": MessageLookupByLibrary.simpleMessage("لنبدأ"),
+    "onboardingStatsBody": MessageLookupByLibrary.simpleMessage(
+      "سجّل النتائج وأسماء الهدافين، ويتحدّث جدول الترتيب وشجرة الأدوار وقائمة الهدافين تلقائيًا.",
+    ),
+    "onboardingStatsTitle": MessageLookupByLibrary.simpleMessage(
+      "النتائج والإحصائيات",
+    ),
+    "onboardingWelcomeBody": MessageLookupByLibrary.simpleMessage(
+      "نظّم بطولات كرة القدم بلمسات قليلة. كل البيانات تبقى على هاتفك والتطبيق يعمل بدون إنترنت.",
+    ),
+    "onboardingWelcomeTitle": MessageLookupByLibrary.simpleMessage(
+      "مرحبًا بك في مدير الدوري",
+    ),
     "oneLeg": MessageLookupByLibrary.simpleMessage(
       "مباراة واحدة بين كل فريقين",
     ),
     "pageHomeTitle": MessageLookupByLibrary.simpleMessage("مدير الدوري"),
     "played": MessageLookupByLibrary.simpleMessage("لعب"),
     "player": MessageLookupByLibrary.simpleMessage("اللاعب"),
-    "playerAge": m9,
+    "playerAge": m11,
     "playerAgeOptional": MessageLookupByLibrary.simpleMessage(
       "العمر (اختياري)",
     ),
@@ -297,8 +330,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "اسم اللاعب مطلوب.",
     ),
     "players": MessageLookupByLibrary.simpleMessage("اللاعبون"),
-    "playersCount": m10,
-    "playersTotal": m11,
+    "playersCount": m12,
+    "playersTotal": m13,
     "pleaseSelectPlayer": MessageLookupByLibrary.simpleMessage(
       "يرجى اختيار لاعب.",
     ),
@@ -336,9 +369,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "راجع مواجهات الجولة الأولى قبل تأكيد القرعة.",
     ),
     "roundCompleted": MessageLookupByLibrary.simpleMessage("مكتملة"),
-    "roundFinishedReadyForNext": m12,
+    "roundFinishedReadyForNext": m14,
     "roundInProgress": MessageLookupByLibrary.simpleMessage("جارية"),
-    "roundTitle": m13,
+    "roundTitle": m15,
     "roundUpcoming": MessageLookupByLibrary.simpleMessage("قادمة"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("حفظ التغييرات"),
     "saveGoal": MessageLookupByLibrary.simpleMessage("حفظ الهدف"),
@@ -374,11 +407,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "يرجى إدخال اسم الفريق.",
     ),
     "teams": MessageLookupByLibrary.simpleMessage("الفرق"),
-    "teamsCount": m14,
+    "teamsCount": m16,
     "teamsTapHint": MessageLookupByLibrary.simpleMessage(
       "اضغط على الفريق لعرض لاعبيه",
     ),
-    "teamsTotal": m15,
+    "teamsTotal": m17,
     "topScorerTitle": MessageLookupByLibrary.simpleMessage("متصدر الهدافين"),
     "topScorers": MessageLookupByLibrary.simpleMessage("الهدافون"),
     "tournamentCompleted": MessageLookupByLibrary.simpleMessage(
@@ -387,7 +420,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tournamentIdMissing": MessageLookupByLibrary.simpleMessage(
       "معرّف البطولة غير موجود.",
     ),
-    "tournamentsCount": m16,
+    "tournamentsCount": m18,
     "unexpectedError": MessageLookupByLibrary.simpleMessage(
       "حدث خطأ غير متوقع.",
     ),
@@ -401,8 +434,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "updatePlayerFailed": MessageLookupByLibrary.simpleMessage(
       "تعذر تحديث اللاعب. حاول مجددًا.",
     ),
+    "userNameRequired": MessageLookupByLibrary.simpleMessage(
+      "يرجى إدخال اسمك.",
+    ),
     "vs": MessageLookupByLibrary.simpleMessage("ضد"),
     "won": MessageLookupByLibrary.simpleMessage("فاز"),
+    "yourName": MessageLookupByLibrary.simpleMessage("اسمك"),
     "yourTournaments": MessageLookupByLibrary.simpleMessage("بطولاتك"),
   };
 }

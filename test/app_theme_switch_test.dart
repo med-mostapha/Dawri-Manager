@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tournament_organizer/main.dart';
 import 'package:tournament_organizer/utils/locale_storage.dart';
 import 'package:tournament_organizer/utils/theme_mode_storage.dart';
+import 'package:tournament_organizer/utils/user_storage.dart';
 
 void main() {
   setUp(() {
@@ -21,6 +22,8 @@ void main() {
         localeStorage: LocaleStorage(),
         initialThemeMode: ThemeMode.light,
         themeModeStorage: ThemeModeStorage(),
+        initialUserName: 'Ahmed',
+        userStorage: UserStorage(),
       ),
     );
     await tester.pump();

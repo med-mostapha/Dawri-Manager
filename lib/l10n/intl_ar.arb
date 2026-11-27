@@ -285,5 +285,39 @@
   "topScorerTitle": "متصدر الهدافين",
   "leaderHint": "أنهِ مباراة لمعرفة المتصدر",
   "switchToDarkMode": "التبديل إلى الوضع الداكن",
-  "switchToLightMode": "التبديل إلى الوضع الفاتح"
+  "switchToLightMode": "التبديل إلى الوضع الفاتح",
+  "onboardingWelcomeTitle": "مرحبًا بك في مدير الدوري",
+  "onboardingWelcomeBody": "نظّم بطولات كرة القدم بلمسات قليلة. كل البيانات تبقى على هاتفك والتطبيق يعمل بدون إنترنت.",
+  "onboardingFormatsTitle": "دوريات وكؤوس",
+  "onboardingFormatsBody": "أنشئ دوريًا (ذهابًا فقط أو ذهابًا وإيابًا) أو كأسًا بنظام الإقصاء المباشر. أضف فرقك وسيُنشأ جدول المباريات تلقائيًا.",
+  "onboardingStatsTitle": "النتائج والإحصائيات",
+  "onboardingStatsBody": "سجّل النتائج وأسماء الهدافين، ويتحدّث جدول الترتيب وشجرة الأدوار وقائمة الهدافين تلقائيًا.",
+  "onboardingNameTitle": "ما اسمك؟",
+  "onboardingNameBody": "سنستخدمه للترحيب بك، ويمكنك تغييره لاحقًا من الشاشة الرئيسية.",
+  "yourName": "اسمك",
+  "userNameRequired": "يرجى إدخال اسمك.",
+  "onboardingSkip": "تخطٍّ",
+  "onboardingNext": "التالي",
+  "onboardingBack": "السابق",
+  "onboardingStart": "لنبدأ",
+  "onboardingPageLabel": "الصفحة {page} من {total}",
+  "@onboardingPageLabel": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "greetingUser": "مرحبًا، {name}",
+  "@greetingUser": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editUserName": "تغيير اسمك"
 }

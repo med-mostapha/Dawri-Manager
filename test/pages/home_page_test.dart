@@ -65,6 +65,8 @@ Future<void> _pumpHome(
   Locale locale = const Locale('en'),
   ThemeData? theme,
   ValueChanged<ThemeMode>? onThemeModeChanged,
+  String? userName,
+  ValueChanged<String>? onUserNameChanged,
 }) async {
   await tester.pumpWidget(
     ChangeNotifierProvider<TournamentViewModel>.value(
@@ -83,6 +85,8 @@ Future<void> _pumpHome(
           title: 'Dawri Manager',
           onLanguageChanged: (_) {},
           onThemeModeChanged: onThemeModeChanged,
+          userName: userName,
+          onUserNameChanged: onUserNameChanged,
         ),
       ),
     ),
@@ -91,6 +95,60 @@ Future<void> _pumpHome(
 }
 
 void main() {
+  testWidgets('no greeting without a name', (tester) async {
+    await _pumpHome(tester, _FakeTournamentViewModel(fixed: _tournaments));
+
+    expect(find.byKey(const ValueKey('userGreeting')), findsNothing);
+  });
+
+  testWidgets('greets by name, also when the list is empty', (tester) async {
+    await _pumpHome(tester, _FakeTournamentViewModel(), userName: 'Ahmed');
+
+    expect(find.text('Hello, Ahmed'), findsOneWidget);
+    expect(find.text('No tournament yet!'), findsOneWidget);
+  });
+
+  testWidgets('a long user name is never cut (en and ar)', (tester) async {
+    await _pumpHome(
+      tester,
+      _FakeTournamentViewModel(fixed: _tournaments),
+      userName: longName,
+    );
+    expectNameNeverCut(longName);
+
+    await _pumpHome(
+      tester,
+      _FakeTournamentViewModel(fixed: _tournaments),
+      userName: longArabicName,
+      locale: const Locale('ar'),
+    );
+    expectNameNeverCut(longArabicName);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the edit dialog refuses an empty name and cancel keeps it', (
+    tester,
+  ) async {
+    final changes = <String>[];
+    await _pumpHome(
+      tester,
+      _FakeTournamentViewModel(),
+      userName: 'Ahmed',
+      onUserNameChanged: changes.add,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('editUserNameButton')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('editUserNameField')), '');
+    await tester.tap(find.text('Save Changes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Please enter your name.'), findsOneWidget);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(changes, isEmpty);
+  });
+
   testWidgets('summary card counts the tournaments', (tester) async {
     await _pumpHome(tester, _FakeTournamentViewModel(fixed: _tournaments));
 

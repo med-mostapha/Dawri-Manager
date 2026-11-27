@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:tournament_organizer/widgets/scrolling_text.dart';
 import 'package:provider/provider.dart';
 import 'package:tournament_organizer/utils/app_error_l10n.dart';
@@ -15,6 +16,8 @@ import 'package:tournament_organizer/utils/date_utils.dart';
 import 'package:tournament_organizer/widgets/empty_state.dart';
 import 'package:tournament_organizer/widgets/entity_card.dart';
 import 'package:tournament_organizer/widgets/error_state.dart';
+import 'package:tournament_organizer/widgets/language_menu_button.dart';
+import 'package:tournament_organizer/utils/user_storage.dart';
 
 class HomePage extends StatefulWidget {
   final ValueChanged<Locale> onLanguageChanged;
@@ -22,11 +25,19 @@ class HomePage extends StatefulWidget {
   /// Called with the mode the user switched to (light or dark).
   final ValueChanged<ThemeMode>? onThemeModeChanged;
 
+  /// The name given in the onboarding; no greeting when `null`.
+  final String? userName;
+
+  /// Called with the new (trimmed) name when the user edits it.
+  final ValueChanged<String>? onUserNameChanged;
+
   const HomePage({
     super.key,
     required this.title,
     required this.onLanguageChanged,
     this.onThemeModeChanged,
+    this.userName,
+    this.onUserNameChanged,
   });
 
   final String title;
@@ -64,17 +75,7 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: Text(widget.title),
         actions: [
-          PopupMenuButton<String>(
-            tooltip: s.changeLanguage,
-            icon: const Icon(Icons.translate),
-            onSelected: (language) {
-              widget.onLanguageChanged(Locale(language));
-            },
-            itemBuilder: (context) => [
-              const PopupMenuItem(value: 'ar', child: Text('العربية')),
-              const PopupMenuItem(value: 'en', child: Text('English')),
-            ],
-          ),
+          LanguageMenuButton(onLanguageChanged: widget.onLanguageChanged),
           _themeButton(),
           IconButton(
             onPressed: () => viewModel.loadTournaments(),
@@ -93,37 +94,63 @@ class _HomePageState extends State<HomePage> {
         icon: const Icon(Icons.add),
         label: Text(s.createTournament),
       ),
-      body: switch ((
-        viewModel.isLoading,
-        viewModel.error,
-        viewModel.tournaments,
-      )) {
-        (true, _, _) => const Center(child: CircularProgressIndicator()),
-        (_, final AppError e, _) => ErrorState(
-          message: e.message(s),
-          retryLabel: s.reloadTournaments,
-          onRetry: () => viewModel.loadTournaments(),
-        ),
-        (_, _, final tournaments) when tournaments.isEmpty => EmptyState(
-          icon: Icons.emoji_events_outlined,
-          title: s.noTournamentYet,
-        ),
-        (_, _, final tournaments) => ListView.separated(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.sm,
-            AppSpacing.md,
-            AppSpacing.fabClearance,
-          ),
-          itemCount: tournaments.length + 1,
-          separatorBuilder: (_, index) =>
-              SizedBox(height: index == 0 ? AppSpacing.md : AppSpacing.sm),
-          itemBuilder: (context, index) => index == 0
-              ? _TournamentsSummary(count: tournaments.length)
-              : _tournamentCard(tournaments[index - 1]),
-        ),
-      },
+      body: Column(
+        children: [
+          if (widget.userName case final name?)
+            _Greeting(
+              name: name,
+              onEdit: widget.onUserNameChanged == null
+                  ? null
+                  : () => _editUserName(name),
+            ),
+          Expanded(child: _tournamentsBody(viewModel)),
+        ],
+      ),
     );
+  }
+
+  Future<void> _editUserName(String current) async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (_) => _EditNameDialog(initialName: current),
+    );
+
+    if (name != null) widget.onUserNameChanged?.call(name);
+  }
+
+  Widget _tournamentsBody(TournamentViewModel viewModel) {
+    final s = S.of(context);
+
+    return switch ((
+      viewModel.isLoading,
+      viewModel.error,
+      viewModel.tournaments,
+    )) {
+      (true, _, _) => const Center(child: CircularProgressIndicator()),
+      (_, final AppError e, _) => ErrorState(
+        message: e.message(s),
+        retryLabel: s.reloadTournaments,
+        onRetry: () => viewModel.loadTournaments(),
+      ),
+      (_, _, final tournaments) when tournaments.isEmpty => EmptyState(
+        icon: Icons.emoji_events_outlined,
+        title: s.noTournamentYet,
+      ),
+      (_, _, final tournaments) => ListView.separated(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.md,
+          AppSpacing.fabClearance,
+        ),
+        itemCount: tournaments.length + 1,
+        separatorBuilder: (_, index) =>
+            SizedBox(height: index == 0 ? AppSpacing.md : AppSpacing.sm),
+        itemBuilder: (context, index) => index == 0
+            ? _TournamentsSummary(count: tournaments.length)
+            : _tournamentCard(tournaments[index - 1]),
+      ),
+    };
   }
 
   /// Switches to the opposite of what is on screen now (which may come
@@ -315,6 +342,114 @@ class _FormatChip extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// "Hello, Ahmed" with a button to change the name.
+class _Greeting extends StatelessWidget {
+  const _Greeting({required this.name, this.onEdit});
+
+  final String name;
+  final VoidCallback? onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Padding(
+      key: const ValueKey('userGreeting'),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.xs,
+        0,
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.waving_hand_outlined, color: colors.primaryContainer),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: ScrollingText(
+              s.greetingUser(name),
+              style: theme.textTheme.titleMedium,
+            ),
+          ),
+          if (onEdit != null)
+            IconButton(
+              key: const ValueKey('editUserNameButton'),
+              tooltip: s.editUserName,
+              onPressed: onEdit,
+              icon: const Icon(Icons.edit_outlined),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Asks for a new name; pops it trimmed, or `null` on cancel.
+class _EditNameDialog extends StatefulWidget {
+  const _EditNameDialog({required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<_EditNameDialog> createState() => _EditNameDialogState();
+}
+
+class _EditNameDialogState extends State<_EditNameDialog> {
+  late final _controller = TextEditingController(text: widget.initialName);
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final name = _controller.text.trim();
+
+    if (name.isEmpty) {
+      setState(() => _error = S.of(context).userNameRequired);
+      return;
+    }
+
+    Navigator.of(context).pop(name);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+
+    return AlertDialog(
+      title: Text(s.editUserName),
+      content: TextField(
+        key: const ValueKey('editUserNameField'),
+        controller: _controller,
+        autofocus: true,
+        inputFormatters: [
+          LengthLimitingTextInputFormatter(UserStorage.maxNameLength),
+        ],
+        textCapitalization: TextCapitalization.words,
+        decoration: InputDecoration(labelText: s.yourName, errorText: _error),
+        onChanged: (value) {
+          if (_error != null && value.trim().isNotEmpty) {
+            setState(() => _error = null);
+          }
+        },
+        onSubmitted: (_) => _save(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(s.cancel),
+        ),
+        FilledButton(onPressed: _save, child: Text(s.saveChanges)),
+      ],
     );
   }
 }

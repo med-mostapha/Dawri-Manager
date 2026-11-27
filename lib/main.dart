@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tournament_organizer/database/database_helper.dart';
 import 'package:tournament_organizer/pages/home_page.dart';
+import 'package:tournament_organizer/pages/onboarding_page.dart';
 import 'package:tournament_organizer/viewmodels/goal_view_model.dart';
 import 'package:tournament_organizer/viewmodels/player_view_model.dart';
 import 'package:tournament_organizer/viewmodels/standings_view_model.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:tournament_organizer/theme/app_theme.dart';
 import 'package:tournament_organizer/utils/locale_storage.dart';
 import 'package:tournament_organizer/utils/theme_mode_storage.dart';
+import 'package:tournament_organizer/utils/user_storage.dart';
 
 import 'generated/l10n.dart';
 
@@ -28,12 +30,18 @@ Future<void> main() async {
   final themeModeStorage = ThemeModeStorage();
   final savedThemeMode = await themeModeStorage.load();
 
+  final userStorage = UserStorage();
+  final onboardingDone = await userStorage.isOnboardingDone();
+  final savedUserName = onboardingDone ? await userStorage.loadName() : null;
+
   runApp(
     MyApp(
       initialLocale: savedLocale ?? defaultLocale,
       localeStorage: localeStorage,
       initialThemeMode: savedThemeMode,
       themeModeStorage: themeModeStorage,
+      initialUserName: savedUserName,
+      userStorage: userStorage,
     ),
   );
 }
@@ -45,6 +53,8 @@ class MyApp extends StatefulWidget {
     required this.localeStorage,
     this.initialThemeMode = ThemeMode.system,
     required this.themeModeStorage,
+    this.initialUserName,
+    required this.userStorage,
   });
 
   final Locale initialLocale;
@@ -53,6 +63,11 @@ class MyApp extends StatefulWidget {
   /// [ThemeMode.system] follows the phone until the user picks one.
   final ThemeMode initialThemeMode;
   final ThemeModeStorage themeModeStorage;
+
+  /// `null` until the onboarding is finished: the app then opens on the
+  /// onboarding instead of Home.
+  final String? initialUserName;
+  final UserStorage userStorage;
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -65,11 +80,20 @@ class _MyAppState extends State<MyApp> {
   late final ValueNotifier<ThemeMode> _themeMode = ValueNotifier(
     widget.initialThemeMode,
   );
+  late final ValueNotifier<String?> _userName = ValueNotifier(
+    widget.initialUserName,
+  );
+
+  void _changeLanguage(Locale locale) {
+    _locale.value = locale;
+    widget.localeStorage.save(locale);
+  }
 
   @override
   void dispose() {
     _locale.dispose();
     _themeMode.dispose();
+    _userName.dispose();
     super.dispose();
   }
 
@@ -95,7 +119,7 @@ class _MyAppState extends State<MyApp> {
         ),
       ],
       child: ListenableBuilder(
-        listenable: Listenable.merge([_locale, _themeMode]),
+        listenable: Listenable.merge([_locale, _themeMode, _userName]),
         builder: (context, child) {
           return MaterialApp(
             localizationsDelegates: [
@@ -112,15 +136,29 @@ class _MyAppState extends State<MyApp> {
             themeMode: _themeMode.value,
             home: Builder(
               builder: (context) {
+                final userName = _userName.value;
+
+                if (userName == null) {
+                  return OnboardingPage(
+                    onLanguageChanged: _changeLanguage,
+                    onFinished: (name) async {
+                      await widget.userStorage.completeOnboarding(name);
+                      _userName.value = name;
+                    },
+                  );
+                }
+
                 return HomePage(
                   title: S.of(context).pageHomeTitle,
-                  onLanguageChanged: (locale) {
-                    _locale.value = locale;
-                    widget.localeStorage.save(locale);
-                  },
+                  userName: userName,
+                  onLanguageChanged: _changeLanguage,
                   onThemeModeChanged: (mode) {
                     _themeMode.value = mode;
                     widget.themeModeStorage.save(mode);
+                  },
+                  onUserNameChanged: (name) {
+                    _userName.value = name;
+                    widget.userStorage.saveName(name);
                   },
                 );
               },

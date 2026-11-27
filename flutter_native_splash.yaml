@@ -1,18 +1,23 @@
+# Splash screen (Pitchside design): white trophy on pitch green, app name at
+# the bottom. Same green in light and dark mode, like the launcher icon.
+# Sources: docs/design/splash/ (photocraft .pcraft files + make_splash.py).
+# Regenerate with: dart run flutter_native_splash:create
 flutter_native_splash:
   ios: false
   web: false
 
-  color: "#FDF7FF"
-
-  image: assets/images/splash_logo.png
-
-  branding: assets/images/splash_branding.png
+  # Android 11 and older
+  color: "#006B2A" # primary
+  image: assets/splash/splash_logo.png # 1152x1152, trophy inside 768px circle
+  branding: assets/splash/splash_branding.png # 800x320
   branding_mode: bottom
   branding_bottom_padding: 24
 
   fullscreen: true
 
+  # Android 12+ (system splash API: the logo is cropped to a circle)
   android_12:
-    color: "#FDF7FF"
-    branding: assets/images/splash_branding.png
+    color: "#006B2A"
+    image: assets/splash/splash_logo.png
+    branding: assets/splash/splash_branding.png
     branding_bottom_padding: 24

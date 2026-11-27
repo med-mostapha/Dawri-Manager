@@ -276,5 +276,9 @@
       }
     }
   },
-  "teamsTapHint": "Tap a team to see its players"
+  "teamsTapHint": "Tap a team to see its players",
+  "roundCompleted": "Completed",
+  "roundInProgress": "In progress",
+  "roundUpcoming": "Upcoming",
+  "deleteGoal": "Delete goal"
 }

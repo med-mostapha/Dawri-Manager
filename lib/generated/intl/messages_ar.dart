@@ -121,6 +121,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "decreaseBy": m1,
     "delete": MessageLookupByLibrary.simpleMessage("حذف"),
     "deleteChampionship": MessageLookupByLibrary.simpleMessage("حذف البطولة"),
+    "deleteGoal": MessageLookupByLibrary.simpleMessage("حذف الهدف"),
     "deleteGoalFailed": MessageLookupByLibrary.simpleMessage("فشل حذف الهدف."),
     "deleteGoalTitle": MessageLookupByLibrary.simpleMessage("حذف الهدف؟"),
     "deletePlayer": MessageLookupByLibrary.simpleMessage("حذف اللاعب"),
@@ -330,8 +331,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "reviewFirstRound": MessageLookupByLibrary.simpleMessage(
       "راجع مواجهات الجولة الأولى قبل تأكيد القرعة.",
     ),
+    "roundCompleted": MessageLookupByLibrary.simpleMessage("مكتملة"),
     "roundFinishedReadyForNext": m12,
+    "roundInProgress": MessageLookupByLibrary.simpleMessage("جارية"),
     "roundTitle": m13,
+    "roundUpcoming": MessageLookupByLibrary.simpleMessage("قادمة"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("حفظ التغييرات"),
     "saveGoal": MessageLookupByLibrary.simpleMessage("حفظ الهدف"),
     "scheduleAlreadyGenerated": MessageLookupByLibrary.simpleMessage(

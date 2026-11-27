@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tournament_organizer/theme/app_spacing.dart';
 import 'package:provider/provider.dart';
 
 import 'package:tournament_organizer/database/database_helper.dart';
@@ -64,7 +65,7 @@ Future<bool> showNextRoundFlow(
         return false;
       }
 
-      matchups.add('$homeTeam  vs  $awayTeam');
+      matchups.add('$homeTeam  ${strings.vs}  $awayTeam');
     }
 
     final confirmed = await showDialog<bool>(
@@ -76,11 +77,14 @@ Future<bool> showNextRoundFlow(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(strings.nextRoundMessage),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             for (final matchup in matchups)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Text(matchup),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                child: Text(
+                  matchup,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
               ),
           ],
         ),

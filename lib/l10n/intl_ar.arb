@@ -276,5 +276,9 @@
       }
     }
   },
-  "teamsTapHint": "اضغط على الفريق لعرض لاعبيه"
+  "teamsTapHint": "اضغط على الفريق لعرض لاعبيه",
+  "roundCompleted": "مكتملة",
+  "roundInProgress": "جارية",
+  "roundUpcoming": "قادمة",
+  "deleteGoal": "حذف الهدف"
 }

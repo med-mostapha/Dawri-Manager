@@ -1540,6 +1540,36 @@ class S {
       args: [],
     );
   }
+
+  /// `Completed`
+  String get roundCompleted {
+    return Intl.message(
+      'Completed',
+      name: 'roundCompleted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `In progress`
+  String get roundInProgress {
+    return Intl.message(
+      'In progress',
+      name: 'roundInProgress',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Upcoming`
+  String get roundUpcoming {
+    return Intl.message('Upcoming', name: 'roundUpcoming', desc: '', args: []);
+  }
+
+  /// `Delete goal`
+  String get deleteGoal {
+    return Intl.message('Delete goal', name: 'deleteGoal', desc: '', args: []);
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

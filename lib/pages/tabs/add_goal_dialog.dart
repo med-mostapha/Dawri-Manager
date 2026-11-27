@@ -250,7 +250,7 @@ class _AddGoalDialogState extends State<AddGoalDialog> {
         Text(
           S.of(context).minute,
           textAlign: TextAlign.center,
-          style: TextStyle(fontWeight: FontWeight.w600),
+          style: Theme.of(context).textTheme.titleSmall,
         ),
         const SizedBox(height: 12),
 
@@ -328,7 +328,8 @@ class _AddGoalDialogState extends State<AddGoalDialog> {
                 const SizedBox(height: 12),
                 Text(
                   _error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: Theme.of(context).colorScheme.error),
                 ),
               ],
             ],

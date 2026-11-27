@@ -127,6 +127,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "deleteChampionship": MessageLookupByLibrary.simpleMessage(
       "Delete championship",
     ),
+    "deleteGoal": MessageLookupByLibrary.simpleMessage("Delete goal"),
     "deleteGoalFailed": MessageLookupByLibrary.simpleMessage(
       "Failed to delete goal.",
     ),
@@ -326,8 +327,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "reviewFirstRound": MessageLookupByLibrary.simpleMessage(
       "Review the first round matches before confirming the draw.",
     ),
+    "roundCompleted": MessageLookupByLibrary.simpleMessage("Completed"),
     "roundFinishedReadyForNext": m12,
+    "roundInProgress": MessageLookupByLibrary.simpleMessage("In progress"),
     "roundTitle": m13,
+    "roundUpcoming": MessageLookupByLibrary.simpleMessage("Upcoming"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("Save Changes"),
     "saveGoal": MessageLookupByLibrary.simpleMessage("Save Goal"),
     "scheduleAlreadyGenerated": MessageLookupByLibrary.simpleMessage(

@@ -9,7 +9,11 @@ import 'package:tournament_organizer/utils/app_error_l10n.dart';
 import 'package:tournament_organizer/models/match.dart';
 import 'package:tournament_organizer/models/team.dart';
 import 'package:tournament_organizer/viewmodels/goal_view_model.dart';
-import 'package:tournament_organizer/widgets/build_placeholder.dart';
+import 'package:tournament_organizer/theme/app_spacing.dart';
+import 'package:tournament_organizer/theme/app_typography.dart';
+import 'package:tournament_organizer/widgets/empty_state.dart';
+import 'package:tournament_organizer/widgets/error_state.dart';
+import 'package:tournament_organizer/widgets/status_chip.dart';
 import 'package:tournament_organizer/pages/tabs/add_goal_dialog.dart';
 import 'package:tournament_organizer/models/tournament.dart';
 import 'package:tournament_organizer/widgets/next_round_dialog.dart';
@@ -18,10 +22,14 @@ class MatchDetailsPage extends StatefulWidget {
   final Match match;
   final Tournament tournament;
 
+  /// Injectable for tests; the app uses [DatabaseHelper.instance].
+  final DatabaseHelper? databaseHelper;
+
   const MatchDetailsPage({
     super.key,
     required this.match,
     required this.tournament,
+    this.databaseHelper,
   });
 
   @override
@@ -29,7 +37,8 @@ class MatchDetailsPage extends StatefulWidget {
 }
 
 class _MatchDetailsPageState extends State<MatchDetailsPage> {
-  final DatabaseHelper _databaseHelper = DatabaseHelper.instance;
+  late final DatabaseHelper _databaseHelper =
+      widget.databaseHelper ?? DatabaseHelper.instance;
 
   Team? _homeTeam;
   Team? _awayTeam;
@@ -377,12 +386,12 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     }
 
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildScoreCard(homeScore, awayScore),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -412,9 +421,9 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
             ],
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
           _buildGoalsHeader(goals.length),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Expanded(child: _buildGoalsList(goals)),
         ],
       ),
@@ -423,46 +432,45 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
 
   Widget _buildScoreCard(int homeScore, int awayScore) {
     final isFinished = _status == MatchStatus.finished;
+    final theme = Theme.of(context);
+
+    Widget teamName(String name) => Expanded(
+      child: Text(
+        name,
+        textAlign: TextAlign.center,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.titleMedium,
+      ),
+    );
 
     return Card(
-      elevation: 1,
+      key: const ValueKey('scoreCard'),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.lg,
+        ),
         child: Column(
           children: [
             Row(
               children: [
-                Expanded(
-                  child: Text(
-                    _homeTeam!.name,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ),
+                teamName(_homeTeam!.name),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                  ),
                   child: Text(
                     '$homeScore - $awayScore',
-                    style: Theme.of(context).textTheme.headlineMedium,
+                    textDirection: TextDirection.ltr,
+                    style: theme.textTheme.displaySmall.tabular,
                   ),
                 ),
-                Expanded(
-                  child: Text(
-                    _awayTeam!.name,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ),
+                teamName(_awayTeam!.name),
               ],
             ),
-            const SizedBox(height: 12),
-            Text(
-              isFinished ? S.of(context).finished : S.of(context).scheduled,
-              style: TextStyle(
-                color: isFinished ? Colors.green : Colors.grey,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
+            const SizedBox(height: AppSpacing.md),
+            StatusChip(finished: isFinished),
           ],
         ),
       ),
@@ -499,47 +507,66 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
   }
 
   Widget _buildEmptyGoalsState() {
-    return BuildPlaceholder(
+    return EmptyState(
       icon: Icons.sports_soccer_outlined,
-      message: S.of(context).noGoalsRecordedYet,
+      title: S.of(context).noGoalsRecordedYet,
     );
   }
 
   Widget _buildGoalTile(Goal goal) {
     final isHomeTeam = goal.teamId == widget.match.homeTeamId;
     final canEdit = _status == MatchStatus.scheduled;
+    final s = S.of(context);
+    final colors = Theme.of(context).colorScheme;
 
     // Names are loaded once with the goals; no query per row per rebuild.
     final playerName =
         context.read<GoalViewModel>().playerName(goal.playerId) ??
-        S.of(context).unknownPlayer;
+        s.unknownPlayer;
 
+    final label = Flexible(
+      child: Text(
+        '$playerName ${goal.minute == null ? "—" : "(${goal.minute}′)"}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+    final ball = Icon(Icons.sports_soccer, size: 16, color: colors.primary);
+
+    // Visible actions while the match is open. No double-tap gesture here:
+    // it would delay every tap on these buttons by the double-tap timeout.
+    final actions = canEdit
+        ? [
+            IconButton(
+              tooltip: s.editGoal,
+              visualDensity: VisualDensity.compact,
+              iconSize: 18,
+              onPressed: () => _openEditGoalDialog(goal),
+              icon: const Icon(Icons.edit_outlined),
+            ),
+            IconButton(
+              tooltip: s.deleteGoal,
+              visualDensity: VisualDensity.compact,
+              iconSize: 18,
+              onPressed: () => _confirmDeleteGoal(goal),
+              icon: Icon(Icons.delete_outline, color: colors.error),
+            ),
+          ]
+        : const <Widget>[];
+
+    // Home goals on the start side, away goals on the end side.
     return GestureDetector(
-      onDoubleTap: canEdit ? () => _openEditGoalDialog(goal) : null,
+      key: ValueKey('goal-${goal.id}'),
       onLongPress: canEdit ? () => _confirmDeleteGoal(goal) : null,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
+        padding: const EdgeInsets.symmetric(vertical: 2),
         child: Row(
           mainAxisAlignment: isHomeTeam
               ? MainAxisAlignment.start
               : MainAxisAlignment.end,
-          children: [
-            if (isHomeTeam) ...[
-              const Icon(Icons.sports_soccer, size: 16),
-              const SizedBox(width: 6),
-            ],
-            Flexible(
-              child: Text(
-                '$playerName ${goal.minute == null ? "—" : "(${goal.minute})"}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            if (!isHomeTeam) ...[
-              const SizedBox(width: 6),
-              const Icon(Icons.sports_soccer, size: 16),
-            ],
-          ],
+          children: isHomeTeam
+              ? [ball, const SizedBox(width: AppSpacing.sm), label, ...actions]
+              : [...actions, label, const SizedBox(width: AppSpacing.sm), ball],
         ),
       ),
     );
@@ -560,16 +587,13 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(S.of(context).cancel),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(
-              S.of(context).delete,
-              style: const TextStyle(color: Colors.white),
-            ),
+            child: Text(S.of(context).delete),
           ),
         ],
       ),
@@ -601,23 +625,6 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
   }
 
   Widget _buildErrorState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.error_outline, size: 40, color: Colors.redAccent),
-            const SizedBox(height: 12),
-            Text(_error!, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: _loadTeams,
-              child: Text(S.of(context).retry),
-            ),
-          ],
-        ),
-      ),
-    );
+    return ErrorState(message: _error!, onRetry: _loadTeams);
   }
 }

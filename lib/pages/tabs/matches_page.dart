@@ -10,19 +10,30 @@ import 'package:tournament_organizer/models/tournament.dart';
 import 'package:tournament_organizer/pages/tabs/match_details_page.dart';
 import 'package:tournament_organizer/viewmodels/tournament_view_model.dart';
 import 'package:tournament_organizer/models/goal.dart';
+import 'package:tournament_organizer/theme/app_colors.dart';
+import 'package:tournament_organizer/theme/app_spacing.dart';
+import 'package:tournament_organizer/widgets/empty_state.dart';
+import 'package:tournament_organizer/widgets/error_state.dart';
+import 'package:tournament_organizer/widgets/match_card.dart';
 import 'package:tournament_organizer/widgets/next_round_dialog.dart';
+import 'package:tournament_organizer/widgets/section_header.dart';
+import 'package:tournament_organizer/widgets/status_chip.dart';
 
 class MatchesPage extends StatefulWidget {
   final Tournament tournament;
 
-  const MatchesPage({super.key, required this.tournament});
+  /// Injectable for tests; the app uses [DatabaseHelper.instance].
+  final DatabaseHelper? databaseHelper;
+
+  const MatchesPage({super.key, required this.tournament, this.databaseHelper});
 
   @override
   State<MatchesPage> createState() => _MatchesTabState();
 }
 
 class _MatchesTabState extends State<MatchesPage> {
-  final DatabaseHelper _databaseHelper = DatabaseHelper.instance;
+  late final DatabaseHelper _databaseHelper =
+      widget.databaseHelper ?? DatabaseHelper.instance;
   List<Match>? _knockoutPreview;
 
   List<Match> _matches = [];
@@ -221,8 +232,11 @@ class _MatchesTabState extends State<MatchesPage> {
   Future<void> _openMatchDetails(Match match) async {
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) =>
-            MatchDetailsPage(match: match, tournament: widget.tournament),
+        builder: (context) => MatchDetailsPage(
+          match: match,
+          tournament: widget.tournament,
+          databaseHelper: widget.databaseHelper,
+        ),
       ),
     );
 
@@ -268,19 +282,19 @@ class _MatchesTabState extends State<MatchesPage> {
       onRefresh: _loadData,
       child: ListView(
         padding: EdgeInsets.fromLTRB(
-          16,
-          16,
-          16,
-          MediaQuery.of(context).padding.bottom + 100,
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.md,
+          MediaQuery.of(context).padding.bottom + AppSpacing.fabClearance,
         ),
         children: [
           _buildMatchesHeader(),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           if (_championTeamId != null) _buildChampionBanner(_championTeamId!),
           if (_roundReadyToAdvance != null)
             _buildNextRoundCard(_roundReadyToAdvance!),
           for (final roundNumber in roundNumbers) ...[
-            _buildRoundTitle(roundNumber),
+            _buildRoundTitle(roundNumber, rounds[roundNumber]!),
             for (final match in rounds[roundNumber]!) _buildMatchCard(match),
           ],
         ],
@@ -290,42 +304,41 @@ class _MatchesTabState extends State<MatchesPage> {
 
   Widget _buildKnockoutPreview() {
     final matches = _knockoutPreview!;
+    final theme = Theme.of(context);
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.md),
       children: [
         Text(
           S.of(context).knockoutDrawPreview,
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          style: theme.textTheme.headlineSmall,
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 8),
-        Text(S.of(context).reviewFirstRound, textAlign: TextAlign.center),
-        const SizedBox(height: 20),
-
-        for (int i = 0; i < matches.length; i++) ...[
-          _buildMatchCard(matches[i]),
-        ],
-
-        const SizedBox(height: 20),
-
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          S.of(context).reviewFirstRound,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        for (final match in matches) _buildMatchCard(match, tappable: false),
+        const SizedBox(height: AppSpacing.lg),
         OutlinedButton.icon(
           onPressed: _isGenerating ? null : _reshuffleKnockoutDraw,
           icon: const Icon(Icons.shuffle),
           label: Text(S.of(context).reshuffle),
         ),
-
-        const SizedBox(height: 8),
-
+        const SizedBox(height: AppSpacing.sm),
         FilledButton.icon(
           onPressed: _isGenerating ? null : _confirmKnockoutDraw,
           icon: const Icon(Icons.check),
           label: Text(S.of(context).confirmDraw),
         ),
-
         if (_isGenerating)
           const Padding(
-            padding: EdgeInsets.all(12),
+            padding: EdgeInsets.all(AppSpacing.md),
             child: Center(child: CircularProgressIndicator()),
           ),
       ],
@@ -333,37 +346,42 @@ class _MatchesTabState extends State<MatchesPage> {
   }
 
   Widget _buildChampionBanner(int teamId) {
-    final colors = Theme.of(context).colorScheme;
+    final status = context.statusColors;
     final teamName = _teamNames[teamId] ?? S.of(context).unknownTeam;
 
     return Card(
       key: const ValueKey('championBanner'),
-      color: colors.primaryContainer,
-      margin: const EdgeInsets.only(bottom: 12),
+      color: status.leaderContainer,
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
       child: ListTile(
-        leading: Icon(Icons.emoji_events, color: colors.onPrimaryContainer),
+        leading: Icon(Icons.emoji_events, color: status.leaderGold, size: 32),
         title: Text(
           S.of(context).championBanner(teamName),
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: colors.onPrimaryContainer,
-          ),
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(color: status.onLeaderContainer),
         ),
       ),
     );
   }
 
   Widget _buildNextRoundCard(int round) {
+    final colors = Theme.of(context).colorScheme;
+
     return Card(
       key: const ValueKey('nextRoundCard'),
-      margin: const EdgeInsets.only(bottom: 12),
+      color: colors.secondaryContainer,
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(S.of(context).roundFinishedReadyForNext(round)),
-            const SizedBox(height: 8),
+            Text(
+              S.of(context).roundFinishedReadyForNext(round),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: colors.onSecondaryContainer),
+            ),
+            const SizedBox(height: AppSpacing.sm),
             FilledButton.icon(
               onPressed: _isGenerating ? null : () => _createNextRound(round),
               icon: const Icon(Icons.arrow_forward),
@@ -376,186 +394,112 @@ class _MatchesTabState extends State<MatchesPage> {
   }
 
   Widget _buildMatchesHeader() {
-    return Row(
-      children: [
-        const Icon(Icons.calendar_month_outlined),
-        const SizedBox(width: 8),
-        Text(
-          S.of(context).matchesCount(_matches.length),
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        const Spacer(),
-        IconButton(
-          tooltip: S.of(context).refresh,
-          onPressed: _loadData,
-          icon: const Icon(Icons.refresh),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildRoundTitle(int roundNumber) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 12, bottom: 8),
-      child: Text(
-        S.of(context).roundTitle(roundNumber),
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+    return SectionHeader(
+      icon: Icons.calendar_month_outlined,
+      title: S.of(context).matchesCount(_matches.length),
+      trailing: IconButton(
+        tooltip: S.of(context).refresh,
+        onPressed: _loadData,
+        icon: const Icon(Icons.refresh),
       ),
     );
   }
 
-  Widget _buildMatchCard(Match match) {
-    final homeTeam = _teamNames[match.homeTeamId] ?? S.of(context).unknownTeam;
-    final awayTeam = _teamNames[match.awayTeamId] ?? S.of(context).unknownTeam;
+  Widget _buildRoundTitle(int roundNumber, List<Match> matches) {
+    final s = S.of(context);
+    final finishedCount = matches
+        .where((match) => match.status == MatchStatus.finished)
+        .length;
+    final allFinished = finishedCount == matches.length;
 
+    final label = allFinished
+        ? s.roundCompleted
+        : finishedCount == 0
+        ? s.roundUpcoming
+        : s.roundInProgress;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.sm),
+      child: Row(
+        children: [
+          Flexible(
+            child: Text(
+              s.roundTitle(roundNumber),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          StatusChip(
+            key: ValueKey('roundStatus-$roundNumber'),
+            finished: allFinished,
+            label: label,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMatchCard(Match match, {bool tappable = true}) {
+    final s = S.of(context);
     final isFinished = match.status == MatchStatus.finished;
-    final homeWon = isFinished && match.winnerTeamId == match.homeTeamId;
-    final awayWon = isFinished && match.winnerTeamId == match.awayTeamId;
-
     final goals = match.id == null ? <Goal>[] : _goalsByMatch[match.id!] ?? [];
 
-    final homeScore = goals
-        .where((goal) => goal.teamId == match.homeTeamId)
-        .length;
+    final winner = !isFinished || match.winnerTeamId == null
+        ? null
+        : match.winnerTeamId == match.homeTeamId
+        ? MatchWinner.home
+        : match.winnerTeamId == match.awayTeamId
+        ? MatchWinner.away
+        : null;
 
-    final awayScore = goals
-        .where((goal) => goal.teamId == match.awayTeamId)
-        .length;
-
-    return Card(
-      elevation: 1,
-      margin: const EdgeInsets.only(bottom: 8),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => _openMatchDetails(match),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      homeTeam,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    if (homeWon)
-                      Container(width: 35, height: 2, color: Colors.black),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Column(
-                  children: [
-                    Text(
-                      isFinished ? '$homeScore - $awayScore' : S.of(context).vs,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      isFinished
-                          ? S.of(context).finished
-                          : S.of(context).scheduled,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: isFinished ? Colors.green : Colors.grey,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      awayTeam,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    if (awayWon)
-                      Container(width: 35, height: 2, color: Colors.black),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 4),
-              const Icon(Icons.chevron_right, size: 20, color: Colors.grey),
-            ],
-          ),
-        ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: MatchCard(
+        key: match.id == null ? null : ValueKey('match-${match.id}'),
+        homeName: _teamNames[match.homeTeamId] ?? s.unknownTeam,
+        awayName: _teamNames[match.awayTeamId] ?? s.unknownTeam,
+        isFinished: isFinished,
+        homeScore: goals.where((g) => g.teamId == match.homeTeamId).length,
+        awayScore: goals.where((g) => g.teamId == match.awayTeamId).length,
+        winner: winner,
+        onTap: tappable ? () => _openMatchDetails(match) : null,
       ),
     );
   }
 
   Widget _buildEmptyState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.calendar_month_outlined,
-              size: 56,
-              color: Colors.grey,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              S.of(context).noMatchesYet,
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              S.of(context).addTwoTeamsToGenerateSchedule,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 20),
-            FilledButton.icon(
-              onPressed: _isGenerating
-                  ? null
-                  : widget.tournament.matchType == MatchType.knockout
-                  ? _generateKnockoutDraw
-                  : _generateSchedule,
-              icon: _isGenerating
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.auto_awesome),
-              label: Text(
-                _isGenerating
-                    ? S.of(context).generating
-                    : widget.tournament.matchType == MatchType.knockout
-                    ? S.of(context).generateDraw
-                    : S.of(context).generateSchedule,
-              ),
-            ),
-          ],
+    final s = S.of(context);
+    final isKnockout = widget.tournament.matchType == MatchType.knockout;
+
+    return EmptyState(
+      icon: Icons.calendar_month_outlined,
+      title: s.noMatchesYet,
+      hint: s.addTwoTeamsToGenerateSchedule,
+      action: FilledButton.icon(
+        onPressed: _isGenerating
+            ? null
+            : isKnockout
+            ? _generateKnockoutDraw
+            : _generateSchedule,
+        icon: _isGenerating
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.auto_awesome),
+        label: Text(
+          _isGenerating
+              ? s.generating
+              : isKnockout
+              ? s.generateDraw
+              : s.generateSchedule,
         ),
       ),
     );
   }
 
   Widget _buildErrorState() {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(_error!),
-          const SizedBox(height: 12),
-          OutlinedButton(
-            onPressed: _loadData,
-            child: Text(S.of(context).retry),
-          ),
-        ],
-      ),
-    );
+    return ErrorState(message: _error!, onRetry: _loadData);
   }
 }

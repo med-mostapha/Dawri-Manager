@@ -63,6 +63,7 @@ Future<void> _pumpHome(
   TournamentViewModel viewModel, {
   Locale locale = const Locale('en'),
   ThemeData? theme,
+  ValueChanged<ThemeMode>? onThemeModeChanged,
 }) async {
   await tester.pumpWidget(
     ChangeNotifierProvider<TournamentViewModel>.value(
@@ -77,7 +78,11 @@ Future<void> _pumpHome(
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: S.delegate.supportedLocales,
-        home: HomePage(title: 'Dawri Manager', onLanguageChanged: (_) {}),
+        home: HomePage(
+          title: 'Dawri Manager',
+          onLanguageChanged: (_) {},
+          onThemeModeChanged: onThemeModeChanged,
+        ),
       ),
     ),
   );
@@ -249,5 +254,43 @@ void main() {
     expectNameNeverCut(longName);
     // The tournament type label uses it too.
     expectNameNeverCut('Knockout');
+  });
+
+  group('light/dark button', () {
+    testWidgets('in light mode it offers dark and switches to dark', (
+      tester,
+    ) async {
+      ThemeMode? picked;
+      await _pumpHome(
+        tester,
+        _FakeTournamentViewModel(fixed: _tournaments),
+        onThemeModeChanged: (mode) => picked = mode,
+      );
+
+      expect(find.byTooltip('Switch to dark mode'), findsOneWidget);
+      expect(find.byIcon(Icons.dark_mode_outlined), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('themeModeButton')));
+      expect(picked, ThemeMode.dark);
+    });
+
+    testWidgets('in dark mode it offers light and switches to light', (
+      tester,
+    ) async {
+      ThemeMode? picked;
+      await _pumpHome(
+        tester,
+        _FakeTournamentViewModel(fixed: _tournaments),
+        theme: AppTheme.dark(),
+        locale: const Locale('ar'),
+        onThemeModeChanged: (mode) => picked = mode,
+      );
+
+      expect(find.byTooltip('التبديل إلى الوضع الفاتح'), findsOneWidget);
+      expect(find.byIcon(Icons.light_mode_outlined), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('themeModeButton')));
+      expect(picked, ThemeMode.light);
+    });
   });
 }

@@ -362,6 +362,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "ل: لعب  ف: فاز  ت: تعادل  خ: خسر\nله: أهداف له  عليه: أهداف عليه  ف.أ: فارق الأهداف  ن: النقاط",
     ),
     "standingsTable": MessageLookupByLibrary.simpleMessage("جدول الترتيب"),
+    "switchToDarkMode": MessageLookupByLibrary.simpleMessage(
+      "التبديل إلى الوضع الداكن",
+    ),
+    "switchToLightMode": MessageLookupByLibrary.simpleMessage(
+      "التبديل إلى الوضع الفاتح",
+    ),
     "team": MessageLookupByLibrary.simpleMessage("الفريق"),
     "teamName": MessageLookupByLibrary.simpleMessage("اسم الفريق"),
     "teamNameRequired": MessageLookupByLibrary.simpleMessage(

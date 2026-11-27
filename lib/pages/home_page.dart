@@ -19,10 +19,14 @@ import 'package:tournament_organizer/widgets/error_state.dart';
 class HomePage extends StatefulWidget {
   final ValueChanged<Locale> onLanguageChanged;
 
+  /// Called with the mode the user switched to (light or dark).
+  final ValueChanged<ThemeMode>? onThemeModeChanged;
+
   const HomePage({
     super.key,
     required this.title,
     required this.onLanguageChanged,
+    this.onThemeModeChanged,
   });
 
   final String title;
@@ -71,6 +75,7 @@ class _HomePageState extends State<HomePage> {
               const PopupMenuItem(value: 'en', child: Text('English')),
             ],
           ),
+          _themeButton(),
           IconButton(
             onPressed: () => viewModel.loadTournaments(),
             tooltip: s.refreshTournaments,
@@ -118,6 +123,24 @@ class _HomePageState extends State<HomePage> {
               : _tournamentCard(tournaments[index - 1]),
         ),
       },
+    );
+  }
+
+  /// Switches to the opposite of what is on screen now (which may come
+  /// from the phone's setting until the user picks one).
+  Widget _themeButton() {
+    final s = S.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return IconButton(
+      key: const ValueKey('themeModeButton'),
+      tooltip: isDark ? s.switchToLightMode : s.switchToDarkMode,
+      onPressed: widget.onThemeModeChanged == null
+          ? null
+          : () => widget.onThemeModeChanged!(
+              isDark ? ThemeMode.light : ThemeMode.dark,
+            ),
+      icon: Icon(isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
     );
   }
 

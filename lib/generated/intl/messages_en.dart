@@ -358,6 +358,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "P: Played  W: Won  D: Drawn  L: Lost\nGF: Goals For  GA: Goals Against  GD: Goal Difference  PTS: Points",
     ),
     "standingsTable": MessageLookupByLibrary.simpleMessage("Standings table"),
+    "switchToDarkMode": MessageLookupByLibrary.simpleMessage(
+      "Switch to dark mode",
+    ),
+    "switchToLightMode": MessageLookupByLibrary.simpleMessage(
+      "Switch to light mode",
+    ),
     "team": MessageLookupByLibrary.simpleMessage("Team"),
     "teamName": MessageLookupByLibrary.simpleMessage("Team name"),
     "teamNameRequired": MessageLookupByLibrary.simpleMessage(

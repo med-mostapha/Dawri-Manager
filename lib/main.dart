@@ -12,6 +12,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'package:tournament_organizer/theme/app_theme.dart';
 import 'package:tournament_organizer/utils/locale_storage.dart';
+import 'package:tournament_organizer/utils/theme_mode_storage.dart';
 
 import 'generated/l10n.dart';
 
@@ -24,10 +25,15 @@ Future<void> main() async {
   final localeStorage = LocaleStorage();
   final savedLocale = await localeStorage.load();
 
+  final themeModeStorage = ThemeModeStorage();
+  final savedThemeMode = await themeModeStorage.load();
+
   runApp(
     MyApp(
       initialLocale: savedLocale ?? defaultLocale,
       localeStorage: localeStorage,
+      initialThemeMode: savedThemeMode,
+      themeModeStorage: themeModeStorage,
     ),
   );
 }
@@ -37,10 +43,16 @@ class MyApp extends StatefulWidget {
     super.key,
     this.initialLocale = defaultLocale,
     required this.localeStorage,
+    this.initialThemeMode = ThemeMode.system,
+    required this.themeModeStorage,
   });
 
   final Locale initialLocale;
   final LocaleStorage localeStorage;
+
+  /// [ThemeMode.system] follows the phone until the user picks one.
+  final ThemeMode initialThemeMode;
+  final ThemeModeStorage themeModeStorage;
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -50,10 +62,14 @@ class _MyAppState extends State<MyApp> {
   late final ValueNotifier<Locale> _locale = ValueNotifier(
     widget.initialLocale,
   );
+  late final ValueNotifier<ThemeMode> _themeMode = ValueNotifier(
+    widget.initialThemeMode,
+  );
 
   @override
   void dispose() {
     _locale.dispose();
+    _themeMode.dispose();
     super.dispose();
   }
 
@@ -78,9 +94,9 @@ class _MyAppState extends State<MyApp> {
           create: (_) => TopScorersViewModel(databaseServices),
         ),
       ],
-      child: ValueListenableBuilder<Locale>(
-        valueListenable: _locale,
-        builder: (context, locale, child) {
+      child: ListenableBuilder(
+        listenable: Listenable.merge([_locale, _themeMode]),
+        builder: (context, child) {
           return MaterialApp(
             localizationsDelegates: [
               S.delegate,
@@ -93,7 +109,7 @@ class _MyAppState extends State<MyApp> {
             title: 'Dawri Manager',
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
-            themeMode: ThemeMode.system,
+            themeMode: _themeMode.value,
             home: Builder(
               builder: (context) {
                 return HomePage(
@@ -102,10 +118,14 @@ class _MyAppState extends State<MyApp> {
                     _locale.value = locale;
                     widget.localeStorage.save(locale);
                   },
+                  onThemeModeChanged: (mode) {
+                    _themeMode.value = mode;
+                    widget.themeModeStorage.save(mode);
+                  },
                 );
               },
             ),
-            locale: locale,
+            locale: _locale.value,
           );
         },
       ),

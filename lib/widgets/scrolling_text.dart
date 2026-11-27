@@ -6,8 +6,9 @@ import 'package:flutter/rendering.dart';
 /// One line of text that never cuts a long value with "…".
 ///
 /// - Fits: a normal [Text].
-/// - Too long: slides like a news ticker to show the end, pauses, slides
-///   back, pauses, and repeats. Arabic (RTL) starts from the right.
+/// - Too long: waits, slides like a news ticker until the last letter is
+///   fully visible, waits, jumps straight back to the start, and repeats.
+///   Arabic (RTL) starts from the right.
 /// - "Remove animations" on (accessibility): no movement, ellipsis instead.
 ///
 /// Use it for values users type (tournament, team and player names) and
@@ -31,7 +32,7 @@ class ScrollingText extends StatelessWidget {
   /// Sliding speed in logical pixels per second.
   final double velocity;
 
-  /// Wait at each end before sliding again.
+  /// Wait at the start and at the end.
   final Duration pause;
 
   @override
@@ -184,12 +185,15 @@ class _Marquee extends StatefulWidget {
 class _MarqueeState extends State<_Marquee> {
   final _controller = ScrollController();
   Timer? _timer;
-  bool _towardsEnd = true;
+
+  /// Which edges currently hide text, and so get a soft fade.
+  ({bool start, bool end}) _fades = (start: false, end: true);
 
   @override
   void initState() {
     super.initState();
-    _schedule();
+    _controller.addListener(_updateFades);
+    _schedule(_slideToEnd);
   }
 
   @override
@@ -199,21 +203,30 @@ class _MarqueeState extends State<_Marquee> {
     super.dispose();
   }
 
-  void _schedule() {
+  void _schedule(void Function() step) {
     _timer?.cancel();
-    _timer = Timer(widget.pause, _slide);
+    _timer = Timer(widget.pause, step);
   }
 
-  Future<void> _slide() async {
+  void _updateFades() {
+    if (!_controller.hasClients) return;
+
+    final fades = edgeFades(
+      _controller.position.pixels,
+      _controller.position.maxScrollExtent,
+    );
+    if (fades != _fades) setState(() => _fades = fades);
+  }
+
+  Future<void> _slideToEnd() async {
     if (!mounted || !_controller.hasClients) return;
 
     final position = _controller.position;
-    final target = _towardsEnd ? position.maxScrollExtent : 0.0;
-    final distance = (target - position.pixels).abs();
+    final distance = position.maxScrollExtent - position.pixels;
 
     if (distance > 0) {
       await _controller.animateTo(
-        target,
+        position.maxScrollExtent,
         duration: Duration(
           milliseconds: (distance / widget.velocity * 1000).round(),
         ),
@@ -222,23 +235,39 @@ class _MarqueeState extends State<_Marquee> {
     }
 
     if (!mounted) return;
+    _schedule(_backToStart);
+  }
 
-    _towardsEnd = !_towardsEnd;
-    _schedule();
+  /// No backwards slide: show the beginning again straight away.
+  void _backToStart() {
+    if (!mounted || !_controller.hasClients) return;
+
+    _controller.jumpTo(0);
+    _schedule(_slideToEnd);
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final opaque = colors.onSurface;
+    final opaque = Theme.of(context).colorScheme.onSurface;
     final clear = opaque.withValues(alpha: 0);
 
-    // Soft edges instead of letters cut in half. Only the alpha matters.
+    // Soft edge only where text is hidden, so the first letters (at the
+    // start) and the last letters (at the end) are never under the fade.
+    // Only the alpha matters for BlendMode.dstIn.
     return ShaderMask(
       blendMode: BlendMode.dstIn,
       shaderCallback: (bounds) => LinearGradient(
-        colors: [clear, opaque, opaque, clear],
-        stops: const [0, 0.06, 0.94, 1],
+        begin: AlignmentDirectional.centerStart.resolve(
+          Directionality.of(context),
+        ),
+        end: AlignmentDirectional.centerEnd.resolve(Directionality.of(context)),
+        colors: [
+          _fades.start ? clear : opaque,
+          opaque,
+          opaque,
+          _fades.end ? clear : opaque,
+        ],
+        stops: const [0, 0.08, 0.92, 1],
       ).createShader(bounds),
       child: SingleChildScrollView(
         controller: _controller,
@@ -253,4 +282,12 @@ class _MarqueeState extends State<_Marquee> {
       ),
     );
   }
+}
+
+/// Which edges of a sliding text hide letters: the start edge once it has
+/// moved, the end edge until the last letter is reached.
+@visibleForTesting
+({bool start, bool end}) edgeFades(double pixels, double maxScrollExtent) {
+  const tolerance = 0.5;
+  return (start: pixels > tolerance, end: pixels < maxScrollExtent - tolerance);
 }

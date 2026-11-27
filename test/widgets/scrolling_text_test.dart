@@ -51,7 +51,7 @@ void main() {
     expect(find.byType(Scrollable), findsNothing);
   });
 
-  testWidgets('a long text slides to the end, pauses, then slides back', (
+  testWidgets('a long text slides to the very end, then jumps to the start', (
     tester,
   ) async {
     await _pump(tester, _long);
@@ -62,13 +62,32 @@ void main() {
     expect(_offset(tester), 0);
     expect(_maxOffset(tester), greaterThan(0));
 
-    await tester.pump(const Duration(milliseconds: 1500)); // first pause
+    await tester.pump(const Duration(milliseconds: 1500)); // pause at start
     await tester.pumpAndSettle(); // slide to the end
     expect(_offset(tester), _maxOffset(tester));
 
-    await tester.pump(const Duration(milliseconds: 1500)); // pause at end
-    await tester.pumpAndSettle(); // slide back
+    // Pause at the end: it stays on the last letters.
+    await tester.pump(const Duration(milliseconds: 1000));
+    expect(_offset(tester), _maxOffset(tester));
+
+    // Then it shows the start again in one step: no backwards slide.
+    await tester.pump(const Duration(milliseconds: 500));
     expect(_offset(tester), 0);
+    expect(tester.hasRunningAnimations, isFalse);
+
+    // And the cycle starts again.
+    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.pumpAndSettle();
+    expect(_offset(tester), _maxOffset(tester));
+  });
+
+  test('fade only on edges that hide text, so the last letter is clear', () {
+    // At the start: only the end edge hides text.
+    expect(edgeFades(0, 120), (start: false, end: true));
+    // Sliding: both edges hide text.
+    expect(edgeFades(60, 120), (start: true, end: true));
+    // At the end: the last letters are fully visible (no end fade).
+    expect(edgeFades(120, 120), (start: true, end: false));
   });
 
   testWidgets('Arabic (RTL) starts from the right and slides left', (

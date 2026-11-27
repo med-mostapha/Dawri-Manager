@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:tournament_organizer/widgets/scrolling_text.dart';
+
 import 'package:flutter/material.dart';
 
 import 'package:tournament_organizer/models/tournament.dart';
@@ -110,10 +112,8 @@ class _TournamentDetailsPageState extends State<TournamentDetailsPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(_sectionTitle(s, isKnockout)),
-            Text(
+            ScrollingText(
               tournament.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

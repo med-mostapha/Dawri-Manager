@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tournament_organizer/widgets/scrolling_text.dart';
 import 'package:provider/provider.dart';
 
 import 'package:tournament_organizer/database/database_helper.dart';
@@ -435,11 +436,9 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     final theme = Theme.of(context);
 
     Widget teamName(String name) => Expanded(
-      child: Text(
+      child: ScrollingText(
         name,
         textAlign: TextAlign.center,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
         style: theme.textTheme.titleMedium,
       ),
     );
@@ -525,10 +524,8 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
         s.unknownPlayer;
 
     final label = Flexible(
-      child: Text(
+      child: ScrollingText(
         '$playerName ${goal.minute == null ? "—" : "(${goal.minute}′)"}',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
       ),
     );
     final ball = Icon(Icons.sports_soccer, size: 16, color: colors.primary);

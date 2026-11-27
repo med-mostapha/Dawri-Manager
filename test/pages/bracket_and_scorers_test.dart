@@ -3,6 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
+import '../helpers/long_names.dart';
+
 import 'package:tournament_organizer/database/database_helper.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
 import 'package:tournament_organizer/models/app_error.dart';
@@ -20,17 +22,21 @@ import 'package:tournament_organizer/widgets/error_state.dart';
 import 'package:tournament_organizer/widgets/match_card.dart';
 
 class _FakeDb extends DatabaseHelper {
-  _FakeDb({this.matches = const [], this.fail = false})
-    : super.forTesting('unused.db');
+  _FakeDb({
+    this.matches = const [],
+    this.fail = false,
+    this.firstTeamName = 'Eagles',
+  }) : super.forTesting('unused.db');
 
   final List<Match> matches;
   final bool fail;
+  final String firstTeamName;
 
   @override
   Future<List<Team>> getTeamsByTournament(int tournamentId) async {
     if (fail) throw Exception('disk error');
     return [
-      Team(id: 1, tournamentId: 1, name: 'Eagles'),
+      Team(id: 1, tournamentId: 1, name: firstTeamName),
       Team(id: 2, tournamentId: 1, name: 'Falcons'),
       Team(id: 3, tournamentId: 1, name: 'Hope'),
       Team(id: 4, tournamentId: 1, name: 'Stars'),
@@ -252,6 +258,48 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('متصدر الهدافين'), findsOneWidget);
+    });
+  });
+
+  group('long names', () {
+    testWidgets('bracket rows slide a very long team name', (tester) async {
+      await _pump(
+        tester,
+        BracketPage(
+          tournament: _cup,
+          databaseHelper: _FakeDb(
+            matches: _bracketMatches,
+            firstTeamName: longName,
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expectNameNeverCut(longName);
+    });
+
+    testWidgets('top scorers: hero card and rows slide long names', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        TopScorersPage(tournament: _cup),
+        scorers: _FakeScorers(
+          fixed: const [
+            TopScorer(
+              playerId: 1,
+              playerName: longName,
+              teamId: 1,
+              teamName: longArabicName,
+              goals: 5,
+            ),
+          ],
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expectNameNeverCut(longName);
+      expectNameNeverCut(longArabicName);
     });
   });
 }

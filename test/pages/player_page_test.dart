@@ -3,6 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
+import '../helpers/long_names.dart';
+
 import 'package:tournament_organizer/database/database_helper.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
 import 'package:tournament_organizer/models/app_error.dart';
@@ -114,5 +116,18 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('3 لاعبين'), findsOneWidget);
+  });
+
+  testWidgets('a very long player name slides instead of being cut', (
+    tester,
+  ) async {
+    await _pumpPlayers(
+      tester,
+      _FakePlayerViewModel(
+        fixed: [Player(id: 1, teamId: 1, name: longName, age: 20)],
+      ),
+    );
+
+    expectNameNeverCut(longName);
   });
 }

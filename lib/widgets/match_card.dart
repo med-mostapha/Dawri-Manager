@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tournament_organizer/widgets/scrolling_text.dart';
 
 import 'package:tournament_organizer/generated/l10n.dart';
 import 'package:tournament_organizer/theme/app_spacing.dart';
@@ -118,11 +119,9 @@ class _TeamName extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
+        ScrollingText(
           name,
           textAlign: TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
           style: theme.textTheme.titleSmall?.copyWith(
             color: isWinner ? colors.primary : colors.onSurface,
           ),
@@ -231,10 +230,8 @@ class _BracketRow extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
-            child: Text(
+            child: ScrollingText(
               name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleSmall?.copyWith(
                 color: color,
                 fontWeight: isWinner ? FontWeight.w700 : FontWeight.w500,

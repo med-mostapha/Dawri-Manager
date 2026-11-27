@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 /// One line of text that never cuts a long value with "…".
 ///
@@ -36,51 +37,130 @@ class ScrollingText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveStyle = DefaultTextStyle.of(context).style.merge(style);
+    final direction = Directionality.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final painter = TextPainter(
-          text: TextSpan(text: text, style: effectiveStyle),
-          textDirection: Directionality.of(context),
-          textScaler: MediaQuery.textScalerOf(context),
-          maxLines: 1,
-        )..layout();
-        final textWidth = painter.width;
-        painter.dispose();
-
-        final fits =
-            !constraints.hasBoundedWidth || textWidth <= constraints.maxWidth;
-
-        if (fits) {
-          return Text(
-            text,
-            style: style,
-            textAlign: textAlign,
+    // LayoutBuilder can't report intrinsic sizes (IntrinsicHeight, dialogs),
+    // so this wrapper answers them with the size of one line of text.
+    return _OneLineIntrinsics(
+      text: text,
+      style: effectiveStyle,
+      textDirection: direction,
+      textScaler: scaler,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final painter = TextPainter(
+            text: TextSpan(text: text, style: effectiveStyle),
+            textDirection: direction,
+            textScaler: scaler,
             maxLines: 1,
-            softWrap: false,
-          );
-        }
+          )..layout();
+          final textWidth = painter.width;
+          painter.dispose();
 
-        if (MediaQuery.disableAnimationsOf(context)) {
-          return Text(
-            text,
+          final fits =
+              !constraints.hasBoundedWidth || textWidth <= constraints.maxWidth;
+
+          if (fits) {
+            return Text(
+              text,
+              style: style,
+              textAlign: textAlign,
+              maxLines: 1,
+              softWrap: false,
+            );
+          }
+
+          if (MediaQuery.disableAnimationsOf(context)) {
+            return Text(
+              text,
+              style: style,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            );
+          }
+
+          return _Marquee(
+            // A new text or width restarts from the beginning.
+            key: ValueKey('$text|${constraints.maxWidth}'),
+            text: text,
             style: style,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            velocity: velocity,
+            pause: pause,
           );
-        }
-
-        return _Marquee(
-          // A new text or width restarts from the beginning.
-          key: ValueKey('$text|${constraints.maxWidth}'),
-          text: text,
-          style: style,
-          velocity: velocity,
-          pause: pause,
-        );
-      },
+        },
+      ),
     );
   }
+}
+
+/// Reports the size of [text] on one line for intrinsic and dry layout,
+/// without running its child's layout callback.
+class _OneLineIntrinsics extends SingleChildRenderObjectWidget {
+  const _OneLineIntrinsics({
+    required this.text,
+    required this.style,
+    required this.textDirection,
+    required this.textScaler,
+    required super.child,
+  });
+
+  final String text;
+  final TextStyle style;
+  final TextDirection textDirection;
+  final TextScaler textScaler;
+
+  @override
+  _RenderOneLineIntrinsics createRenderObject(BuildContext context) =>
+      _RenderOneLineIntrinsics(_measure());
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderOneLineIntrinsics renderObject,
+  ) {
+    renderObject.textSize = _measure();
+  }
+
+  Size _measure() {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: textDirection,
+      textScaler: textScaler,
+      maxLines: 1,
+    )..layout();
+    final size = painter.size;
+    painter.dispose();
+    return size;
+  }
+}
+
+class _RenderOneLineIntrinsics extends RenderProxyBox {
+  _RenderOneLineIntrinsics(this._textSize);
+
+  Size _textSize;
+
+  set textSize(Size value) {
+    if (value == _textSize) return;
+    _textSize = value;
+    markNeedsLayout();
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) => 0;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => _textSize.width;
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _textSize.height;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _textSize.height;
+
+  @override
+  Size computeDryLayout(covariant BoxConstraints constraints) =>
+      constraints.constrain(_textSize);
 }
 
 class _Marquee extends StatefulWidget {

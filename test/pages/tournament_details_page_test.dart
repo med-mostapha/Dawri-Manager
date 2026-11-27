@@ -6,6 +6,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
+import '../helpers/long_names.dart';
+
 import 'package:tournament_organizer/database/database_helper.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
 import 'package:tournament_organizer/models/tournament.dart';
@@ -77,6 +79,7 @@ Future<void> _pumpWithStubs(
   MatchType type = MatchType.singleRound,
   Locale locale = const Locale('en'),
   ThemeData? theme,
+  String name = 'Cup',
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -92,7 +95,7 @@ Future<void> _pumpWithStubs(
       home: TournamentDetailsPage(
         tournament: Tournament(
           id: 1,
-          name: 'Cup',
+          name: name,
           createdAt: 'now',
           matchType: type,
         ),
@@ -238,5 +241,14 @@ void main() {
       );
       expect(find.text('الفرق'), findsWidgets);
     });
+  });
+
+  testWidgets('a very long tournament name slides in the app bar', (
+    tester,
+  ) async {
+    await _pumpWithStubs(tester, name: longName);
+
+    expect(tester.takeException(), isNull);
+    expectNameNeverCut(longName);
   });
 }

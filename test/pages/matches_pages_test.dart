@@ -3,6 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
+import '../helpers/long_names.dart';
+
 import 'package:tournament_organizer/database/database_helper.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
 import 'package:tournament_organizer/models/goal.dart';
@@ -21,15 +23,19 @@ import 'package:tournament_organizer/widgets/status_chip.dart';
 
 /// Fixed data instead of SQLite.
 class _FakeDb extends DatabaseHelper {
-  _FakeDb({this.matches = const [], this.goals = const []})
-    : super.forTesting('unused.db');
+  _FakeDb({
+    this.matches = const [],
+    this.goals = const [],
+    this.firstTeamName = 'Eagles',
+  }) : super.forTesting('unused.db');
 
   final List<Match> matches;
   final List<Goal> goals;
+  final String firstTeamName;
 
   @override
   Future<List<Team>> getTeamsByTournament(int tournamentId) async => [
-    Team(id: 1, tournamentId: 1, name: 'Eagles'),
+    Team(id: 1, tournamentId: 1, name: firstTeamName),
     Team(id: 2, tournamentId: 1, name: 'Falcons'),
     Team(id: 3, tournamentId: 1, name: 'Hope'),
     Team(id: 4, tournamentId: 1, name: 'Stars'),
@@ -58,15 +64,17 @@ class _FakeTournamentViewModel extends TournamentViewModel {
 }
 
 class _FakeGoalViewModel extends GoalViewModel {
-  _FakeGoalViewModel(this.fixed) : super(DatabaseHelper.forTesting('u.db'));
+  _FakeGoalViewModel(this.fixed, {this.playerPrefix = 'Player'})
+    : super(DatabaseHelper.forTesting('u.db'));
 
   final List<Goal> fixed;
+  final String playerPrefix;
 
   @override
   List<Goal> get goals => fixed;
 
   @override
-  String? playerName(int playerId) => 'Player $playerId';
+  String? playerName(int playerId) => '$playerPrefix $playerId';
 
   @override
   Future<void> loadGoals(int matchId) async {}
@@ -338,6 +346,53 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('long names', () {
+    testWidgets('match cards slide a very long team name', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          MatchesPage(
+            tournament: _league,
+            databaseHelper: _FakeDb(
+              matches: const [_finished, _scheduled],
+              goals: _goals,
+              firstTeamName: longName,
+            ),
+          ),
+          tournaments: _FakeTournamentViewModel(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expectNameNeverCut(longName);
+    });
+
+    testWidgets('match details: score card team and goal scorer slide', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          MatchDetailsPage(
+            match: _scheduled,
+            tournament: _league,
+            databaseHelper: _FakeDb(firstTeamName: longArabicName),
+          ),
+          tournaments: _FakeTournamentViewModel(),
+          goals: _FakeGoalViewModel(
+            _goals.map((g) => g.copyWith(matchId: _scheduled.id)).toList(),
+            playerPrefix: longName,
+          ),
+          locale: const Locale('ar'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expectNameNeverCut(longArabicName);
+      expectNameNeverCut('$longName 7');
     });
   });
 }

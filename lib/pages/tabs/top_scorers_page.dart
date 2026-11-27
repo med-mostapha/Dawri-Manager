@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../widgets/scrolling_text.dart';
+
 import 'package:provider/provider.dart';
 import 'package:tournament_organizer/utils/app_error_l10n.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
@@ -136,16 +139,12 @@ class _TopScorerHero extends StatelessWidget {
                       color: colors.onSurfaceVariant,
                     ),
                   ),
-                  Text(
+                  ScrollingText(
                     scorer.playerName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.headlineSmall,
                   ),
-                  Text(
+                  ScrollingText(
                     scorer.teamName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
@@ -225,25 +224,23 @@ class _ScorerRow extends StatelessWidget {
         ),
         Expanded(
           flex: 3,
-          child: Text(
-            _isHeader ? s.player : scorer!.playerName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: _isHeader ? labelStyle : theme.textTheme.titleSmall,
-          ),
+          child: _isHeader
+              ? Text(s.player, maxLines: 1, style: labelStyle)
+              : ScrollingText(
+                  scorer!.playerName,
+                  style: theme.textTheme.titleSmall,
+                ),
         ),
         Expanded(
           flex: 3,
-          child: Text(
-            _isHeader ? s.team : scorer!.teamName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: _isHeader
-                ? labelStyle
-                : theme.textTheme.bodySmall?.copyWith(
+          child: _isHeader
+              ? Text(s.team, maxLines: 1, style: labelStyle)
+              : ScrollingText(
+                  scorer!.teamName,
+                  style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),
-          ),
+                ),
         ),
         SizedBox(
           width: 56,

@@ -3,6 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
+import '../helpers/long_names.dart';
+
 import 'package:tournament_organizer/database/database_helper.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
 import 'package:tournament_organizer/models/app_error.dart';
@@ -225,5 +227,27 @@ void main() {
     final ready = tester.getRect(find.text('Ready for the pitch'));
     // LTR: the hint starts at least 16px after the count text's column.
     expect(ready.left - count.right, greaterThanOrEqualTo(16));
+  });
+
+  testWidgets('a very long tournament name slides instead of being cut', (
+    tester,
+  ) async {
+    await _pumpHome(
+      tester,
+      _FakeTournamentViewModel(
+        fixed: [
+          Tournament(
+            id: 9,
+            name: longName,
+            createdAt: '2026-03-15 20:30',
+            matchType: MatchType.knockout,
+          ),
+        ],
+      ),
+    );
+
+    expectNameNeverCut(longName);
+    // The tournament type label uses it too.
+    expectNameNeverCut('Knockout');
   });
 }

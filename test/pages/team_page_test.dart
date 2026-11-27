@@ -3,6 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
+import '../helpers/long_names.dart';
+
 import 'package:tournament_organizer/database/database_helper.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
 import 'package:tournament_organizer/models/app_error.dart';
@@ -15,10 +17,10 @@ import 'package:tournament_organizer/viewmodels/team_view_model.dart';
 
 /// Serves a fixed number of teams so the page needs no database.
 class _FakeTeamViewModel extends TeamViewModel {
-  _FakeTeamViewModel(int count)
+  _FakeTeamViewModel(int count, {String prefix = 'Team'})
     : _fixed = [
         for (var i = 1; i <= count; i++)
-          Team(id: i, tournamentId: 1, name: 'Team $i'),
+          Team(id: i, tournamentId: 1, name: '$prefix $i'),
       ],
       super(DatabaseHelper.forTesting('unused.db'));
 
@@ -44,12 +46,13 @@ Future<void> _pumpTeams(
   WidgetTester tester, {
   required MatchType type,
   required int teamCount,
+  String prefix = 'Team',
   Locale locale = const Locale('en'),
   ThemeData? theme,
 }) async {
   await tester.pumpWidget(
     ChangeNotifierProvider<TeamViewModel>.value(
-      value: _FakeTeamViewModel(teamCount),
+      value: _FakeTeamViewModel(teamCount, prefix: prefix),
       child: MaterialApp(
         theme: theme ?? AppTheme.light(),
         locale: locale,
@@ -154,5 +157,18 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('6 فرق'), findsOneWidget);
     expect(find.text('11 لاعباً'), findsNWidgets(6));
+  });
+
+  testWidgets('a very long team name slides instead of being cut', (
+    tester,
+  ) async {
+    await _pumpTeams(
+      tester,
+      type: MatchType.singleRound,
+      teamCount: 1,
+      prefix: longName,
+    );
+
+    expectNameNeverCut('$longName 1');
   });
 }

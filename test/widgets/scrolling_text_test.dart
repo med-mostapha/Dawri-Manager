@@ -101,4 +101,48 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     // The test framework fails here by itself if a timer is still pending.
   });
+
+  testWidgets('works inside IntrinsicHeight and dialogs (intrinsic sizes)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: Column(
+            children: [
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Expanded(child: ScrollingText(_long)),
+                    Expanded(child: Container(height: 10)),
+                  ],
+                ),
+              ),
+              Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => showDialog<void>(
+                    context: context,
+                    builder: (_) => const AlertDialog(
+                      title: ScrollingText(_long),
+                      actions: [ScrollingText(_short)],
+                    ),
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text(_long), findsNWidgets(2));
+  });
 }

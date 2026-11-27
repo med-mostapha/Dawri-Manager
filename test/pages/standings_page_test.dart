@@ -3,6 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
+import '../helpers/long_names.dart';
+
 import 'package:tournament_organizer/database/database_helper.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
 import 'package:tournament_organizer/models/app_error.dart';
@@ -289,5 +291,31 @@ void main() {
     expect(leader.highlight, isFalse);
     // "Matches played" is shown in full, not cut off.
     expect(find.text('Matches played'), findsOneWidget);
+  });
+
+  testWidgets('a very long team name slides in the table and leader card', (
+    tester,
+  ) async {
+    await _pumpStandings(
+      tester,
+      const Locale('en'),
+      standings: const [
+        TeamStanding(
+          teamId: 1,
+          teamName: longName,
+          played: 1,
+          won: 1,
+          drawn: 0,
+          lost: 0,
+          goalsFor: 2,
+          goalsAgainst: 0,
+          points: 3,
+        ),
+        _eagles,
+      ],
+    );
+
+    expect(tester.takeException(), isNull);
+    expectNameNeverCut(longName);
   });
 }

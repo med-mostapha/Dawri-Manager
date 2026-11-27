@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tournament_organizer/widgets/scrolling_text.dart';
 import 'package:provider/provider.dart';
 import 'package:tournament_organizer/utils/app_error_l10n.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
@@ -80,10 +81,8 @@ class _PlayerPageState extends State<PlayerPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(s.players),
-            Text(
+            ScrollingText(
               widget.team.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -159,10 +158,8 @@ class _PlayerPageState extends State<PlayerPage> {
         foregroundColor: colors.onSecondaryContainer,
         child: const Icon(Icons.person_outline),
       ),
-      title: Text(
+      title: ScrollingText(
         player.name,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
         style: Theme.of(context).textTheme.titleSmall,
       ),
       subtitle: player.age == null

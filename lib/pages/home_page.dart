@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tournament_organizer/widgets/scrolling_text.dart';
 import 'package:provider/provider.dart';
 import 'package:tournament_organizer/utils/app_error_l10n.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
@@ -261,10 +262,8 @@ class _FormatChip extends StatelessWidget {
             Icon(icon, size: 14, color: colors.onSurfaceVariant),
             const SizedBox(width: AppSpacing.xs),
             Flexible(
-              child: Text(
+              child: ScrollingText(
                 label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),

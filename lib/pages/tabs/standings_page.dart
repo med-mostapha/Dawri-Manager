@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tournament_organizer/widgets/scrolling_text.dart';
 import 'package:provider/provider.dart';
 
 import 'package:tournament_organizer/models/tournament.dart';
@@ -209,10 +210,8 @@ class _StandingsPageState extends State<StandingsPage> {
                   DataCell(
                     SizedBox(
                       width: 110,
-                      child: Text(
+                      child: ScrollingText(
                         team.teamName,
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 1,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontWeight: index == 0
                               ? FontWeight.w700

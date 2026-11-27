@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tournament_organizer/widgets/scrolling_text.dart';
 
 import 'package:tournament_organizer/theme/app_spacing.dart';
 
@@ -69,12 +70,7 @@ class EntityCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      title,
-                      style: theme.textTheme.titleMedium,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    ScrollingText(title, style: theme.textTheme.titleMedium),
                     if (subtitle != null) ...[
                       const SizedBox(height: AppSpacing.xs),
                       DefaultTextStyle.merge(

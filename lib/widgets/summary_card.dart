@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tournament_organizer/widgets/scrolling_text.dart';
 
 import 'package:tournament_organizer/theme/app_colors.dart';
 import 'package:tournament_organizer/theme/app_spacing.dart';
@@ -53,14 +54,12 @@ class SummaryCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: AppSpacing.xs),
-            Text(
+            ScrollingText(
               value,
               style: theme.textTheme.titleLarge?.copyWith(
                 color: highlight ? status.onLeaderContainer : colors.onSurface,
               ),
               textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
             if (hint != null) ...[
               const SizedBox(height: AppSpacing.xs),

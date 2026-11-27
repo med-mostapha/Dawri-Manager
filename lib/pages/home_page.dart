@@ -214,7 +214,12 @@ class _TournamentsSummary extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Row(
           children: [
-            Icon(Icons.stadium_outlined, color: colors.primary, size: 28),
+            // primaryContainer is the brand green in both light and dark.
+            Icon(
+              Icons.stadium_outlined,
+              color: colors.primaryContainer,
+              size: 28,
+            ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
@@ -235,12 +240,27 @@ class _TournamentsSummary extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.md),
+            // A brand-green pill: small green text would be too faint on
+            // the dark card, white on brand green reads well in both modes.
             Flexible(
-              child: Text(
-                s.readyForPitch,
-                textAlign: TextAlign.end,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colors.primary,
+              child: DecoratedBox(
+                key: const ValueKey('readyForPitch'),
+                decoration: ShapeDecoration(
+                  color: colors.primaryContainer,
+                  shape: const StadiumBorder(),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xs,
+                  ),
+                  child: Text(
+                    s.readyForPitch,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colors.onPrimaryContainer,
+                    ),
+                  ),
                 ),
               ),
             ),

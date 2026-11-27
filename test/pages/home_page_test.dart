@@ -10,6 +10,7 @@ import 'package:tournament_organizer/generated/l10n.dart';
 import 'package:tournament_organizer/models/app_error.dart';
 import 'package:tournament_organizer/models/tournament.dart';
 import 'package:tournament_organizer/pages/home_page.dart';
+import 'package:tournament_organizer/theme/app_colors.dart';
 import 'package:tournament_organizer/theme/app_theme.dart';
 import 'package:tournament_organizer/utils/date_utils.dart';
 import 'package:tournament_organizer/viewmodels/tournament_view_model.dart';
@@ -293,4 +294,30 @@ void main() {
       expect(picked, ThemeMode.light);
     });
   });
+
+  for (final (name, theme) in [
+    ('light', AppTheme.light()),
+    ('dark', AppTheme.dark()),
+  ]) {
+    testWidgets('$name: summary icon and "Ready for the pitch" use the brand '
+        'green', (tester) async {
+      await _pumpHome(
+        tester,
+        _FakeTournamentViewModel(fixed: _tournaments),
+        theme: theme,
+      );
+
+      final icon = tester.widget<Icon>(find.byIcon(Icons.stadium_outlined));
+      expect(icon.color, AppColors.brand);
+
+      final pill = tester.widget<DecoratedBox>(
+        find.byKey(const ValueKey('readyForPitch')),
+      );
+      expect((pill.decoration as ShapeDecoration).color, AppColors.brand);
+      expect(
+        tester.widget<Text>(find.text('Ready for the pitch')).style!.color,
+        AppColors.onBrand,
+      );
+    });
+  }
 }

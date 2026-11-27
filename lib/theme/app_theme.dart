@@ -47,9 +47,17 @@ abstract final class AppTheme {
         clipBehavior: Clip.antiAlias,
       ),
 
+      // Selected tab: brand-green pill with a white icon, in both modes.
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: colors.surfaceContainer,
-        indicatorColor: colors.secondaryContainer,
+        indicatorColor: AppColors.brand,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? AppColors.onBrand
+                : colors.onSurfaceVariant,
+          ),
+        ),
         labelTextStyle: WidgetStatePropertyAll(textTheme.labelMedium),
       ),
 

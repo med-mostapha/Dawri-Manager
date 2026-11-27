@@ -76,6 +76,19 @@ void main() {
         );
       });
 
+      test('$name: selected tab is a brand pill with a white icon', () {
+        final nav = theme.navigationBarTheme;
+        expect(nav.indicatorColor, AppColors.brand);
+        expect(
+          nav.iconTheme!.resolve({WidgetState.selected})!.color,
+          AppColors.onBrand,
+        );
+        expect(
+          nav.iconTheme!.resolve({})!.color,
+          theme.colorScheme.onSurfaceVariant,
+        );
+      });
+
       test('$name: brand green stands out (>= 3:1) and its text reads '
           '(>= 4.5:1)', () {
         final c = theme.colorScheme;

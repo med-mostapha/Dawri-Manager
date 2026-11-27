@@ -69,13 +69,22 @@ abstract final class AppColors {
   );
 
   /// Dark scheme: DESIGN.md defines only light values and says both modes
-  /// come from one seed.
-  /// The other dark roles stay generated: the mint `primary` is what keeps
-  /// green text and icons readable on dark surfaces.
-  static final dark = ColorScheme.fromSeed(
-    seedColor: seed,
-    brightness: Brightness.dark,
-  ).copyWith(primaryContainer: brand, onPrimaryContainer: onBrand);
+  /// come from one seed. The generated green roles (a pale mint) are
+  /// replaced by the brand green, so the app's green is the same in light
+  /// and dark. The other dark roles stay generated.
+  static final dark =
+      ColorScheme.fromSeed(
+        seedColor: seed,
+        brightness: Brightness.dark,
+      ).copyWith(
+        primary: brand,
+        onPrimary: onBrand,
+        primaryContainer: brand,
+        onPrimaryContainer: onBrand,
+        // The light primary, as the inverse.
+        inversePrimary: const Color(0xFF006B2A),
+        surfaceTint: brand,
+      );
 }
 
 /// Colours the Material [ColorScheme] has no role for.
@@ -119,12 +128,12 @@ class AppStatusColors extends ThemeExtension<AppStatusColors> {
   );
 
   static const dark = AppStatusColors(
-    finished: Color(0xFF75DC84),
+    finished: AppColors.brand,
     scheduled: Color(0xFFBECABA),
     leaderGold: Color(0xFFF7BD48),
     leaderContainer: Color(0xFF5D4200),
     onLeaderContainer: Color(0xFFFFDEA6),
-    positive: Color(0xFF75DC84),
+    positive: AppColors.brand,
     negative: Color(0xFFFFB4AB),
   );
 

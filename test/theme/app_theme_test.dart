@@ -46,8 +46,12 @@ void main() {
     expect(
       dark.colorScheme,
       generated.copyWith(
+        primary: AppColors.brand,
+        onPrimary: AppColors.onBrand,
         primaryContainer: AppColors.brand,
         onPrimaryContainer: AppColors.onBrand,
+        inversePrimary: const Color(0xFF006B2A),
+        surfaceTint: AppColors.brand,
       ),
     );
   });
@@ -180,4 +184,43 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  for (final (name, theme) in [
+    ('light', AppTheme.light()),
+    ('dark', AppTheme.dark()),
+  ]) {
+    testWidgets('$name: filled buttons are brand green with white text', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: Scaffold(
+            body: FilledButton(onPressed: () {}, child: const Text('Next')),
+          ),
+        ),
+      );
+
+      final material = tester.widget<Material>(
+        find.descendant(
+          of: find.byType(FilledButton),
+          matching: find.byType(Material),
+        ),
+      );
+      final expected = name == 'dark'
+          ? AppColors.brand
+          : AppColors.light.primary;
+      expect(material.color, expected);
+      expect(material.textStyle?.color, AppColors.onBrand);
+    });
+  }
+
+  test('dark: no pale mint green left', () {
+    const mint = Color(0xFF75DC84);
+    final dark = AppTheme.dark();
+    expect(dark.colorScheme.primary, AppColors.brand);
+    expect(dark.colorScheme.onPrimary, AppColors.onBrand);
+    expect(AppStatusColors.dark.finished, isNot(mint));
+    expect(AppStatusColors.dark.positive, isNot(mint));
+  });
 }

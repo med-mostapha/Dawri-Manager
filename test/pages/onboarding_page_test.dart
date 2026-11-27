@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tournament_organizer/generated/l10n.dart';
 import 'package:tournament_organizer/pages/onboarding_page.dart';
+import 'package:tournament_organizer/theme/app_colors.dart';
 import 'package:tournament_organizer/theme/app_theme.dart';
 
 Future<void> _pump(
@@ -112,6 +113,14 @@ void main() {
 
     expect(find.text('مرحبًا بك في مدير الدوري'), findsOneWidget);
     expect(find.text('التالي'), findsOneWidget);
+    // Brand green, not the pale mint of a generated dark scheme.
+    final button = tester.widget<Material>(
+      find.descendant(
+        of: find.byKey(const ValueKey('onboardingNext')),
+        matching: find.byType(Material),
+      ),
+    );
+    expect(button.color, AppColors.brand);
     expect(tester.takeException(), isNull);
   });
 

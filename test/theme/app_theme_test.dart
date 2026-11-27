@@ -1,0 +1,114 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:tournament_organizer/theme/app_colors.dart';
+import 'package:tournament_organizer/theme/app_spacing.dart';
+import 'package:tournament_organizer/theme/app_theme.dart';
+import 'package:tournament_organizer/theme/app_typography.dart';
+
+void main() {
+  group('light scheme follows docs/design/DESIGN.md', () {
+    final colors = AppTheme.light().colorScheme;
+
+    final expected = <String, (Color, int)>{
+      'primary': (colors.primary, 0xFF006B2A),
+      'onPrimary': (colors.onPrimary, 0xFFFFFFFF),
+      'primaryContainer': (colors.primaryContainer, 0xFF15863A),
+      'secondary': (colors.secondary, 0xFF406657),
+      'tertiary': (colors.tertiary, 0xFF785600),
+      'tertiaryFixed': (colors.tertiaryFixed, 0xFFFFDEA6),
+      'error': (colors.error, 0xFFBA1A1A),
+      'surface': (colors.surface, 0xFFF6FAF6),
+      'surfaceContainerLow': (colors.surfaceContainerLow, 0xFFF0F5F0),
+      'surfaceContainer': (colors.surfaceContainer, 0xFFEBEFEB),
+      'surfaceContainerHigh': (colors.surfaceContainerHigh, 0xFFE5E9E5),
+      'onSurface': (colors.onSurface, 0xFF181D1A),
+      'onSurfaceVariant': (colors.onSurfaceVariant, 0xFF3F4A3E),
+      'outline': (colors.outline, 0xFF6F7A6D),
+      'outlineVariant': (colors.outlineVariant, 0xFFBECABA),
+    };
+
+    expected.forEach((role, pair) {
+      test(role, () => expect(pair.$1, Color(pair.$2)));
+    });
+  });
+
+  test('dark scheme is dark and generated from the pitch-green seed', () {
+    final dark = AppTheme.dark();
+
+    expect(dark.brightness, Brightness.dark);
+    expect(
+      dark.colorScheme,
+      ColorScheme.fromSeed(
+        seedColor: const Color(0xFF1B8A3D),
+        brightness: Brightness.dark,
+      ),
+    );
+  });
+
+  test('both themes carry the status colours', () {
+    expect(
+      AppTheme.light().extension<AppStatusColors>(),
+      AppStatusColors.light,
+    );
+    expect(AppTheme.dark().extension<AppStatusColors>(), AppStatusColors.dark);
+    expect(AppStatusColors.light.leaderGold, const Color(0xFFB8860B));
+    expect(AppStatusColors.light.finished, const Color(0xFF1B8A3D));
+  });
+
+  test('headlines use Rubik, body text the platform font', () {
+    final text = AppTheme.light().textTheme;
+
+    expect(text.displaySmall!.fontFamily, 'Rubik');
+    expect(text.headlineSmall!.fontFamily, 'Rubik');
+    expect(text.headlineSmall!.fontSize, 20);
+    expect(text.bodyMedium!.fontFamily, isNot('Rubik'));
+    expect(text.bodyMedium!.fontSize, 14);
+    expect(text.labelSmall!.fontSize, 11);
+  });
+
+  test('cards and dialogs use the design radii', () {
+    final theme = AppTheme.light();
+
+    expect(
+      theme.cardTheme.shape,
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
+    );
+    expect(theme.cardTheme.color, theme.colorScheme.surfaceContainerLow);
+    expect(
+      theme.dialogTheme.shape,
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
+    );
+  });
+
+  test('tabular helper turns on same-width digits', () {
+    expect(
+      AppTypography.textTheme.headlineMedium.tabular.fontFeatures,
+      contains(const FontFeature.tabularFigures()),
+    );
+  });
+
+  for (final (name, theme) in [
+    ('light', AppTheme.light()),
+    ('dark', AppTheme.dark()),
+  ]) {
+    testWidgets('statusColors works under the $name theme', (tester) async {
+      late AppStatusColors read;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: Builder(
+            builder: (context) {
+              read = context.statusColors;
+              return const Scaffold(body: Card(child: Text('ok')));
+            },
+          ),
+        ),
+      );
+
+      expect(read, theme.extension<AppStatusColors>());
+      expect(tester.takeException(), isNull);
+    });
+  }
+}

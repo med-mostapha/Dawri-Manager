@@ -10,6 +10,7 @@ import 'package:tournament_organizer/viewmodels/top_scorers_view_model.dart';
 import 'package:tournament_organizer/viewmodels/tournament_view_model.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'package:tournament_organizer/theme/app_theme.dart';
 import 'package:tournament_organizer/utils/locale_storage.dart';
 
 import 'generated/l10n.dart';
@@ -90,10 +91,9 @@ class _MyAppState extends State<MyApp> {
             supportedLocales: S.delegate.supportedLocales,
             debugShowCheckedModeBanner: false,
             title: 'Dawri Manager',
-            theme: ThemeData(
-              colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-              useMaterial3: true,
-            ),
+            theme: AppTheme.light(),
+            darkTheme: AppTheme.dark(),
+            themeMode: ThemeMode.system,
             home: Builder(
               builder: (context) {
                 return HomePage(

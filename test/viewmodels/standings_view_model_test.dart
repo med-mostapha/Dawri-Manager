@@ -158,6 +158,21 @@ void main() {
     expect(standingB.goalsFor, 1);
     expect(standingB.goalsAgainst, 2);
     expect(standingB.goalDifference, -1);
+
+    // Round 1 is the last round with a finished match...
+    expect(viewModel.lastPlayedRound, 1);
+
+    // ...and a scheduled round 2 match doesn't change that.
+    await databaseHelper.insertMatch(
+      Match(
+        tournamentId: tournamentId,
+        homeTeamId: teamBId,
+        awayTeamId: teamAId,
+        roundNumber: 2,
+      ),
+    );
+    await viewModel.loadStandings(tournamentId);
+    expect(viewModel.lastPlayedRound, 1);
     expect(standingB.points, 0);
 
     expect(viewModel.standings.first.teamId, teamAId);

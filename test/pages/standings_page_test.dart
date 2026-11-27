@@ -9,7 +9,10 @@ import 'package:tournament_organizer/models/app_error.dart';
 import 'package:tournament_organizer/models/team_standing.dart';
 import 'package:tournament_organizer/models/tournament.dart';
 import 'package:tournament_organizer/pages/tabs/standings_page.dart';
+import 'package:tournament_organizer/theme/app_colors.dart';
+import 'package:tournament_organizer/theme/app_theme.dart';
 import 'package:tournament_organizer/viewmodels/standings_view_model.dart';
+import 'package:tournament_organizer/widgets/summary_card.dart';
 
 /// Serves fixed standings so the page can be tested without a database.
 class _FakeStandingsViewModel extends StandingsViewModel {
@@ -20,6 +23,9 @@ class _FakeStandingsViewModel extends StandingsViewModel {
 
   @override
   List<TeamStanding> get standings => _fixed;
+
+  @override
+  int get lastPlayedRound => 2;
 
   @override
   bool get isLoading => false;
@@ -55,11 +61,16 @@ const _eagles = TeamStanding(
   points: 0,
 );
 
-Future<void> _pumpStandings(WidgetTester tester, Locale locale) async {
+Future<void> _pumpStandings(
+  WidgetTester tester,
+  Locale locale, {
+  ThemeData? theme,
+}) async {
   await tester.pumpWidget(
     ChangeNotifierProvider<StandingsViewModel>.value(
       value: _FakeStandingsViewModel(const [_lions, _eagles]),
       child: MaterialApp(
+        theme: theme ?? AppTheme.light(),
         locale: locale,
         localizationsDelegates: const [
           S.delegate,
@@ -187,6 +198,55 @@ void main() {
         isTrue,
       );
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('Pitchside design', () {
+    testWidgets('summary: gold leader card and matches counted once', (
+      tester,
+    ) async {
+      await _pumpStandings(tester, const Locale('en'));
+
+      final leader = tester.widget<SummaryCard>(
+        find.byKey(const ValueKey('leaderCard')),
+      );
+      expect(leader.highlight, isTrue);
+      expect(leader.value, 'Lions');
+
+      // One match between two teams: each team "played" 1, but it is 1 match.
+      final played = tester.widget<SummaryCard>(
+        find.widgetWithText(SummaryCard, 'Matches played'),
+      );
+      expect(played.value, '1');
+    });
+
+    testWidgets('title shows the last played round', (tester) async {
+      await _pumpStandings(tester, const Locale('en'));
+
+      expect(find.text('Standings table'), findsOneWidget);
+      expect(find.text('Round 2'), findsOneWidget);
+    });
+
+    testWidgets('goal difference is green/red, points in primary', (
+      tester,
+    ) async {
+      await _pumpStandings(tester, const Locale('en'));
+
+      expect(
+        tester.widget<Text>(find.text('+2')).style!.color,
+        AppStatusColors.light.positive,
+      );
+      expect(
+        tester.widget<Text>(find.text('-2')).style!.color,
+        AppStatusColors.light.negative,
+      );
+    });
+
+    testWidgets('dark theme in Arabic has no layout errors', (tester) async {
+      await _pumpStandings(tester, const Locale('ar'), theme: AppTheme.dark());
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('جدول الترتيب'), findsOneWidget);
     });
   });
 }

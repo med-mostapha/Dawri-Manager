@@ -280,5 +280,7 @@
   "roundCompleted": "مكتملة",
   "roundInProgress": "جارية",
   "roundUpcoming": "قادمة",
-  "deleteGoal": "حذف الهدف"
+  "deleteGoal": "حذف الهدف",
+  "standingsTable": "جدول الترتيب",
+  "topScorerTitle": "متصدر الهدافين"
 }

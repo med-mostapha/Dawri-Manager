@@ -6,6 +6,12 @@ import 'package:tournament_organizer/models/team_standing.dart';
 import 'package:tournament_organizer/viewmodels/standings_view_model.dart';
 import 'package:tournament_organizer/utils/app_error_l10n.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
+import 'package:tournament_organizer/theme/app_colors.dart';
+import 'package:tournament_organizer/theme/app_spacing.dart';
+import 'package:tournament_organizer/widgets/empty_state.dart';
+import 'package:tournament_organizer/widgets/error_state.dart';
+import 'package:tournament_organizer/widgets/section_header.dart';
+import 'package:tournament_organizer/widgets/summary_card.dart';
 
 class StandingsPage extends StatefulWidget {
   final Tournament tournament;
@@ -41,104 +47,69 @@ class _StandingsPageState extends State<StandingsPage> {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<StandingsViewModel>();
+    final s = S.of(context);
+    final theme = Theme.of(context);
 
     if (viewModel.isLoading && viewModel.standings.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
 
     if (viewModel.error != null && viewModel.standings.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.error_outline,
-                size: 42,
-                color: Colors.redAccent,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                viewModel.error!.message(S.of(context)),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: () {
-                  viewModel.loadStandings(widget.tournament.id!);
-                },
-                icon: const Icon(Icons.refresh),
-                label: Text(S.of(context).retry),
-              ),
-            ],
-          ),
-        ),
+      return ErrorState(
+        message: viewModel.error!.message(s),
+        onRetry: () => viewModel.loadStandings(widget.tournament.id!),
       );
     }
 
     if (viewModel.standings.isEmpty) {
       return RefreshIndicator(
-        onRefresh: () {
-          return viewModel.loadStandings(widget.tournament.id!);
-        },
+        onRefresh: () => viewModel.loadStandings(widget.tournament.id!),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            SizedBox(height: 120),
-            Icon(Icons.emoji_events_outlined, size: 56, color: Colors.grey),
-            SizedBox(height: 16),
-            Center(
-              child: Center(
-                child: Text(
-                  S.of(context).noStandingsYet,
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                ),
-              ),
-            ),
-            SizedBox(height: 8),
-            Center(
-              child: Text(
-                S.of(context).addTeamsAndFinishMatches,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey),
-              ),
+            const SizedBox(height: AppSpacing.xl * 2),
+            EmptyState(
+              icon: Icons.leaderboard_outlined,
+              title: s.noStandingsYet,
+              hint: s.addTeamsAndFinishMatches,
             ),
           ],
         ),
       );
     }
 
+    final round = viewModel.lastPlayedRound;
+
     return RefreshIndicator(
-      onRefresh: () {
-        return viewModel.loadStandings(widget.tournament.id!);
-      },
+      onRefresh: () => viewModel.loadStandings(widget.tournament.id!),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          12,
-          12,
-          12,
-          MediaQuery.of(context).padding.bottom + 100,
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.md,
+          MediaQuery.of(context).padding.bottom + AppSpacing.fabClearance,
         ),
         children: [
           _buildSummary(viewModel.standings),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              IconButton(
-                onPressed: _showColumnSettings,
-                icon: const Icon(Icons.tune),
-                tooltip: S.of(context).columnSettings,
-              ),
-            ],
+          const SizedBox(height: AppSpacing.lg),
+          SectionHeader(
+            title: s.standingsTable,
+            subtitle: round > 0 ? s.roundTitle(round) : null,
+            trailing: IconButton(
+              onPressed: _showColumnSettings,
+              icon: const Icon(Icons.tune),
+              tooltip: s.columnSettings,
+            ),
           ),
+          const SizedBox(height: AppSpacing.sm),
           _buildStandingsTable(viewModel.standings),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           Text(
-            S.of(context).standingsLegend,
-            style: const TextStyle(fontSize: 11, color: Colors.grey),
+            s.standingsLegend,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),
@@ -146,97 +117,113 @@ class _StandingsPageState extends State<StandingsPage> {
   }
 
   Widget _buildSummary(List<TeamStanding> standings) {
+    final s = S.of(context);
     final totalPlayed = standings.fold<int>(
       0,
       (total, team) => total + team.played,
     );
-    return Row(
-      children: [
-        Expanded(
-          flex: 1,
-          child: _SummaryItem(
-            label: S.of(context).teams,
-            value: '${standings.length}',
+
+    // Each match counts once per team.
+    final matchesPlayed = totalPlayed ~/ 2;
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: SummaryCard(
+              icon: Icons.groups_outlined,
+              label: s.teams,
+              value: '${standings.length}',
+            ),
           ),
-        ),
-        Expanded(
-          flex: 2,
-          child: _SummaryItem(
-            label: S.of(context).matchesPlayed,
-            value: '$totalPlayed',
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: SummaryCard(
+              icon: Icons.sports_soccer_outlined,
+              label: s.matchesPlayed,
+              value: '$matchesPlayed',
+            ),
           ),
-        ),
-        Expanded(
-          flex: 2,
-          child: _SummaryItem(
-            label: S.of(context).leader,
-            value: standings.first.teamName,
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: SummaryCard(
+              key: const ValueKey('leaderCard'),
+              icon: Icons.emoji_events,
+              label: s.leader,
+              value: standings.first.teamName,
+              highlight: true,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
   Widget _buildStandingsTable(List<TeamStanding> standings) {
-    const headingStyle = TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
-      color: Colors.black54,
-    );
+    final s = S.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final status = context.statusColors;
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: DataTable(
-        horizontalMargin: 12,
-        columnSpacing: 18,
-        headingRowHeight: 44,
-        dataRowMinHeight: 48,
-        dataRowMaxHeight: 56,
-        columns: [
-          DataColumn(label: Text('#', style: headingStyle)),
-          DataColumn(label: Text(S.of(context).team, style: headingStyle)),
-          for (final column in _shownColumns)
-            DataColumn(
-              label: Text(column.label(S.of(context)), style: headingStyle),
-              numeric: true,
-            ),
-        ],
-        rows: List.generate(standings.length, (index) {
-          final team = standings[index];
-          final isLeader = index == 0;
-
-          return DataRow(
-            cells: [
-              DataCell(
-                SizedBox(
-                  width: 22,
-                  child: isLeader
-                      ? const Icon(
-                          Icons.emoji_events,
-                          size: 19,
-                          color: Color(0xFFB8860B),
-                        )
-                      : Text('${index + 1}'),
-                ),
-              ),
-              DataCell(
-                SizedBox(
-                  width: 100,
-                  child: Text(
-                    team.teamName,
-                    overflow: TextOverflow.ellipsis,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontWeight: isLeader ? FontWeight.w700 : FontWeight.w500,
+    return Card(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          horizontalMargin: AppSpacing.md,
+          columnSpacing: AppSpacing.md,
+          headingRowHeight: 44,
+          dataRowMinHeight: 48,
+          dataRowMaxHeight: 56,
+          columns: [
+            const DataColumn(label: Text('#')),
+            DataColumn(label: Text(s.team)),
+            for (final column in _shownColumns)
+              DataColumn(label: Text(column.label(s)), numeric: true),
+          ],
+          rows: [
+            for (final (index, team) in standings.indexed)
+              DataRow(
+                key: ValueKey('standing-${team.teamId}'),
+                color: index == 0
+                    ? WidgetStatePropertyAll(
+                        colors.primary.withValues(alpha: 0.08),
+                      )
+                    : null,
+                cells: [
+                  DataCell(
+                    SizedBox(
+                      width: 22,
+                      child: index == 0
+                          ? Icon(
+                              Icons.emoji_events,
+                              size: 19,
+                              color: status.leaderGold,
+                            )
+                          : Text('${index + 1}'),
                     ),
                   ),
-                ),
+                  DataCell(
+                    SizedBox(
+                      width: 110,
+                      child: Text(
+                        team.teamName,
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: index == 0
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                  for (final column in _shownColumns)
+                    DataCell(column.cell(context, team, index == 0)),
+                ],
               ),
-              for (final column in _shownColumns)
-                DataCell(column.cell(team, isLeader)),
-            ],
-          );
-        }),
+          ],
+        ),
       ),
     );
   }
@@ -305,42 +292,6 @@ class _StandingsPageState extends State<StandingsPage> {
   }
 }
 
-class _SummaryItem extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _SummaryItem({required this.label, required this.value});
-
-  // The caller wraps this in Expanded; returning another Expanded here
-  // would be an "Incorrect use of ParentDataWidget" error.
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      elevation: 0,
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
-      child: Padding(
-        padding: const EdgeInsets.all(10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              style: const TextStyle(fontSize: 11, color: Colors.grey),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// One optional stat column of the standings table. The table headers, the
 /// cells and the settings checkboxes are all built from [_statColumns].
 class _StatColumn {
@@ -353,7 +304,8 @@ class _StatColumn {
 
   final String key;
   final String Function(S s) label;
-  final Widget Function(TeamStanding team, bool isLeader) cell;
+  final Widget Function(BuildContext context, TeamStanding team, bool isLeader)
+  cell;
   final bool visibleByDefault;
 }
 
@@ -363,48 +315,48 @@ final List<_StatColumn> _statColumns = [
   _StatColumn(
     key: 'played',
     label: (s) => s.played,
-    cell: (team, _) => _numberCell(team.played),
+    cell: (_, team, _) => _numberCell(team.played),
   ),
   _StatColumn(
     key: 'won',
     label: (s) => s.won,
-    cell: (team, _) => _numberCell(team.won),
+    cell: (_, team, _) => _numberCell(team.won),
     visibleByDefault: false,
   ),
   _StatColumn(
     key: 'drawn',
     label: (s) => s.drawn,
-    cell: (team, _) => _numberCell(team.drawn),
+    cell: (_, team, _) => _numberCell(team.drawn),
     visibleByDefault: false,
   ),
   _StatColumn(
     key: 'lost',
     label: (s) => s.lost,
-    cell: (team, _) => _numberCell(team.lost),
+    cell: (_, team, _) => _numberCell(team.lost),
     visibleByDefault: false,
   ),
   _StatColumn(
     key: 'goalsFor',
     label: (s) => s.goalsFor,
-    cell: (team, _) => _numberCell(team.goalsFor),
+    cell: (_, team, _) => _numberCell(team.goalsFor),
   ),
   _StatColumn(
     key: 'goalsAgainst',
     label: (s) => s.goalsAgainst,
-    cell: (team, _) => _numberCell(team.goalsAgainst),
+    cell: (_, team, _) => _numberCell(team.goalsAgainst),
   ),
   _StatColumn(
     key: 'goalDifference',
     label: (s) => s.goalDifference,
-    cell: (team, _) => Text(
+    cell: (context, team, _) => Text(
       team.goalDifference > 0
           ? '+${team.goalDifference}'
           : '${team.goalDifference}',
       style: TextStyle(
         color: team.goalDifference > 0
-            ? Colors.green.shade700
+            ? context.statusColors.positive
             : team.goalDifference < 0
-            ? Colors.red.shade700
+            ? context.statusColors.negative
             : null,
       ),
     ),
@@ -412,11 +364,11 @@ final List<_StatColumn> _statColumns = [
   _StatColumn(
     key: 'points',
     label: (s) => s.points,
-    cell: (team, isLeader) => Text(
+    cell: (context, team, _) => Text(
       '${team.points}',
       style: TextStyle(
         fontWeight: FontWeight.bold,
-        color: isLeader ? Colors.green.shade700 : null,
+        color: Theme.of(context).colorScheme.primary,
       ),
     ),
   ),

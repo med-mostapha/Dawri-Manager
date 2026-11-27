@@ -19,17 +19,11 @@ class StatusChip extends StatelessWidget {
     final theme = Theme.of(context);
     final status = context.statusColors;
     final color = finished ? status.finished : status.scheduled;
-    final background = finished
-        ? status.finished.withValues(alpha: 0.12)
-        : theme.colorScheme.surfaceContainerHighest;
     final text =
         label ?? (finished ? S.of(context).finished : S.of(context).scheduled);
 
     return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: background,
-        shape: const StadiumBorder(),
-      ),
+      decoration: ShapeDecoration(shape: const StadiumBorder()),
       child: Padding(
         padding: const EdgeInsetsDirectional.symmetric(
           horizontal: AppSpacing.sm,

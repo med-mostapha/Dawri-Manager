@@ -357,6 +357,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "standingsLegend": MessageLookupByLibrary.simpleMessage(
       "ل: لعب  ف: فاز  ت: تعادل  خ: خسر\nله: أهداف له  عليه: أهداف عليه  ف.أ: فارق الأهداف  ن: النقاط",
     ),
+    "standingsTable": MessageLookupByLibrary.simpleMessage("جدول الترتيب"),
     "team": MessageLookupByLibrary.simpleMessage("الفريق"),
     "teamName": MessageLookupByLibrary.simpleMessage("اسم الفريق"),
     "teamNameRequired": MessageLookupByLibrary.simpleMessage(
@@ -368,6 +369,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "اضغط على الفريق لعرض لاعبيه",
     ),
     "teamsTotal": m15,
+    "topScorerTitle": MessageLookupByLibrary.simpleMessage("متصدر الهدافين"),
     "topScorers": MessageLookupByLibrary.simpleMessage("الهدافون"),
     "tournamentCompleted": MessageLookupByLibrary.simpleMessage(
       "انتهت البطولة!",

@@ -353,6 +353,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "standingsLegend": MessageLookupByLibrary.simpleMessage(
       "P: Played  W: Won  D: Drawn  L: Lost\nGF: Goals For  GA: Goals Against  GD: Goal Difference  PTS: Points",
     ),
+    "standingsTable": MessageLookupByLibrary.simpleMessage("Standings table"),
     "team": MessageLookupByLibrary.simpleMessage("Team"),
     "teamName": MessageLookupByLibrary.simpleMessage("Team name"),
     "teamNameRequired": MessageLookupByLibrary.simpleMessage(
@@ -364,6 +365,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Tap a team to see its players",
     ),
     "teamsTotal": m15,
+    "topScorerTitle": MessageLookupByLibrary.simpleMessage("Top scorer"),
     "topScorers": MessageLookupByLibrary.simpleMessage("Top Scorers"),
     "tournamentCompleted": MessageLookupByLibrary.simpleMessage(
       "The tournament is completed!",

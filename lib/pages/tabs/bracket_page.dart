@@ -6,18 +6,27 @@ import 'package:tournament_organizer/models/goal.dart';
 import 'package:tournament_organizer/models/match.dart';
 import 'package:tournament_organizer/models/team.dart';
 import 'package:tournament_organizer/models/tournament.dart';
+import 'package:tournament_organizer/theme/app_spacing.dart';
+import 'package:tournament_organizer/widgets/empty_state.dart';
+import 'package:tournament_organizer/widgets/error_state.dart';
+import 'package:tournament_organizer/widgets/match_card.dart';
+import 'package:tournament_organizer/widgets/section_header.dart';
 
 class BracketPage extends StatefulWidget {
   final Tournament tournament;
 
-  const BracketPage({super.key, required this.tournament});
+  /// Injectable for tests; the app uses [DatabaseHelper.instance].
+  final DatabaseHelper? databaseHelper;
+
+  const BracketPage({super.key, required this.tournament, this.databaseHelper});
 
   @override
   State<BracketPage> createState() => _BracketPageState();
 }
 
 class _BracketPageState extends State<BracketPage> {
-  final DatabaseHelper _databaseHelper = DatabaseHelper.instance;
+  late final DatabaseHelper _databaseHelper =
+      widget.databaseHelper ?? DatabaseHelper.instance;
 
   List<Match> _matches = [];
   Map<int, String> _teamNames = {};
@@ -92,18 +101,14 @@ class _BracketPageState extends State<BracketPage> {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
+
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
 
     if (_hasError) {
-      return Center(
-        child: OutlinedButton.icon(
-          onPressed: _loadData,
-          icon: const Icon(Icons.refresh),
-          label: Text(S.of(context).retry),
-        ),
-      );
+      return ErrorState(message: s.errorLoadFailed, onRetry: _loadData);
     }
 
     if (_matches.isEmpty) {
@@ -111,23 +116,11 @@ class _BracketPageState extends State<BracketPage> {
         onRefresh: _loadData,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-
           children: [
-            const SizedBox(height: 100),
-            const Icon(
-              Icons.account_tree_outlined,
-              size: 56,
-              color: Colors.grey,
-            ),
-            const SizedBox(height: 16),
-            Center(
-              child: Text(
-                S.of(context).noMatchesYet,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            const SizedBox(height: AppSpacing.xl * 2),
+            EmptyState(
+              icon: Icons.account_tree_outlined,
+              title: s.noMatchesYet,
             ),
           ],
         ),
@@ -141,39 +134,36 @@ class _BracketPageState extends State<BracketPage> {
       onRefresh: _loadData,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                const Icon(Icons.account_tree_outlined),
-                const SizedBox(width: 8),
-                Text(
-                  S.of(context).bracket,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const Spacer(),
-                IconButton(
-                  tooltip: S.of(context).refresh,
-                  onPressed: _loadData,
-                  icon: const Icon(Icons.refresh),
-                ),
-              ],
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: SectionHeader(
+              icon: Icons.account_tree_outlined,
+              title: s.bracket,
+              trailing: IconButton(
+                tooltip: s.refresh,
+                onPressed: _loadData,
+                icon: const Icon(Icons.refresh),
+              ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              0,
+              AppSpacing.md,
+              MediaQuery.of(context).padding.bottom + AppSpacing.fabClearance,
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final roundNumber in roundNumbers)
+                for (final (index, roundNumber) in roundNumbers.indexed) ...[
+                  if (index > 0) const SizedBox(width: AppSpacing.md),
                   _buildRoundColumn(roundNumber, rounds[roundNumber]!),
+                ],
               ],
             ),
           ),
@@ -184,139 +174,46 @@ class _BracketPageState extends State<BracketPage> {
 
   Widget _buildRoundColumn(int roundNumber, List<Match> matches) {
     return SizedBox(
-      width: 260,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          16,
-          16,
-          MediaQuery.of(context).padding.bottom + 100,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(
-                S.of(context).roundTitle(roundNumber),
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+      width: AppSpacing.bracketColumnWidth,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: Text(
+              S.of(context).roundTitle(roundNumber),
+              style: Theme.of(context).textTheme.titleMedium,
             ),
-            for (final match in matches) _buildMatchCard(match),
-          ],
-        ),
+          ),
+          for (final match in matches)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: _buildMatchCard(match),
+            ),
+        ],
       ),
     );
   }
 
   Widget _buildMatchCard(Match match) {
+    final s = S.of(context);
     final goals = match.id == null ? <Goal>[] : _goalsByMatch[match.id!] ?? [];
-
-    final homeScore = goals
-        .where((goal) => goal.teamId == match.homeTeamId)
-        .length;
-
-    final awayScore = goals
-        .where((goal) => goal.teamId == match.awayTeamId)
-        .length;
-
     final isFinished = match.status == MatchStatus.finished;
-    final homeWon = isFinished && match.winnerTeamId == match.homeTeamId;
-    final awayWon = isFinished && match.winnerTeamId == match.awayTeamId;
 
-    final homeTeam = _teamNames[match.homeTeamId] ?? S.of(context).unknownTeam;
-    final awayTeam = _teamNames[match.awayTeamId] ?? S.of(context).unknownTeam;
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          _buildTeamRow(
-            teamName: homeTeam,
-            score: homeScore,
-            isWinner: homeWon,
-            isFinished: isFinished,
-          ),
-          Divider(height: 1, color: Theme.of(context).dividerColor),
-          _buildTeamRow(
-            teamName: awayTeam,
-            score: awayScore,
-            isWinner: awayWon,
-            isFinished: isFinished,
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            child: Row(
-              children: [
-                Icon(
-                  isFinished ? Icons.check_circle_outline : Icons.schedule,
-                  size: 14,
-                  color: isFinished ? Colors.green : Colors.grey,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  isFinished ? S.of(context).finished : S.of(context).scheduled,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: isFinished ? Colors.green : Colors.grey,
-                  ),
-                ),
-                const Spacer(),
-                const Icon(Icons.chevron_right, size: 18, color: Colors.grey),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTeamRow({
-    required String teamName,
-    required int score,
-    required bool isWinner,
-    required bool isFinished,
-  }) {
-    return Container(
-      color: isWinner ? Theme.of(context).colorScheme.primaryContainer : null,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      child: Row(
-        children: [
-          if (isWinner)
-            Icon(
-              Icons.arrow_forward,
-              size: 16,
-              color: Theme.of(context).colorScheme.primary,
-            )
-          else
-            const SizedBox(width: 16),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              teamName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontWeight: isWinner ? FontWeight.bold : FontWeight.normal,
-                color: isWinner ? Theme.of(context).colorScheme.primary : null,
-              ),
-            ),
-          ),
-          if (isFinished)
-            Text(
-              '$score',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: isWinner ? Theme.of(context).colorScheme.primary : null,
-              ),
-            ),
-        ],
-      ),
+    return BracketMatchCard(
+      key: match.id == null ? null : ValueKey('bracket-${match.id}'),
+      homeName: _teamNames[match.homeTeamId] ?? s.unknownTeam,
+      awayName: _teamNames[match.awayTeamId] ?? s.unknownTeam,
+      isFinished: isFinished,
+      homeScore: goals.where((g) => g.teamId == match.homeTeamId).length,
+      awayScore: goals.where((g) => g.teamId == match.awayTeamId).length,
+      winner: !isFinished
+          ? null
+          : match.winnerTeamId == match.homeTeamId
+          ? MatchWinner.home
+          : match.winnerTeamId == match.awayTeamId
+          ? MatchWinner.away
+          : null,
     );
   }
 }

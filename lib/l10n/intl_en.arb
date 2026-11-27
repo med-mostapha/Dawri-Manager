@@ -280,5 +280,7 @@
   "roundCompleted": "Completed",
   "roundInProgress": "In progress",
   "roundUpcoming": "Upcoming",
-  "deleteGoal": "Delete goal"
+  "deleteGoal": "Delete goal",
+  "standingsTable": "Standings table",
+  "topScorerTitle": "Top scorer"
 }

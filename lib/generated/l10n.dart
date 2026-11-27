@@ -1570,6 +1570,26 @@ class S {
   String get deleteGoal {
     return Intl.message('Delete goal', name: 'deleteGoal', desc: '', args: []);
   }
+
+  /// `Standings table`
+  String get standingsTable {
+    return Intl.message(
+      'Standings table',
+      name: 'standingsTable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Top scorer`
+  String get topScorerTitle {
+    return Intl.message(
+      'Top scorer',
+      name: 'topScorerTitle',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

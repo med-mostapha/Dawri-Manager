@@ -1479,16 +1479,6 @@ class S {
     );
   }
 
-  /// `Ready for the pitch`
-  String get readyForPitch {
-    return Intl.message(
-      'Ready for the pitch',
-      name: 'readyForPitch',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Create tournament`
   String get createTournament {
     return Intl.message(

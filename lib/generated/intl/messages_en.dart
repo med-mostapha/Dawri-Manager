@@ -340,9 +340,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "pleaseTryAgain": MessageLookupByLibrary.simpleMessage("Please try again."),
     "points": MessageLookupByLibrary.simpleMessage("Points"),
-    "readyForPitch": MessageLookupByLibrary.simpleMessage(
-      "Ready for the pitch",
-    ),
     "refresh": MessageLookupByLibrary.simpleMessage("Refresh"),
     "reloadTournaments": MessageLookupByLibrary.simpleMessage(
       "Reload tournaments",

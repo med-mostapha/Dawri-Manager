@@ -278,31 +278,6 @@ class _TournamentsSummary extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
-            // A brand-green pill: small green text would be too faint on
-            // the dark card, white on brand green reads well in both modes.
-            Flexible(
-              child: DecoratedBox(
-                key: const ValueKey('readyForPitch'),
-                decoration: ShapeDecoration(
-                  color: colors.primaryContainer,
-                  shape: const StadiumBorder(),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xs,
-                  ),
-                  child: Text(
-                    s.readyForPitch,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colors.onPrimaryContainer,
-                    ),
-                  ),
-                ),
-              ),
-            ),
           ],
         ),
       ),

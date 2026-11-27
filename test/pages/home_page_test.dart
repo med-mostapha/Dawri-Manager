@@ -366,17 +366,6 @@ void main() {
     }
   });
 
-  testWidgets('summary keeps a gap before "Ready for the pitch"', (
-    tester,
-  ) async {
-    await _pumpHome(tester, _FakeTournamentViewModel(fixed: _tournaments));
-
-    final count = tester.getRect(find.text('3 tournaments'));
-    final ready = tester.getRect(find.text('Ready for the pitch'));
-    // LTR: the hint starts at least 16px after the count text's column.
-    expect(ready.left - count.right, greaterThanOrEqualTo(16));
-  });
-
   testWidgets('a very long tournament name slides instead of being cut', (
     tester,
   ) async {
@@ -441,8 +430,7 @@ void main() {
     ('light', AppTheme.light()),
     ('dark', AppTheme.dark()),
   ]) {
-    testWidgets('$name: summary icon and "Ready for the pitch" use the brand '
-        'green', (tester) async {
+    testWidgets('$name: summary icon is brand green, no pill', (tester) async {
       await _pumpHome(
         tester,
         _FakeTournamentViewModel(fixed: _tournaments),
@@ -451,15 +439,8 @@ void main() {
 
       final icon = tester.widget<Icon>(find.byIcon(Icons.stadium_outlined));
       expect(icon.color, AppColors.brand);
-
-      final pill = tester.widget<DecoratedBox>(
-        find.byKey(const ValueKey('readyForPitch')),
-      );
-      expect((pill.decoration as ShapeDecoration).color, AppColors.brand);
-      expect(
-        tester.widget<Text>(find.text('Ready for the pitch')).style!.color,
-        AppColors.onBrand,
-      );
+      expect(find.byKey(const ValueKey('readyForPitch')), findsNothing);
+      expect(find.text('Ready for the pitch'), findsNothing);
     });
   }
 }

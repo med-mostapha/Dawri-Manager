@@ -257,7 +257,6 @@
       }
     }
   },
-  "readyForPitch": "جاهز للملعب",
   "createTournament": "إنشاء بطولة",
   "teamsTotal": "{count, plural, zero{لا توجد فرق} one{فريق واحد} two{فريقان} few{{count} فرق} many{{count} فريقاً} other{{count} فريق}}",
   "@teamsTotal": {

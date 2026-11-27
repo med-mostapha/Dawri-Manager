@@ -342,7 +342,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "يرجى المحاولة مرة أخرى.",
     ),
     "points": MessageLookupByLibrary.simpleMessage("النقاط"),
-    "readyForPitch": MessageLookupByLibrary.simpleMessage("جاهز للملعب"),
     "refresh": MessageLookupByLibrary.simpleMessage("تحديث"),
     "reloadTournaments": MessageLookupByLibrary.simpleMessage(
       "إعادة تحميل البطولات",

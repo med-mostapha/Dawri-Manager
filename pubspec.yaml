@@ -35,10 +35,16 @@ dev_dependencies:
   intl_utils: ^2.8.17
   shared_preferences_platform_interface: ^2.4.2
 
+# Launcher icon (Pitchside design). Sources: docs/design/launcher_icon/
+# (photocraft .pcraft files + make_icons.py). Regenerate with:
+#   dart run flutter_launcher_icons
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: false
-  image_path: "assets/icon.png"
+  image_path: "assets/launcher/icon.png" # Android 5-7 (legacy)
+  adaptive_icon_background: "assets/launcher/icon_background.png"
+  adaptive_icon_foreground: "assets/launcher/icon_foreground.png"
+  adaptive_icon_monochrome: "assets/launcher/icon_monochrome.png" # Android 13 themed icons
   min_sdk_android: 21 # android min sdk min:16, default 21
 
 flutter:

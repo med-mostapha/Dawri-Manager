@@ -9,13 +9,21 @@ abstract final class AppColors {
   /// Pitch green: the seed the dark scheme is generated from.
   static const seed = Color(0xFF1B8A3D);
 
+  /// The one brand green, the same in light and dark mode (icon tiles,
+  /// FABs, winner highlights). WCAG contrast: 4.2-4.4:1 on the light
+  /// background/cards and 3.7-4.0:1 on the dark ones (>= 3:1 for UI), and
+  /// white text on it 4.66:1 (>= 4.5:1). #006B2A would be only 2.8:1 on dark.
+  static const brand = Color(0xFF15863A);
+  static const onBrand = Color(0xFFFFFFFF);
+
   /// Light scheme, value for value from DESIGN.md.
   static const light = ColorScheme(
     brightness: Brightness.light,
     primary: Color(0xFF006B2A),
     onPrimary: Color(0xFFFFFFFF),
-    primaryContainer: Color(0xFF15863A),
-    onPrimaryContainer: Color(0xFFF7FFF2),
+    primaryContainer: brand,
+    // DESIGN.md has #F7FFF2; pure white reads a little better and matches dark.
+    onPrimaryContainer: onBrand,
     primaryFixed: Color(0xFF91F99E),
     primaryFixedDim: Color(0xFF75DC84),
     onPrimaryFixed: Color(0xFF002108),
@@ -62,10 +70,12 @@ abstract final class AppColors {
 
   /// Dark scheme: DESIGN.md defines only light values and says both modes
   /// come from one seed.
+  /// The other dark roles stay generated: the mint `primary` is what keeps
+  /// green text and icons readable on dark surfaces.
   static final dark = ColorScheme.fromSeed(
     seedColor: seed,
     brightness: Brightness.dark,
-  );
+  ).copyWith(primaryContainer: brand, onPrimaryContainer: onBrand);
 }
 
 /// Colours the Material [ColorScheme] has no role for.

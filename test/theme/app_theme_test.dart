@@ -14,6 +14,8 @@ void main() {
       'primary': (colors.primary, 0xFF006B2A),
       'onPrimary': (colors.onPrimary, 0xFFFFFFFF),
       'primaryContainer': (colors.primaryContainer, 0xFF15863A),
+      // DESIGN.md: #F7FFF2; white for contrast and to match dark mode.
+      'onPrimaryContainer': (colors.onPrimaryContainer, 0xFFFFFFFF),
       'secondary': (colors.secondary, 0xFF406657),
       'tertiary': (colors.tertiary, 0xFF785600),
       'tertiaryFixed': (colors.tertiaryFixed, 0xFFFFDEA6),
@@ -33,17 +35,61 @@ void main() {
     });
   });
 
-  test('dark scheme is dark and generated from the pitch-green seed', () {
+  test('dark scheme is generated from the seed, brand roles pinned', () {
     final dark = AppTheme.dark();
+    final generated = ColorScheme.fromSeed(
+      seedColor: const Color(0xFF1B8A3D),
+      brightness: Brightness.dark,
+    );
 
     expect(dark.brightness, Brightness.dark);
     expect(
       dark.colorScheme,
-      ColorScheme.fromSeed(
-        seedColor: const Color(0xFF1B8A3D),
-        brightness: Brightness.dark,
+      generated.copyWith(
+        primaryContainer: AppColors.brand,
+        onPrimaryContainer: AppColors.onBrand,
       ),
     );
+  });
+
+  group('one brand green in both modes', () {
+    double contrast(Color a, Color b) {
+      final la = a.computeLuminance(), lb = b.computeLuminance();
+      final (hi, lo) = la > lb ? (la, lb) : (lb, la);
+      return (hi + 0.05) / (lo + 0.05);
+    }
+
+    for (final (name, theme) in [
+      ('light', AppTheme.light()),
+      ('dark', AppTheme.dark()),
+    ]) {
+      test('$name: tiles and FAB use the brand green', () {
+        expect(theme.colorScheme.primaryContainer, AppColors.brand);
+        expect(theme.colorScheme.onPrimaryContainer, AppColors.onBrand);
+        expect(
+          theme.floatingActionButtonTheme.backgroundColor,
+          AppColors.brand,
+        );
+        expect(
+          theme.floatingActionButtonTheme.foregroundColor,
+          AppColors.onBrand,
+        );
+      });
+
+      test('$name: brand green stands out (>= 3:1) and its text reads '
+          '(>= 4.5:1)', () {
+        final c = theme.colorScheme;
+        expect(contrast(AppColors.brand, c.surface), greaterThanOrEqualTo(3));
+        expect(
+          contrast(AppColors.brand, c.surfaceContainerLow),
+          greaterThanOrEqualTo(3),
+        );
+        expect(
+          contrast(AppColors.onBrand, AppColors.brand),
+          greaterThanOrEqualTo(4.5),
+        );
+      });
+    }
   });
 
   test('both themes carry the status colours', () {

@@ -53,9 +53,10 @@ abstract final class AppTheme {
         labelTextStyle: WidgetStatePropertyAll(textTheme.labelMedium),
       ),
 
+      // Same brand green in both modes (dark `primary` is a pale mint).
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: colors.primary,
-        foregroundColor: colors.onPrimary,
+        backgroundColor: AppColors.brand,
+        foregroundColor: AppColors.onBrand,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
         ),

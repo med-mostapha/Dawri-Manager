@@ -11,12 +11,16 @@ class SummaryCard extends StatelessWidget {
     required this.label,
     required this.value,
     this.icon,
+    this.hint,
     this.highlight = false,
   });
 
   final String label;
   final String value;
   final IconData? icon;
+
+  /// Optional small line under the value (e.g. why there is no value yet).
+  final String? hint;
   final bool highlight;
 
   @override
@@ -44,7 +48,8 @@ class SummaryCard extends StatelessWidget {
               label,
               style: theme.textTheme.labelMedium?.copyWith(color: foreground),
               textAlign: TextAlign.center,
-              maxLines: 1,
+              // Two lines so labels like "Matches played" are never cut off.
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -57,6 +62,14 @@ class SummaryCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
+            if (hint != null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                hint!,
+                style: theme.textTheme.labelSmall?.copyWith(color: foreground),
+                textAlign: TextAlign.center,
+              ),
+            ],
           ],
         ),
       ),

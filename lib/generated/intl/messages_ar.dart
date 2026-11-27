@@ -37,7 +37,8 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m7(count) => "${count} فرق: جاهزة لقرعة خروج المغلوب.";
 
-  static String m8(count) => "عدد المباريات: ${count}";
+  static String m8(count) =>
+      "${Intl.plural(count, zero: 'لا توجد مباريات', one: 'مباراة واحدة', two: 'مباراتان', few: '${count} مباريات', many: '${count} مباراة', other: '${count} مباراة')}";
 
   static String m9(age) => "العمر: ${age}";
 
@@ -224,6 +225,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "knockoutTeamCountHint": m6,
     "knockoutTeamCountReady": m7,
     "leader": MessageLookupByLibrary.simpleMessage("المتصدر"),
+    "leaderHint": MessageLookupByLibrary.simpleMessage(
+      "أنهِ مباراة لمعرفة المتصدر",
+    ),
     "loading": MessageLookupByLibrary.simpleMessage("جارٍ التحميل..."),
     "lost": MessageLookupByLibrary.simpleMessage("خسر"),
     "matchDetails": MessageLookupByLibrary.simpleMessage("تفاصيل المباراة"),

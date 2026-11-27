@@ -147,12 +147,15 @@ class _StandingsPageState extends State<StandingsPage> {
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
+            // Before any finished match every team has 0 points, so the
+            // first team is not really leading.
             child: SummaryCard(
               key: const ValueKey('leaderCard'),
               icon: Icons.emoji_events,
               label: s.leader,
-              value: standings.first.teamName,
-              highlight: true,
+              value: totalPlayed == 0 ? '—' : standings.first.teamName,
+              hint: totalPlayed == 0 ? s.leaderHint : null,
+              highlight: totalPlayed > 0,
             ),
           ),
         ],

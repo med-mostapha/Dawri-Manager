@@ -66,7 +66,7 @@
   "generating": "جارٍ إنشاء الجدول...",
   "generateSchedule": "إنشاء جدول المباريات",
   "retry": "إعادة المحاولة",
-  "matchesCount": "عدد المباريات: {count}",
+  "matchesCount": "{count, plural, zero{لا توجد مباريات} one{مباراة واحدة} two{مباراتان} few{{count} مباريات} many{{count} مباراة} other{{count} مباراة}}",
   "@matchesCount": {
     "placeholders": {
       "count": {
@@ -282,5 +282,6 @@
   "roundUpcoming": "قادمة",
   "deleteGoal": "حذف الهدف",
   "standingsTable": "جدول الترتيب",
-  "topScorerTitle": "متصدر الهدافين"
+  "topScorerTitle": "متصدر الهدافين",
+  "leaderHint": "أنهِ مباراة لمعرفة المتصدر"
 }

@@ -65,10 +65,11 @@ Future<void> _pumpStandings(
   WidgetTester tester,
   Locale locale, {
   ThemeData? theme,
+  List<TeamStanding> standings = const [_lions, _eagles],
 }) async {
   await tester.pumpWidget(
     ChangeNotifierProvider<StandingsViewModel>.value(
-      value: _FakeStandingsViewModel(const [_lions, _eagles]),
+      value: _FakeStandingsViewModel(standings),
       child: MaterialApp(
         theme: theme ?? AppTheme.light(),
         locale: locale,
@@ -248,5 +249,45 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('جدول الترتيب'), findsOneWidget);
     });
+  });
+
+  testWidgets('no finished match: Leader card shows "—" and a hint', (
+    tester,
+  ) async {
+    const fresh = [
+      TeamStanding(
+        teamId: 1,
+        teamName: 'Lions',
+        played: 0,
+        won: 0,
+        drawn: 0,
+        lost: 0,
+        goalsFor: 0,
+        goalsAgainst: 0,
+        points: 0,
+      ),
+      TeamStanding(
+        teamId: 2,
+        teamName: 'Eagles',
+        played: 0,
+        won: 0,
+        drawn: 0,
+        lost: 0,
+        goalsFor: 0,
+        goalsAgainst: 0,
+        points: 0,
+      ),
+    ];
+
+    await _pumpStandings(tester, const Locale('en'), standings: fresh);
+
+    final leader = tester.widget<SummaryCard>(
+      find.byKey(const ValueKey('leaderCard')),
+    );
+    expect(leader.value, '—');
+    expect(leader.hint, 'Finish a match to see the leader');
+    expect(leader.highlight, isFalse);
+    // "Matches played" is shown in full, not cut off.
+    expect(find.text('Matches played'), findsOneWidget);
   });
 }

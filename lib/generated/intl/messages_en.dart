@@ -37,7 +37,8 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m7(count) => "${count} teams: ready for the knockout draw.";
 
-  static String m8(count) => "${count} matches";
+  static String m8(count) =>
+      "${Intl.plural(count, one: '1 match', other: '${count} matches')}";
 
   static String m9(age) => "Age: ${age}";
 
@@ -236,6 +237,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "knockoutTeamCountHint": m6,
     "knockoutTeamCountReady": m7,
     "leader": MessageLookupByLibrary.simpleMessage("Leader"),
+    "leaderHint": MessageLookupByLibrary.simpleMessage(
+      "Finish a match to see the leader",
+    ),
     "loading": MessageLookupByLibrary.simpleMessage("Loading..."),
     "lost": MessageLookupByLibrary.simpleMessage("Lost"),
     "matchDetails": MessageLookupByLibrary.simpleMessage("Match Details"),

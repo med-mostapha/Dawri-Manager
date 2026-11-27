@@ -200,6 +200,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('In progress'), findsOneWidget);
+      expect(find.text('2 matches'), findsOneWidget);
     });
 
     testWidgets('champion banner uses the gold leader colours', (tester) async {
@@ -225,6 +226,8 @@ void main() {
         find.byKey(const ValueKey('championBanner')),
       );
       expect(banner.color, AppStatusColors.light.leaderContainer);
+      // Singular, not "1 matches".
+      expect(find.text('1 match'), findsOneWidget);
       expect(find.text('Champion: Eagles'), findsOneWidget);
     });
 

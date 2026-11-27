@@ -170,4 +170,60 @@ void main() {
   test('formatStoredDate keeps text it cannot parse', () {
     expect(formatStoredDate('now', 'en'), 'now');
   });
+
+  testWidgets('date and format chip always share one line (no wrapping)', (
+    tester,
+  ) async {
+    for (final scale in const [1.0, 2.0]) {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider<TournamentViewModel>.value(
+          value: _FakeTournamentViewModel(fixed: _tournaments),
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            locale: const Locale('en'),
+            localizationsDelegates: const [
+              S.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: S.delegate.supportedLocales,
+            builder: (context, child) => MediaQuery.withClampedTextScaling(
+              minScaleFactor: scale,
+              maxScaleFactor: scale,
+              child: child!,
+            ),
+            home: HomePage(title: 'Dawri Manager', onLanguageChanged: (_) {}),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull, reason: 'x$scale');
+
+      for (final (date, format) in const [
+        ('Mar 15, 2026', 'Single round'),
+        ('May 2, 2026', 'Knockout'),
+      ]) {
+        final dateY = tester.getCenter(find.text(date)).dy;
+        final chipY = tester.getCenter(find.text(format)).dy;
+        expect((dateY - chipY).abs(), lessThan(4), reason: '$format x$scale');
+      }
+    }
+  });
+
+  testWidgets('summary keeps a gap before "Ready for the pitch"', (
+    tester,
+  ) async {
+    await _pumpHome(tester, _FakeTournamentViewModel(fixed: _tournaments));
+
+    final count = tester.getRect(find.text('3 tournaments'));
+    final ready = tester.getRect(find.text('Ready for the pitch'));
+    // LTR: the hint starts at least 16px after the count text's column.
+    expect(ready.left - count.right, greaterThanOrEqualTo(16));
+  });
 }

@@ -360,10 +360,12 @@ class S {
     return Intl.message('Retry', name: 'retry', desc: '', args: []);
   }
 
-  /// `{count} matches`
+  /// `{count, plural, =1{1 match} other{{count} matches}}`
   String matchesCount(int count) {
-    return Intl.message(
-      '$count matches',
+    return Intl.plural(
+      count,
+      one: '1 match',
+      other: '$count matches',
       name: 'matchesCount',
       desc: '',
       args: [count],
@@ -1586,6 +1588,16 @@ class S {
     return Intl.message(
       'Top scorer',
       name: 'topScorerTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Finish a match to see the leader`
+  String get leaderHint {
+    return Intl.message(
+      'Finish a match to see the leader',
+      name: 'leaderHint',
       desc: '',
       args: [],
     );

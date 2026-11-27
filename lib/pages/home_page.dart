@@ -137,20 +137,21 @@ class _HomePageState extends State<HomePage> {
         );
       },
       onLongPress: () => _editTournament(tournament),
-      subtitle: Wrap(
-        spacing: AppSpacing.sm,
-        runSpacing: AppSpacing.xs,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      // One row that never wraps, so every card looks the same.
+      subtitle: Row(
+        key: ValueKey('tournamentMeta-${tournament.id}'),
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.calendar_today_outlined, size: 14),
-              const SizedBox(width: AppSpacing.xs),
-              Text(formatStoredDate(tournament.createdAt, locale)),
-            ],
+          const Icon(Icons.calendar_today_outlined, size: 14),
+          const SizedBox(width: AppSpacing.xs),
+          Flexible(
+            child: Text(
+              formatStoredDate(tournament.createdAt, locale),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
-          _FormatChip(type: tournament.matchType),
+          const SizedBox(width: AppSpacing.md),
+          Flexible(child: _FormatChip(type: tournament.matchType)),
         ],
       ),
       trailing: [
@@ -209,6 +210,7 @@ class _TournamentsSummary extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(width: AppSpacing.md),
             Flexible(
               child: Text(
                 s.readyForPitch,

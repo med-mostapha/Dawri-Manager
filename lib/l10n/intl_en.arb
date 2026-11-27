@@ -65,7 +65,7 @@
   "generating": "Generating...",
   "generateSchedule": "Generate Schedule",
   "retry": "Retry",
-  "matchesCount": "{count} matches",
+  "matchesCount": "{count, plural, =1{1 match} other{{count} matches}}",
   "@matchesCount": {
     "placeholders": {
       "count": {
@@ -282,5 +282,6 @@
   "roundUpcoming": "Upcoming",
   "deleteGoal": "Delete goal",
   "standingsTable": "Standings table",
-  "topScorerTitle": "Top scorer"
+  "topScorerTitle": "Top scorer",
+  "leaderHint": "Finish a match to see the leader"
 }

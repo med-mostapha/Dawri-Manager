@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:tournament_organizer/database/database_helper.dart';
 import 'package:tournament_organizer/pages/home_page.dart';
@@ -23,6 +24,9 @@ const defaultLocale = Locale('ar');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Draw behind Android's system bars on every version (already the
+  // default from Android 15), so they can take the app's colours.
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
   final localeStorage = LocaleStorage();
   final savedLocale = await localeStorage.load();
@@ -134,6 +138,10 @@ class _MyAppState extends State<MyApp> {
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
             themeMode: _themeMode.value,
+            builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+              value: AppTheme.systemOverlay(Theme.of(context).brightness),
+              child: child!,
+            ),
             home: Builder(
               builder: (context) {
                 final userName = _userName.value;

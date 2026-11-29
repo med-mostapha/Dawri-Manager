@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:tournament_organizer/theme/app_colors.dart';
 import 'package:tournament_organizer/theme/app_spacing.dart';
@@ -9,6 +10,24 @@ abstract final class AppTheme {
   static ThemeData light() => _build(AppColors.light, AppStatusColors.light);
 
   static ThemeData dark() => _build(AppColors.dark, AppStatusColors.dark);
+
+  /// Android's own back / home / recent-apps strip at the bottom of the
+  /// screen: transparent and without the grey scrim Android adds, so it
+  /// shows the page behind it; its icons stay readable in [brightness].
+  static SystemUiOverlayStyle systemOverlay(Brightness brightness) {
+    final icons = brightness == Brightness.light
+        ? Brightness.dark
+        : Brightness.light;
+    return SystemUiOverlayStyle(
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarContrastEnforced: false,
+      systemNavigationBarIconBrightness: icons,
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: icons,
+      statusBarBrightness: brightness,
+    );
+  }
 
   static ThemeData _build(ColorScheme colors, AppStatusColors status) {
     final textTheme = AppTypography.textTheme.apply(

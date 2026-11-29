@@ -9,7 +9,7 @@ everything is stored on the phone.
 light and a dark theme.
 
 <p align="center">
-  <img src="docs/design/launcher_icon/preview_sheet.png" alt="Launcher icon" width="600">
+  <img src="assets/launcher/icon.png" alt="Dawri Manager app icon" width="160">
 </p>
 
 ## Features
@@ -21,8 +21,15 @@ light and a dark theme.
     until a champion
 - **Teams and players**, with names that can be any length (long names slide like a news ticker
   instead of being cut).
+- **Search and sort:**
+  - a 🔍 button on the Teams and Players screens turns the hint line into a search bar
+  - search teams or players by name, ignoring capital letters, Arabic diacritics and letter
+    variants (أ/إ/آ/ا, ة/ه, ى/ي)
+  - sort teams by most or fewest players
+  - closing the search shows the whole list again
 - **Matches:**
   - the score comes from the recorded goals (scorer and minute)
+  - in Arabic (right-to-left) each score stays next to its own team
   - finish or reopen a match
   - in knockout, choose the winner of a draw
   - "Create next round" when a round is complete, and a champion banner
@@ -31,6 +38,8 @@ light and a dark theme.
 - **Bracket view** for knockout tournaments, and a **top scorers** list.
 - **Export** a tournament as a ZIP of CSV files and share it.
 - **Settings remembered** between launches: language and light/dark mode.
+- **Android system buttons** (back, home, recent apps) sit on the app's own light or dark
+  background, without a grey band.
 
 ## Design
 
@@ -108,6 +117,14 @@ flutter run
 Release builds are signed with the key described in `android/key.properties` (`storeFile`,
 `storePassword`, `keyAlias`, `keyPassword`). That file and the keystore are **git-ignored**: keep
 them private and backed up, because an app update must be signed with the same key.
+
+Debug builds (`flutter run`) are signed with the same key, so they can install over the
+release app (and back) without Android removing it and its data. To update the app on a phone
+and keep its data:
+
+1. raise `version:` in `pubspec.yaml` (for example `1.0.2+3` → `1.0.3+4`)
+2. `flutter build apk --release`
+3. `adb install -r build/app/outputs/flutter-apk/app-release.apk`. **Never uninstall first.**
 
 The Android application ID is `com.elmoustapha.dawri`, and it can't change after publishing.
 

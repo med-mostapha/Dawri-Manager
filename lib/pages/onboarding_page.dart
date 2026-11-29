@@ -130,6 +130,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
+        backgroundColor: Colors.transparent,
         actions: [
           LanguageMenuButton(onLanguageChanged: widget.onLanguageChanged),
           // Skip goes to the name page: the name is still asked once.

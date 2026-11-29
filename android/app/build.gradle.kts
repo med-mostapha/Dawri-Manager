@@ -10,9 +10,11 @@ plugins {
 
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
-if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+check(keystorePropertiesFile.exists()) {
+    "Keystore properties file not found!"
 }
+
+keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 
 
 android {
@@ -50,6 +52,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Same key as release, so `flutter run` can install over the
+            // release app (and back) without Android forcing an uninstall,
+            // which would delete the user's data.
+            signingConfig = signingConfigs.getByName("release")
+        }
         release {
             // Signed with the release key from android/key.properties (git-ignored).
             signingConfig = signingConfigs.getByName("release")

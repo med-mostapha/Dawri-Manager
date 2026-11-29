@@ -223,6 +223,26 @@ void main() {
     expect(find.byIcon(Icons.chevron_right), findsNothing);
   });
 
+  testWidgets('Arabic: each score stays next to its own team', (tester) async {
+    await _pump(
+      tester,
+      const MatchCard(
+        homeName: 'Home',
+        awayName: 'Away',
+        isFinished: true,
+        homeScore: 2,
+        awayScore: 1,
+      ),
+      locale: const Locale('ar'),
+    );
+
+    // RTL: the home team is on the right, so its score (2) must be too.
+    final home = tester.getCenter(find.text('Home'));
+    final away = tester.getCenter(find.text('Away'));
+    expect(home.dx, greaterThan(away.dx));
+    expect(find.text('1 - 2'), findsOneWidget);
+  });
+
   testWidgets('MatchCard with onTap is tappable and shows a chevron', (
     tester,
   ) async {

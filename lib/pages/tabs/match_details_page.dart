@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tournament_organizer/widgets/score_text.dart';
 import 'package:tournament_organizer/widgets/scrolling_text.dart';
 import 'package:provider/provider.dart';
 
@@ -459,9 +460,9 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,
                   ),
-                  child: Text(
-                    '$homeScore - $awayScore',
-                    textDirection: TextDirection.ltr,
+                  child: ScoreText(
+                    homeScore: homeScore,
+                    awayScore: awayScore,
                     style: theme.textTheme.displaySmall.tabular,
                   ),
                 ),

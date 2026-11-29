@@ -7,12 +7,14 @@ import 'package:tournament_organizer/models/team.dart';
 import 'package:tournament_organizer/models/tournament.dart';
 import 'package:tournament_organizer/pages/tabs/add_team_dialog.dart';
 import 'package:tournament_organizer/utils/schedule_generator.dart';
+import 'package:tournament_organizer/utils/search_filter.dart';
 import 'package:tournament_organizer/viewmodels/team_view_model.dart';
 import 'package:tournament_organizer/widgets/alert_dialog.dart';
 import 'package:tournament_organizer/theme/app_spacing.dart';
 import 'package:tournament_organizer/widgets/empty_state.dart';
 import 'package:tournament_organizer/widgets/entity_card.dart';
 import 'package:tournament_organizer/widgets/error_state.dart';
+import 'package:tournament_organizer/widgets/search_line.dart';
 import 'package:tournament_organizer/widgets/section_header.dart';
 import 'package:tournament_organizer/pages/tabs/player_page.dart';
 
@@ -25,6 +27,30 @@ class TeamPage extends StatefulWidget {
 }
 
 class _TeamPageState extends State<TeamPage> {
+  final _searchController = TextEditingController();
+  final _searchFocus = FocusNode();
+  bool _searchOpen = false;
+  TeamSort _sort = TeamSort.added;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchFocus.dispose();
+    super.dispose();
+  }
+
+  /// Opens the search panel, or closes it and shows every team again.
+  void _toggleSearch() {
+    setState(() {
+      _searchOpen = !_searchOpen;
+      if (!_searchOpen) {
+        _searchController.clear();
+        _sort = TeamSort.added;
+        _searchFocus.unfocus();
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -106,29 +132,50 @@ class _TeamPageState extends State<TeamPage> {
           icon: Icons.groups_outlined,
           title: s.noTeamYet,
         ),
-        (_, _, final teams) => RefreshIndicator(
-          onRefresh: () => viewModel.loadTeams(widget.tournament.id!),
-          child: ListView.separated(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              AppSpacing.md,
-              AppSpacing.md,
-              AppSpacing.fabClearance,
-            ),
-            itemCount: teams.length + 1,
-            separatorBuilder: (_, index) =>
-                SizedBox(height: index == 0 ? AppSpacing.md : AppSpacing.sm),
-            itemBuilder: (context, index) => index == 0
-                ? _buildTeamsHeader(teams.length)
-                : _buildTeamCard(teams[index - 1], viewModel),
-          ),
-        ),
+        (_, _, final teams) => _buildTeamList(teams, viewModel),
       },
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _addTeamButton(widget.tournament.id!),
         icon: const Icon(Icons.add),
         label: Text(s.addTeam),
+      ),
+    );
+  }
+
+  Widget _buildTeamList(List<Team> teams, TeamViewModel viewModel) {
+    final s = S.of(context);
+    final visible = filterTeams(
+      teams,
+      query: _searchController.text,
+      sort: _sort,
+      playerCount: (team) => viewModel.playerCount(team.id!),
+    );
+
+    return RefreshIndicator(
+      onRefresh: () => viewModel.loadTeams(widget.tournament.id!),
+      child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.fabClearance,
+        ),
+        // The header (with the search field) stays even when no team
+        // matches, so the search can be changed or closed.
+        itemCount: visible.isEmpty ? 2 : visible.length + 1,
+        separatorBuilder: (_, index) =>
+            SizedBox(height: index == 0 ? AppSpacing.md : AppSpacing.sm),
+        itemBuilder: (context, index) => switch (index) {
+          0 => _buildTeamsHeader(teams.length),
+          _ when visible.isEmpty => EmptyState(
+            key: const ValueKey('noTeamMatches'),
+            icon: Icons.search_off,
+            title: s.noTeamMatches,
+          ),
+          _ => _buildTeamCard(visible[index - 1], viewModel),
+        },
       ),
     );
   }
@@ -182,7 +229,11 @@ class _TeamPageState extends State<TeamPage> {
   Widget _buildTeamsHeader(int count) {
     final s = S.of(context);
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final isKnockout = widget.tournament.matchType == MatchType.knockout;
+    final hintStyle = theme.textTheme.bodySmall?.copyWith(
+      color: colors.onSurfaceVariant,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -195,24 +246,59 @@ class _TeamPageState extends State<TeamPage> {
               s.teamsTapHint,
               textAlign: TextAlign.end,
               style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: colors.onSurfaceVariant,
               ),
             ),
           ),
         ),
-        // Tell knockout organizers the rule before they try the draw.
-        if (isKnockout) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            ScheduleGenerator.isValidKnockoutTeamCount(count)
-                ? s.knockoutTeamCountReady(count)
-                : s.knockoutTeamCountHint(count),
-            key: const ValueKey('knockoutTeamCountHint'),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+        const SizedBox(height: AppSpacing.xs),
+        // The hint line (the knockout rule, so organizers see it before
+        // the draw) turns into the search bar when 🔍 is tapped.
+        SearchLine(
+          open: _searchOpen,
+          hintText: s.searchTeams,
+          controller: _searchController,
+          focusNode: _searchFocus,
+          onChanged: (_) => setState(() {}),
+          onToggle: _toggleSearch,
+          fieldKey: const ValueKey('teamSearchField'),
+          toggleKey: const ValueKey('teamSearchToggle'),
+          label: isKnockout
+              ? Text(
+                  ScheduleGenerator.isValidKnockoutTeamCount(count)
+                      ? s.knockoutTeamCountReady(count)
+                      : s.knockoutTeamCountHint(count),
+                  key: const ValueKey('knockoutTeamCountHint'),
+                  style: hintStyle,
+                )
+              : Text(s.searchTeamsHint, style: hintStyle),
+          actions: [
+            PopupMenuButton<TeamSort>(
+              key: const ValueKey('teamSortButton'),
+              tooltip: s.sortTeams,
+              initialValue: _sort,
+              onSelected: (sort) => setState(() => _sort = sort),
+              icon: Badge(
+                // A dot tells that the list is not in the default order.
+                isLabelVisible: _sort != TeamSort.added,
+                backgroundColor: colors.primary,
+                child: const Icon(Icons.swap_vert),
+              ),
+              itemBuilder: (_) => [
+                for (final (sort, label) in [
+                  (TeamSort.added, s.sortAdded),
+                  (TeamSort.mostPlayers, s.sortMostPlayers),
+                  (TeamSort.fewestPlayers, s.sortFewestPlayers),
+                ])
+                  CheckedPopupMenuItem(
+                    value: sort,
+                    checked: _sort == sort,
+                    child: Text(label),
+                  ),
+              ],
             ),
-          ),
-        ],
+          ],
+        ),
       ],
     );
   }

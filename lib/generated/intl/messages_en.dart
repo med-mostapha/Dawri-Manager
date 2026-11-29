@@ -101,7 +101,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Championship name",
     ),
     "changeLanguage": MessageLookupByLibrary.simpleMessage("Change language"),
+    "clearSearch": MessageLookupByLibrary.simpleMessage("Clear"),
     "close": MessageLookupByLibrary.simpleMessage("Close"),
+    "closeSearch": MessageLookupByLibrary.simpleMessage("Close search"),
     "columnSettings": MessageLookupByLibrary.simpleMessage("Column settings"),
     "confirm": MessageLookupByLibrary.simpleMessage("Confirm"),
     "confirmDeleteGoal": MessageLookupByLibrary.simpleMessage(
@@ -276,8 +278,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "No goals scored yet.",
     ),
     "noMatchesYet": MessageLookupByLibrary.simpleMessage("No matches yet"),
+    "noPlayerMatches": MessageLookupByLibrary.simpleMessage(
+      "No player matches your search",
+    ),
     "noPlayersYet": MessageLookupByLibrary.simpleMessage("No players yet"),
     "noStandingsYet": MessageLookupByLibrary.simpleMessage("No standings yet"),
+    "noTeamMatches": MessageLookupByLibrary.simpleMessage(
+      "No team matches your search",
+    ),
     "noTeamYet": MessageLookupByLibrary.simpleMessage("No Teams Yet"),
     "noTournamentYet": MessageLookupByLibrary.simpleMessage(
       "No tournament yet!",
@@ -368,6 +376,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "Schedule already generated",
     ),
     "scheduled": MessageLookupByLibrary.simpleMessage("Scheduled"),
+    "searchPlayers": MessageLookupByLibrary.simpleMessage("Search players"),
+    "searchTeams": MessageLookupByLibrary.simpleMessage("Search teams"),
+    "searchTeamsHint": MessageLookupByLibrary.simpleMessage(
+      "Search or sort teams",
+    ),
     "selectPlayer": MessageLookupByLibrary.simpleMessage("Select a player"),
     "selectTeamFirst": MessageLookupByLibrary.simpleMessage(
       "Select a team first",
@@ -379,6 +392,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "Select the winner",
     ),
     "singleRound": MessageLookupByLibrary.simpleMessage("Single round"),
+    "sortAdded": MessageLookupByLibrary.simpleMessage("Order added"),
+    "sortFewestPlayers": MessageLookupByLibrary.simpleMessage(
+      "Fewest players first",
+    ),
+    "sortMostPlayers": MessageLookupByLibrary.simpleMessage(
+      "Most players first",
+    ),
+    "sortTeams": MessageLookupByLibrary.simpleMessage("Sort"),
     "standings": MessageLookupByLibrary.simpleMessage("Standings"),
     "standingsLegend": MessageLookupByLibrary.simpleMessage(
       "P: Played  W: Won  D: Drawn  L: Lost\nGF: Goals For  GA: Goals Against  GD: Goal Difference  PTS: Points",

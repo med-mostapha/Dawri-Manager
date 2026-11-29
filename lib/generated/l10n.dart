@@ -1523,6 +1523,101 @@ class S {
     );
   }
 
+  /// `Search teams`
+  String get searchTeams {
+    return Intl.message(
+      'Search teams',
+      name: 'searchTeams',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Close search`
+  String get closeSearch {
+    return Intl.message(
+      'Close search',
+      name: 'closeSearch',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Clear`
+  String get clearSearch {
+    return Intl.message('Clear', name: 'clearSearch', desc: '', args: []);
+  }
+
+  /// `Sort`
+  String get sortTeams {
+    return Intl.message('Sort', name: 'sortTeams', desc: '', args: []);
+  }
+
+  /// `Order added`
+  String get sortAdded {
+    return Intl.message('Order added', name: 'sortAdded', desc: '', args: []);
+  }
+
+  /// `Most players first`
+  String get sortMostPlayers {
+    return Intl.message(
+      'Most players first',
+      name: 'sortMostPlayers',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Fewest players first`
+  String get sortFewestPlayers {
+    return Intl.message(
+      'Fewest players first',
+      name: 'sortFewestPlayers',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No team matches your search`
+  String get noTeamMatches {
+    return Intl.message(
+      'No team matches your search',
+      name: 'noTeamMatches',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Search or sort teams`
+  String get searchTeamsHint {
+    return Intl.message(
+      'Search or sort teams',
+      name: 'searchTeamsHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Search players`
+  String get searchPlayers {
+    return Intl.message(
+      'Search players',
+      name: 'searchPlayers',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No player matches your search`
+  String get noPlayerMatches {
+    return Intl.message(
+      'No player matches your search',
+      name: 'noPlayerMatches',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Completed`
   String get roundCompleted {
     return Intl.message(

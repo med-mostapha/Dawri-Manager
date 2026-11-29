@@ -42,7 +42,7 @@
       }
     }
   },
-  "noTeamYet": "لا يوجد لاعبون حتى الآن",
+  "noTeamYet": "لا توجد فرق حتى الآن",
   "addTeam": "إضافة فريق",
   "editTeam": "تعديل فريق",
   "teamName": "اسم الفريق",
@@ -275,6 +275,17 @@
     }
   },
   "teamsTapHint": "اضغط على الفريق لعرض لاعبيه",
+  "searchTeams": "البحث عن فريق",
+  "closeSearch": "إغلاق البحث",
+  "clearSearch": "مسح",
+  "sortTeams": "ترتيب",
+  "sortAdded": "حسب ترتيب الإضافة",
+  "sortMostPlayers": "الأكثر لاعبين أولاً",
+  "sortFewestPlayers": "الأقل لاعبين أولاً",
+  "noTeamMatches": "لا يوجد فريق يطابق بحثك",
+  "searchTeamsHint": "ابحث عن فريق أو رتّب الفرق",
+  "searchPlayers": "البحث عن لاعب",
+  "noPlayerMatches": "لا يوجد لاعب يطابق بحثك",
   "roundCompleted": "مكتملة",
   "roundInProgress": "جارية",
   "roundUpcoming": "قادمة",

@@ -11,6 +11,8 @@ import 'package:tournament_organizer/widgets/alert_dialog.dart';
 import 'package:tournament_organizer/theme/app_spacing.dart';
 import 'package:tournament_organizer/widgets/empty_state.dart';
 import 'package:tournament_organizer/widgets/error_state.dart';
+import 'package:tournament_organizer/utils/search_filter.dart';
+import 'package:tournament_organizer/widgets/search_line.dart';
 import 'package:tournament_organizer/widgets/section_header.dart';
 import 'package:tournament_organizer/pages/tabs/add_player_dialog.dart';
 
@@ -24,6 +26,28 @@ class PlayerPage extends StatefulWidget {
 }
 
 class _PlayerPageState extends State<PlayerPage> {
+  final _searchController = TextEditingController();
+  final _searchFocus = FocusNode();
+  bool _searchOpen = false;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchFocus.dispose();
+    super.dispose();
+  }
+
+  /// Opens the search, or closes it and shows every player again.
+  void _toggleSearch() {
+    setState(() {
+      _searchOpen = !_searchOpen;
+      if (!_searchOpen) {
+        _searchController.clear();
+        _searchFocus.unfocus();
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -100,35 +124,7 @@ class _PlayerPageState extends State<PlayerPage> {
           icon: Icons.person_outline,
           title: s.noPlayersYet,
         ),
-        (_, _, final players) => RefreshIndicator(
-          onRefresh: () => viewModel.loadPlayers(widget.team.id!),
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              AppSpacing.md,
-              AppSpacing.md,
-              AppSpacing.fabClearance,
-            ),
-            children: [
-              SectionHeader(
-                title: s.playersTotal(players.length),
-                subtitle: widget.team.name,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Card(
-                child: Column(
-                  children: [
-                    for (final (index, player) in players.indexed) ...[
-                      if (index > 0) const Divider(indent: 72),
-                      _buildPlayerTile(player),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+        (_, _, final players) => _buildPlayerList(players, viewModel),
       },
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
@@ -139,6 +135,64 @@ class _PlayerPageState extends State<PlayerPage> {
         },
         icon: const Icon(Icons.add),
         label: Text(s.addPlayer),
+      ),
+    );
+  }
+
+  Widget _buildPlayerList(List<Player> players, PlayerViewModel viewModel) {
+    final s = S.of(context);
+    final theme = Theme.of(context);
+    final visible = filterPlayers(players, query: _searchController.text);
+
+    return RefreshIndicator(
+      onRefresh: () => viewModel.loadPlayers(widget.team.id!),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.fabClearance,
+        ),
+        children: [
+          SectionHeader(title: s.playersTotal(players.length)),
+          // The team name line turns into the search bar when 🔍 is tapped.
+          SearchLine(
+            open: _searchOpen,
+            hintText: s.searchPlayers,
+            controller: _searchController,
+            focusNode: _searchFocus,
+            onChanged: (_) => setState(() {}),
+            onToggle: _toggleSearch,
+            fieldKey: const ValueKey('playerSearchField'),
+            toggleKey: const ValueKey('playerSearchToggle'),
+            label: ScrollingText(
+              widget.team.name,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (visible.isEmpty)
+            EmptyState(
+              key: const ValueKey('noPlayerMatches'),
+              icon: Icons.search_off,
+              title: s.noPlayerMatches,
+            )
+          else
+            Card(
+              child: Column(
+                children: [
+                  for (final (index, player) in visible.indexed) ...[
+                    if (index > 0) const Divider(indent: 72),
+                    _buildPlayerTile(player),
+                  ],
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

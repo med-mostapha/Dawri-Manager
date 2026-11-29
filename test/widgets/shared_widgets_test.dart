@@ -10,6 +10,8 @@ import 'package:tournament_organizer/widgets/empty_state.dart';
 import 'package:tournament_organizer/widgets/entity_card.dart';
 import 'package:tournament_organizer/widgets/error_state.dart';
 import 'package:tournament_organizer/widgets/match_card.dart';
+import 'package:tournament_organizer/widgets/scrolling_text.dart';
+import 'package:tournament_organizer/widgets/search_line.dart';
 import 'package:tournament_organizer/widgets/section_header.dart';
 import 'package:tournament_organizer/widgets/status_chip.dart';
 import 'package:tournament_organizer/widgets/summary_card.dart';
@@ -56,6 +58,25 @@ Future<void> _pump(
 
 /// Every shared widget, with long Arabic text where text can be long.
 final _widgets = <String, Widget>{
+  'SearchLine closed': SearchLine(
+    open: false,
+    label: const ScrollingText(_longName),
+    hintText: 'Search',
+    controller: TextEditingController(),
+    focusNode: FocusNode(),
+    onChanged: (_) {},
+    onToggle: () {},
+  ),
+  'SearchLine open': SearchLine(
+    open: true,
+    label: const ScrollingText(_longName),
+    hintText: _longName,
+    controller: TextEditingController(text: _longName),
+    focusNode: FocusNode(),
+    onChanged: (_) {},
+    onToggle: () {},
+    actions: [IconButton(onPressed: () {}, icon: const Icon(Icons.swap_vert))],
+  ),
   'EmptyState': EmptyState(
     icon: Icons.groups_outlined,
     title: _longName,

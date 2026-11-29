@@ -47,6 +47,7 @@ Future<void> _pumpPlayers(
   PlayerViewModel viewModel, {
   Locale locale = const Locale('en'),
   ThemeData? theme,
+  String teamName = 'Eagles',
 }) async {
   await tester.pumpWidget(
     ChangeNotifierProvider<PlayerViewModel>.value(
@@ -61,7 +62,7 @@ Future<void> _pumpPlayers(
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: S.delegate.supportedLocales,
-        home: PlayerPage(team: Team(id: 1, tournamentId: 1, name: 'Eagles')),
+        home: PlayerPage(team: Team(id: 1, tournamentId: 1, name: teamName)),
       ),
     ),
   );
@@ -129,5 +130,81 @@ void main() {
     );
 
     expectNameNeverCut(longName);
+  });
+
+  group('search', () {
+    final toggle = find.byKey(const ValueKey('playerSearchToggle'));
+    final field = find.byKey(const ValueKey('playerSearchField'));
+    final teamLine = find.descendant(
+      of: find.byType(ListView),
+      matching: find.text('Eagles'),
+    );
+
+    testWidgets('the team name line turns into the search bar', (tester) async {
+      await _pumpPlayers(tester, _FakePlayerViewModel(fixed: _players));
+
+      expect(teamLine, findsOneWidget);
+      expect(
+        (tester.getCenter(toggle).dy - tester.getCenter(teamLine).dy).abs(),
+        lessThan(4),
+      );
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(teamLine, findsNothing);
+      expect(field, findsOneWidget);
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(teamLine, findsOneWidget);
+    });
+
+    testWidgets('filters by name, with a message when nothing matches', (
+      tester,
+    ) async {
+      await _pumpPlayers(tester, _FakePlayerViewModel(fixed: _players));
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(field, 'kha');
+      await tester.pump();
+      expect(find.text('Khalid'), findsOneWidget);
+      expect(find.text('Ahmed'), findsNothing);
+      expect(find.text('3 players'), findsOneWidget);
+
+      await tester.enterText(field, 'zzz');
+      await tester.pump();
+      expect(find.text('No player matches your search'), findsOneWidget);
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(find.text('Ahmed'), findsOneWidget);
+    });
+
+    testWidgets('Arabic: opens without layout errors', (tester) async {
+      await _pumpPlayers(
+        tester,
+        _FakePlayerViewModel(fixed: _players),
+        locale: const Locale('ar'),
+      );
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('البحث عن لاعب'), findsOneWidget);
+    });
+
+    testWidgets('a very long team name slides instead of being cut', (
+      tester,
+    ) async {
+      await _pumpPlayers(
+        tester,
+        _FakePlayerViewModel(fixed: _players),
+        teamName: longName,
+      );
+
+      expect(tester.takeException(), isNull);
+      expectNameNeverCut(longName);
+    });
   });
 }

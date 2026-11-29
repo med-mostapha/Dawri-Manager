@@ -99,7 +99,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "championBanner": m0,
     "championshipName": MessageLookupByLibrary.simpleMessage("اسم البطولة"),
     "changeLanguage": MessageLookupByLibrary.simpleMessage("تغيير اللغة"),
+    "clearSearch": MessageLookupByLibrary.simpleMessage("مسح"),
     "close": MessageLookupByLibrary.simpleMessage("إغلاق"),
+    "closeSearch": MessageLookupByLibrary.simpleMessage("إغلاق البحث"),
     "columnSettings": MessageLookupByLibrary.simpleMessage("إعدادات الأعمدة"),
     "confirm": MessageLookupByLibrary.simpleMessage("تأكيد"),
     "confirmDeleteGoal": MessageLookupByLibrary.simpleMessage(
@@ -268,15 +270,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "noMatchesYet": MessageLookupByLibrary.simpleMessage(
       "لا توجد مباريات حتى الآن",
     ),
+    "noPlayerMatches": MessageLookupByLibrary.simpleMessage(
+      "لا يوجد لاعب يطابق بحثك",
+    ),
     "noPlayersYet": MessageLookupByLibrary.simpleMessage(
       "لا يوجد لاعبون حتى الآن",
     ),
     "noStandingsYet": MessageLookupByLibrary.simpleMessage(
       "لا يوجد ترتيب حتى الآن",
     ),
-    "noTeamYet": MessageLookupByLibrary.simpleMessage(
-      "لا يوجد لاعبون حتى الآن",
+    "noTeamMatches": MessageLookupByLibrary.simpleMessage(
+      "لا يوجد فريق يطابق بحثك",
     ),
+    "noTeamYet": MessageLookupByLibrary.simpleMessage("لا توجد فرق حتى الآن"),
     "noTournamentYet": MessageLookupByLibrary.simpleMessage(
       "لا توجد بطولات حتى الآن!",
     ),
@@ -372,6 +378,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "تم إنشاء جدول المباريات بالفعل",
     ),
     "scheduled": MessageLookupByLibrary.simpleMessage("مجدولة"),
+    "searchPlayers": MessageLookupByLibrary.simpleMessage("البحث عن لاعب"),
+    "searchTeams": MessageLookupByLibrary.simpleMessage("البحث عن فريق"),
+    "searchTeamsHint": MessageLookupByLibrary.simpleMessage(
+      "ابحث عن فريق أو رتّب الفرق",
+    ),
     "selectPlayer": MessageLookupByLibrary.simpleMessage("اختر لاعبًا"),
     "selectTeamFirst": MessageLookupByLibrary.simpleMessage(
       "اختر فريقًا أولًا",
@@ -383,6 +394,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "اختيار الفريق الفائز",
     ),
     "singleRound": MessageLookupByLibrary.simpleMessage("ذهاب فقط"),
+    "sortAdded": MessageLookupByLibrary.simpleMessage("حسب ترتيب الإضافة"),
+    "sortFewestPlayers": MessageLookupByLibrary.simpleMessage(
+      "الأقل لاعبين أولاً",
+    ),
+    "sortMostPlayers": MessageLookupByLibrary.simpleMessage(
+      "الأكثر لاعبين أولاً",
+    ),
+    "sortTeams": MessageLookupByLibrary.simpleMessage("ترتيب"),
     "standings": MessageLookupByLibrary.simpleMessage("الترتيب"),
     "standingsLegend": MessageLookupByLibrary.simpleMessage(
       "ل: لعب  ف: فاز  ت: تعادل  خ: خسر\nله: أهداف له  عليه: أهداف عليه  ف.أ: فارق الأهداف  ن: النقاط",

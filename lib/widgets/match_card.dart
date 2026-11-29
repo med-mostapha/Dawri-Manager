@@ -4,6 +4,7 @@ import 'package:tournament_organizer/widgets/scrolling_text.dart';
 import 'package:tournament_organizer/generated/l10n.dart';
 import 'package:tournament_organizer/theme/app_spacing.dart';
 import 'package:tournament_organizer/theme/app_typography.dart';
+import 'package:tournament_organizer/widgets/score_text.dart';
 import 'package:tournament_organizer/widgets/status_chip.dart';
 
 /// Which team won a finished (knockout) match, if any.
@@ -66,17 +67,19 @@ class MatchCard extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          isFinished
-                              ? '$homeScore - $awayScore'
-                              : S.of(context).vs,
-                          style: theme.textTheme.headlineSmall.tabular.copyWith(
-                            color: isFinished
-                                ? colors.onSurface
-                                : colors.onSurfaceVariant,
+                        if (isFinished)
+                          ScoreText(
+                            homeScore: homeScore,
+                            awayScore: awayScore,
+                            style: theme.textTheme.headlineSmall.tabular
+                                .copyWith(color: colors.onSurface),
+                          )
+                        else
+                          Text(
+                            S.of(context).vs,
+                            style: theme.textTheme.headlineSmall.tabular
+                                .copyWith(color: colors.onSurfaceVariant),
                           ),
-                          textDirection: TextDirection.ltr,
-                        ),
                         const SizedBox(height: AppSpacing.xs),
                         StatusChip(finished: isFinished),
                       ],

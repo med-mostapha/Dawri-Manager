@@ -14,10 +14,11 @@ import 'package:tournament_organizer/pages/tabs/team_page.dart';
 import 'package:tournament_organizer/theme/app_theme.dart';
 import 'package:tournament_organizer/utils/schedule_generator.dart';
 import 'package:tournament_organizer/viewmodels/team_view_model.dart';
+import 'package:tournament_organizer/widgets/entity_card.dart';
 
 /// Serves a fixed number of teams so the page needs no database.
 class _FakeTeamViewModel extends TeamViewModel {
-  _FakeTeamViewModel(int count, {String prefix = 'Team'})
+  _FakeTeamViewModel(int count, {String prefix = 'Team', this.counts})
     : _fixed = [
         for (var i = 1; i <= count; i++)
           Team(id: i, tournamentId: 1, name: '$prefix $i'),
@@ -25,6 +26,9 @@ class _FakeTeamViewModel extends TeamViewModel {
       super(DatabaseHelper.forTesting('unused.db'));
 
   final List<Team> _fixed;
+
+  /// Players per team id; every team has 11 when null.
+  final Map<int, int>? counts;
 
   @override
   List<Team> get teams => _fixed;
@@ -36,7 +40,7 @@ class _FakeTeamViewModel extends TeamViewModel {
   AppError? get error => null;
 
   @override
-  int playerCount(int teamId) => 11;
+  int playerCount(int teamId) => counts?[teamId] ?? 11;
 
   @override
   Future<void> loadTeams(int tournamentId) async {}
@@ -47,12 +51,13 @@ Future<void> _pumpTeams(
   required MatchType type,
   required int teamCount,
   String prefix = 'Team',
+  Map<int, int>? counts,
   Locale locale = const Locale('en'),
   ThemeData? theme,
 }) async {
   await tester.pumpWidget(
     ChangeNotifierProvider<TeamViewModel>.value(
-      value: _FakeTeamViewModel(teamCount, prefix: prefix),
+      value: _FakeTeamViewModel(teamCount, prefix: prefix, counts: counts),
       child: MaterialApp(
         theme: theme ?? AppTheme.light(),
         locale: locale,
@@ -170,5 +175,115 @@ void main() {
     );
 
     expectNameNeverCut('$longName 1');
+  });
+
+  group('search and sort', () {
+    final searchField = find.byKey(const ValueKey('teamSearchField'));
+    final toggle = find.byKey(const ValueKey('teamSearchToggle'));
+
+    List<String> shownTeams(WidgetTester tester) => [
+      for (final card in tester.widgetList<EntityCard>(find.byType(EntityCard)))
+        (card.key! as ValueKey<String>).value,
+    ];
+
+    testWidgets('is hidden until the search icon is tapped', (tester) async {
+      await _pumpTeams(tester, type: MatchType.singleRound, teamCount: 3);
+
+      expect(searchField, findsNothing);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(searchField, findsOneWidget);
+    });
+
+    testWidgets('the search bar takes the place of the knockout hint', (
+      tester,
+    ) async {
+      await _pumpTeams(tester, type: MatchType.knockout, teamCount: 4);
+
+      // 🔍 sits on the hint line.
+      final hintY = tester.getCenter(_hint).dy;
+      expect((tester.getCenter(toggle).dy - hintY).abs(), lessThan(4));
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(_hint, findsNothing);
+      expect(searchField, findsOneWidget);
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(_hint, findsOneWidget);
+      expect(searchField, findsNothing);
+    });
+
+    testWidgets('league tournaments also get the search line', (tester) async {
+      await _pumpTeams(tester, type: MatchType.singleRound, teamCount: 3);
+
+      expect(find.text('Search or sort teams'), findsOneWidget);
+      expect(toggle, findsOneWidget);
+    });
+
+    testWidgets('filters by name and closing shows every team again', (
+      tester,
+    ) async {
+      await _pumpTeams(tester, type: MatchType.singleRound, teamCount: 12);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(searchField, 'team 1');
+      await tester.pump();
+      // "Team 1", "Team 10", "Team 11", "Team 12".
+      expect(find.text('Team 1'), findsOneWidget);
+      expect(find.text('Team 10'), findsOneWidget);
+      expect(find.text('Team 2'), findsNothing);
+      // The header still counts every team.
+      expect(find.text('12 teams'), findsOneWidget);
+
+      await tester.enterText(searchField, 'zzz');
+      await tester.pump();
+      expect(find.text('No team matches your search'), findsOneWidget);
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(searchField, findsNothing);
+      expect(find.text('Team 2'), findsOneWidget);
+    });
+
+    testWidgets('sorts by player count both ways', (tester) async {
+      await _pumpTeams(
+        tester,
+        type: MatchType.singleRound,
+        teamCount: 3,
+        counts: {1: 5, 2: 14, 3: 9},
+      );
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+
+      Future<void> pick(String label) async {
+        await tester.tap(find.byKey(const ValueKey('teamSortButton')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+      }
+
+      expect(shownTeams(tester), ['team-1', 'team-2', 'team-3']);
+      await pick('Most players first');
+      expect(shownTeams(tester), ['team-2', 'team-3', 'team-1']);
+      await pick('Fewest players first');
+      expect(shownTeams(tester), ['team-1', 'team-3', 'team-2']);
+    });
+
+    testWidgets('Arabic: opens without layout errors', (tester) async {
+      await _pumpTeams(
+        tester,
+        type: MatchType.knockout,
+        teamCount: 4,
+        locale: const Locale('ar'),
+      );
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('البحث عن فريق'), findsOneWidget);
+    });
   });
 }

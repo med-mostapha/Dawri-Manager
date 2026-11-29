@@ -243,4 +243,21 @@ void main() {
     expect(AppTheme.dark().colorScheme.error, isNot(pink));
     expect(AppStatusColors.dark.negative, isNot(pink));
   });
+
+  test('system buttons bar is transparent, without the grey scrim', () {
+    for (final b in Brightness.values) {
+      final style = AppTheme.systemOverlay(b);
+      expect(style.systemNavigationBarColor, Colors.transparent);
+      expect(style.systemNavigationBarContrastEnforced, isFalse);
+    }
+    expect(
+      AppTheme.systemOverlay(Brightness.light)
+          .systemNavigationBarIconBrightness,
+      Brightness.dark,
+    );
+    expect(
+      AppTheme.systemOverlay(Brightness.dark).systemNavigationBarIconBrightness,
+      Brightness.light,
+    );
+  });
 }
